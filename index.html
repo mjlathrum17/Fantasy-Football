@@ -94,8 +94,8 @@
 
         <!-- Actions -->
         <div class="hidden md:flex items-center gap-2">
-          <button onclick="autoSyncSleeperNames(true)" id="sync-names-btn" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-semibold transition">
-            Sync Sleeper Names
+          <button onclick="syncLiveLeagueFromSleeper(true)" id="sync-names-btn" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-semibold transition">
+            Sync Live Sleeper
           </button>
           <button onclick="openOwnershipModal()" class="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-xs font-semibold transition">
             Edit 2027 Picks
@@ -441,7 +441,8 @@
       ktcAssets: 'ff17_ktc_assets',
       customLineups: 'ff17_custom_lineups',
       selectedRoster: 'ff17_selected_roster',
-      addedRookies: 'ff17_added_rookies'
+      addedRookies: 'ff17_added_rookies',
+      liveTeams: 'ff17_live_teams'
     };
 
     function loadJSON(key, fallback) {
@@ -468,31 +469,140 @@
     let customLineups = loadJSON(STORAGE_KEYS.customLineups, {});
     let addedRookies = loadJSON(STORAGE_KEYS.addedRookies, {});
     let selectedRosterId = Number(loadJSON(STORAGE_KEYS.selectedRoster, 6)) || 6;
+    const savedLiveTeams = loadJSON(STORAGE_KEYS.liveTeams, null);
+    if (Array.isArray(savedLiveTeams) && savedLiveTeams.length > 0) {
+      TEAMS.splice(0, TEAMS.length, ...savedLiveTeams);
+    }
     let mockRoundFilter = 0;
     let currentMockPicks = [];
     let tradeA = [];
     let tradeB = [];
 
     // =========================================================================
-    // 2. UI UTILITIES & TAB NAVIGATION
+    // 4. LIVE SLEEPER LEAGUE + PLAYER ID SYNC
     // =========================================================================
+    async function syncLiveLeagueFromSleeper(force = false) {
+      const btn = document.getElementById('sync-names-btn');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Syncing...';
+      }
+
+      try {
+        // 1. Fetch real league users & rosters
+        const [usersRes, rostersRes] = await Promise.all([
+          fetch(`https://api.sleeper.app/v1/league/${LEAGUE_ID}/users`),
+          fetch(`https://api.sleeper.app/v1/league/${LEAGUE_ID}/rosters`)
+        ]);
+        if (!usersRes.ok || !rostersRes.ok) throw new Error('Sleeper league fetch failed');
+
+        const users = await usersRes.json();
+        const rosters = await rostersRes.json();
+        const userMap = {};
+        users.forEach(u => {
+          userMap[u.user_id] = u.display_name || u.username || 'Manager';
+        });
+
+        const liveTeams = rosters.map(r => {
+          const lockedObj = LOCKED_TOP6.find(lk => lk.roster_id === r.roster_id);
+          const ownerName = userMap[r.owner_id] || `Roster ${r.roster_id}`;
+          return {
+            roster_id: r.roster_id,
+            name: ownerName,
+            lockedSlot: lockedObj ? lockedObj.slot : null,
+            starters: Array.isArray(r.starters) ? r.starters.filter(id => id && id !== '0') : [],
+            players: Array.isArray(r.players) ? r.players : [],
+            reserve: Array.isArray(r.reserve) ? r.reserve : [],
+            taxi: Array.isArray(r.taxi) ? r.taxi : []
+          };
+        });
+
+        // Sort so Matt / mjlathrum17 or locked slots appear cleanly at top
+        liveTeams.sort((a, b) => (a.lockedSlot || 99) - (b.lockedSlot || 99) || a.roster_id - b.roster_id);
+
+        TEAMS.splice(0, TEAMS.length, ...liveTeams);
+        saveJSON(STORAGE_KEYS.liveTeams, liveTeams);
+
+        // If forcing a refresh, clear stale custom lineups so real Sleeper starters show
+        if (force) {
+          customLineups = {};
+          saveJSON(STORAGE_KEYS.customLineups, customLineups);
+        }
+
+        // 2. Collect every real player ID across all live rosters
+        const neededIds = new Set();
+        TEAMS.forEach(t => {
+          [...t.players, ...t.starters, ...t.reserve, ...t.taxi].forEach(id => neededIds.add(String(id)));
+        });
+
+        const missingIds = [...neededIds].filter(id => !sleeperPlayerMap[id] || !sleeperPlayerMap[id].name);
+        if (force || missingIds.length > 0) {
+          const playersRes = await fetch('https://api.sleeper.app/v1/players/nfl');
+          if (!playersRes.ok) throw new Error('Sleeper players fetch failed');
+          const db = await playersRes.json();
+
+          neededIds.forEach(id => {
+            const p = db[id];
+            if (p) {
+              const name = p.full_name || `${p.first_name || ''} ${p.last_name || ''}`.trim();
+              if (name) {
+                const existingKtc = sleeperPlayerMap[id]?.ktc || 0;
+                sleeperPlayerMap[id] = {
+                  name,
+                  pos: p.position || '',
+                  team: p.team || '',
+                  ktc: existingKtc
+                };
+              }
+            }
+          });
+          saveJSON(STORAGE_KEYS.playerMap, sleeperPlayerMap);
+        }
+
+        // Rebuild manager dropdown with real Sleeper names
+        const mgrSelect = document.getElementById('manager-select');
+        if (mgrSelect) {
+          mgrSelect.innerHTML = TEAMS.map(t =>
+            `<option value="${t.roster_id}" ${t.roster_id === selectedRosterId ? 'selected' : ''}>${t.name}</option>`
+          ).join('');
+        }
+
+        renderMyTeam();
+        showToast('Synced live rosters & player names from Sleeper!', 'success');
+      } catch (e) {
+        console.warn('Live Sleeper sync failed:', e);
+        if (force) {
+          showToast('Could not reach Sleeper API. Check connection and try again.', 'warning');
+        }
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Sync Live Sleeper';
+        }
+      }
+    }
+
+    async function autoSyncSleeperNames(force = false) {
+      return syncLiveLeagueFromSleeper(force);
+    }
+
     function showToast(msg, type = 'info') {
       const container = document.getElementById('toast-container');
       if (!container) return;
       const colors = {
         info: 'bg-slate-800 border-indigo-500/50 text-slate-100',
-        success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
-        warning: 'bg-amber-950/95 border-amber-500/50 text-amber-200',
-        error: 'bg-rose-950/95 border-rose-500/50 text-rose-200'
+        success: 'bg-emerald-950/90 border-emerald-500/50 text-emerald-200',
+        warning: 'bg-amber-950/90 border-amber-500/50 text-amber-200',
+        error: 'bg-rose-950/90 border-rose-500/50 text-rose-200'
       };
       const el = document.createElement('div');
-      el.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs font-semibold transition-all duration-300 ${colors[type] || colors.info}`;
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs font-medium transition-all duration-300 ${colors[type] || colors.info}`;
       el.textContent = msg;
       container.appendChild(el);
       setTimeout(() => {
         el.style.opacity = '0';
         setTimeout(() => el.remove(), 300);
-      }, 3200);
+      }, 3400);
     }
 
     function switchTab(tabId) {
@@ -772,10 +882,13 @@
     // 4. PLAYER ID RESOLUTION (AUTO-SYNC + JSON / CSV)
     // =========================================================================
     async function autoSyncSleeperNames(force = false) {
-      // Collect every unique Sleeper ID used across all 12 rosters
+      // Collect every unique Sleeper ID used across all 12 rosters AND any saved custom lineups
       const neededIds = new Set();
       TEAMS.forEach(t => {
         [...t.players, ...t.starters, ...t.reserve, ...t.taxi].forEach(id => neededIds.add(String(id)));
+      });
+      Object.values(customLineups).forEach(cl => {
+        [...(cl.starters || []), ...(cl.reserve || []), ...(cl.taxi || [])].forEach(id => neededIds.add(String(id)));
       });
 
       // Skip fetching if we already have all league players cached (unless forced)
@@ -1057,8 +1170,8 @@
     window.addEventListener('DOMContentLoaded', () => {
       renderMyTeam();
       simulateLinearMock();
-      // Automatically pull & cache player names on GitHub Pages without manual pasting
-      autoSyncSleeperNames(false);
+      // Automatically pull real live rosters & player names from Sleeper on GitHub Pages
+      syncLiveLeagueFromSleeper(false);
     });
   </script>
 </body>
