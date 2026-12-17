@@ -242,6 +242,14 @@
           <h2 class="text-xl font-extrabold text-white flex items-center gap-2">
             2027 3-Round Linear Mock Draft
             <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Custom 1QB Board</span>
+          </h2>
+          <p class="text-xs text-slate-400 mt-1">Slots 1–6 locked in linear order. Uses strictly your 36-prospect 1QB rankings.</p>
+        </div>
+        <button onclick="simulateLinearMock()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold whitespace-nowrap transition">
+          Re-Simulate Mock
+        </button>
+      </div>
+
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2">
           <button onclick="setMockRound(0)" id="mock-btn-0" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition">All 3 Rounds (36)</button>
@@ -491,19 +499,31 @@
       }
 
       try {
-        // 1. Fetch real league users & rosters
-        const [usersRes, rostersRes] = await Promise.all([
+        // 1. Fetch real league users, rosters & traded picks
+        const [usersRes, rostersRes, tradedRes] = await Promise.all([
           fetch(`https://api.sleeper.app/v1/league/${LEAGUE_ID}/users`),
-          fetch(`https://api.sleeper.app/v1/league/${LEAGUE_ID}/rosters`)
+          fetch(`https://api.sleeper.app/v1/league/${LEAGUE_ID}/rosters`),
+          fetch(`https://api.sleeper.app/v1/league/${LEAGUE_ID}/traded_picks`)
         ]);
         if (!usersRes.ok || !rostersRes.ok) throw new Error('Sleeper league fetch failed');
 
         const users = await usersRes.json();
         const rosters = await rostersRes.json();
+        const tradedPicks = tradedRes.ok ? await tradedRes.json() : [];
         const userMap = {};
         users.forEach(u => {
           userMap[u.user_id] = u.display_name || u.username || 'Manager';
         });
+
+        // Apply live 2027 traded picks from Sleeper
+        if (Array.isArray(tradedPicks) && tradedPicks.length > 0) {
+          tradedPicks.forEach(tp => {
+            if (String(tp.season) === '2027' && tp.round >= 1 && tp.round <= 3) {
+              pickOwners[`${tp.round}-${tp.roster_id}`] = Number(tp.owner_id);
+            }
+          });
+          saveJSON(STORAGE_KEYS.pickOwners, pickOwners);
+        }
 
         const liveTeams = rosters.map(r => {
           const lockedObj = LOCKED_TOP6.find(lk => lk.roster_id === r.roster_id);
@@ -571,7 +591,8 @@
         renderMockHighlightSelect();
 
         renderMyTeam();
-        showToast('Synced live rosters & player names from Sleeper!', 'success');
+        simulateLinearMock();
+        showToast('Synced live rosters, traded picks & player names from Sleeper!', 'success');
       } catch (e) {
         console.warn('Live Sleeper sync failed:', e);
         if (force) {
