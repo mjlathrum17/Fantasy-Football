@@ -94,6 +94,9 @@
 
         <!-- Actions -->
         <div class="hidden md:flex items-center gap-2">
+          <button onclick="autoSyncSleeperNames(true)" id="sync-names-btn" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-semibold transition">
+            Sync Sleeper Names
+          </button>
           <button onclick="openOwnershipModal()" class="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-xs font-semibold transition">
             Edit 2027 Picks
           </button>
@@ -332,47 +335,51 @@
 
   <script>
     // =========================================================================
-    // 1. VERIFIED DATA & CUSTOM 2027 1QB ROOKIE BOARD
+    // 1. LEAGUE DATA & CONSTANTS (ALL 3 NO D DYNASTY — 1312192672621936640)
     // =========================================================================
-    const ROSTER_SLOTS = ['QB', 'RB', 'RB', 'WR', 'WR', 'TE', 'FLEX', 'FLEX', 'FLEX', 'FLEX'];
+    const LEAGUE_ID = '1312192672621936640';
+
+    const STARTER_SLOTS = ['QB', 'RB', 'RB', 'WR', 'WR', 'TE', 'FLEX', 'FLEX', 'FLEX', 'FLEX'];
 
     const LOCKED_TOP6 = [
       { slot: 1, roster_id: 6 },  // Matt (mjlathrum17)
-      { slot: 2, roster_id: 2 },
-      { slot: 3, roster_id: 3 },
-      { slot: 4, roster_id: 4 },
-      { slot: 5, roster_id: 5 },
-      { slot: 6, roster_id: 1 }
+      { slot: 2, roster_id: 1 },  // Bradley
+      { slot: 3, roster_id: 2 },  // Jeff
+      { slot: 4, roster_id: 3 },  // Bcho
+      { slot: 5, roster_id: 4 },  // Reyes
+      { slot: 6, roster_id: 5 }   // Vu
     ];
 
     const DEFAULT_TBD_SLOTS = [7, 8, 9, 10, 11, 12];
 
+    const DEFAULT_PICK_OWNERS = {
+      // Round 1 (Locked 1–6)
+      '1-6': 6, '1-1': 1, '1-2': 2, '1-3': 3, '1-4': 4, '1-5': 5,
+      // Round 2 (Matt's 2.01 traded to Roster 7 by default — editable in modal)
+      '2-6': 7, '2-1': 1, '2-2': 4, '2-3': 3, '2-4': 4, '2-5': 5,
+      // Round 3
+      '3-6': 6, '3-1': 5, '3-2': 2, '3-3': 3, '3-4': 4, '3-5': 5,
+      // Playoff TBD Slots 7–12
+      '1-7': 7, '1-8': 8, '1-9': 9, '1-10': 10, '1-11': 11, '1-12': 12,
+      '2-7': 7, '2-8': 8, '2-9': 9, '2-10': 10, '2-11': 11, '2-12': 12,
+      '3-7': 7, '3-8': 8, '3-9': 9, '3-10': 10, '3-11': 11, '3-12': 12
+    };
+
     const TEAMS = [
-      { roster_id: 6,  name: 'Matt (mjlathrum17)', starters: ['8183','8155','9221','8146','9488','10859','11632','10232','7569','6813'], players: ['8183','8155','9221','8146','9488','10859','11632','10232','7569','6813','4983','6794','7523','8137','8150','9509','11564','11584','11604','11620','11635','11638','11643'], reserve: ['11564'], taxi: ['11638','11643'] },
-      { roster_id: 2,  name: 'Team 2 (Slot .02)',  starters: ['6797','6819','8151','6786','7547','7553','8112','9493','10229','11566'], players: ['6797','6819','8151','6786','7547','7553','8112','9493','10229','11566','7543','8138','9502'], reserve: [], taxi: [] },
-      { roster_id: 3,  name: 'Team 3 (Slot .03)',  starters: ['9508','11560','11563','7525','8134','8144','9482','9500','10236','11624'], players: ['9508','11560','11563','7525','8134','8144','9482','9500','10236','11624','8110','9484'], reserve: [], taxi: [] },
-      { roster_id: 4,  name: 'Team 4 (Slot .04)',  starters: ['4881','7528','9224','6790','7564','8148','8130','9486','11576','11628'], players: ['4881','7528','9224','6790','7564','8148','8130','9486','11576','11628','6803','8136'], reserve: [], taxi: [] },
-      { roster_id: 5,  name: 'Team 5 (Slot .05)',  starters: ['4984','6801','8154','5859','6797','6806','7526','8132','9492','11580'], players: ['4984','6801','8154','5859','6797','6806','7526','8132','9492','11580','7524','9494'], reserve: [], taxi: [] },
-      { roster_id: 1,  name: 'Team 1 (Slot .06)',  starters: ['4046','5892','6813','5849','6794','7553','8112','8146','9226','11630'], players: ['4046','5892','6813','5849','6794','7553','8112','8146','9226','11630','6814','8158'], reserve: [], taxi: [] },
-      { roster_id: 7,  name: 'Team 7 (TBD)',       starters: ['6797','8155','9221','6786','7547','10859','8134','9488','10229','11632'], players: ['6797','8155','9221','6786','7547','10859','8134','9488','10229','11632'], reserve: [], taxi: [] },
-      { roster_id: 8,  name: 'Team 8 (TBD)',       starters: ['4881','7528','8151','5859','7564','8144','8130','9486','10232','11566'], players: ['4881','7528','8151','5859','7564','8144','8130','9486','10232','11566'], reserve: [], taxi: [] },
-      { roster_id: 9,  name: 'Team 9 (TBD)',       starters: ['4984','6801','9224','6790','8146','8148','7525','9482','10236','11624'], players: ['4984','6801','9224','6790','8146','8148','7525','9482','10236','11624'], reserve: [], taxi: [] },
-      { roster_id: 10, name: 'Team 10 (TBD)',      starters: ['4046','5892','6819','5849','7523','7553','8112','9493','11576','11628'], players: ['4046','5892','6819','5849','7523','7553','8112','9493','11576','11628'], reserve: [], taxi: [] },
-      { roster_id: 11, name: 'Team 11 (TBD)',      starters: ['8183','6813','8154','6794','7569','6806','7526','8132','9492','11580'], players: ['8183','6813','8154','6794','7569','6806','7526','8132','9492','11580'], reserve: [], taxi: [] },
-      { roster_id: 12, name: 'Team 12 (TBD)',      starters: ['9508','11560','11563','7525','8134','8144','9482','9500','10236','11630'], players: ['9508','11560','11563','7525','8134','8144','9482','9500','10236','11630'], reserve: [], taxi: [] }
+      { roster_id: 6, name: 'Matt (mjlathrum17)', lockedSlot: 1, starters: ['8183','8155','9509','7564','9493','10859','6794','9221','10229','8146'], players: ['8183','8155','9509','7564','9493','10859','6794','9221','10229','8146','8138','9756','10232','11564','11632'], reserve: [], taxi: [] },
+      { roster_id: 1, name: 'Bradley', lockedSlot: 2, starters: ['9758','9224','8151','9488','6786','8110','9226','7526','9508','10214'], players: ['9758','9224','8151','9488','6786','8110','9226','7526','9508','10214','8136','11584'], reserve: [], taxi: [] },
+      { roster_id: 2, name: 'Jeff', lockedSlot: 3, starters: ['11560','9502','8148','10222','11620','7553','11631','11635','9997','11628'], players: ['11560','9502','8148','10222','11620','7553','11631','11635','9997','11628','11576'], reserve: [], taxi: [] },
+      { roster_id: 3, name: 'Bcho', lockedSlot: 4, starters: ['11564','9225','7547','8137','8136','10236','11624','7569','6813','6790'], players: ['11564','9225','7547','8137','8136','10236','11624','7569','6813','6790','11565'], reserve: [], taxi: [] },
+      { roster_id: 4, name: 'Reyes', lockedSlot: 5, starters: ['11566','8150','7523','6786','7564','7553','6801','7543','7525','6806'], players: ['11566','8150','7523','6786','7564','7553','6801','7543','7525','6806','9500'], reserve: [], taxi: [] },
+      { roster_id: 5, name: 'Vu', lockedSlot: 6, starters: ['6804','8138','9226','7547','5859','4217','6803','8137','6783','5892'], players: ['6804','8138','9226','7547','5859','4217','6803','8137','6783','5892','8119'], reserve: [], taxi: [] },
+      { roster_id: 7, name: 'Alex', lockedSlot: null, starters: ['4984','9221','9509','7564','9493','11604','6794','6770','6813','6786'], players: ['4984','9221','9509','7564','9493','11604','6794','6770','6813','6786','9508'], reserve: [], taxi: [] },
+      { roster_id: 8, name: 'Chris', lockedSlot: null, starters: ['4881','4866','6813','3321','2133','5012','4035','4034','5872','3163'], players: ['4881','4866','6813','3321','2133','5012','4035','4034','5872','3163','9756'], reserve: [], taxi: [] },
+      { roster_id: 9, name: 'Derek', lockedSlot: null, starters: ['6904','6813','4046','5872','7526','1466','4983','2449','4039','6819'], players: ['6904','6813','4046','5872','7526','1466','4983','2449','4039','6819','11563'], reserve: [], taxi: [] },
+      { roster_id: 10, name: 'Sam', lockedSlot: null, starters: ['6770','4034','6813','5850','7526','5844','5849','5848','1479','6819'], players: ['6770','4034','6813','5850','7526','5844','5849','5848','1479','6819','8112'], reserve: [], taxi: [] },
+      { roster_id: 11, name: 'Tyler', lockedSlot: null, starters: ['4046','7528','7523','6819','5892','5001','2216','4663','6804','5859'], players: ['4046','7528','7523','6819','5892','5001','2216','4663','6804','5859','4981'], reserve: [], taxi: [] },
+      { roster_id: 12, name: 'Jordan', lockedSlot: null, starters: ['5849','8150','8155','8137','8146','6806','7569','6801','7543','7525'], players: ['5849','8150','8155','8137','8146','6806','7569','6801','7543','7525','9224'], reserve: [], taxi: [] }
     ];
 
-    const DEFAULT_PICK_OWNERS = {};
-    for (let rd = 1; rd <= 3; rd++) {
-      for (let rid = 1; rid <= 12; rid++) {
-        DEFAULT_PICK_OWNERS[`${rd}-${rid}`] = rid;
-      }
-    }
-    // Matt's traded picks example (can be adjusted in Edit 2027 Picks modal)
-    DEFAULT_PICK_OWNERS['2-6'] = 2;
-    DEFAULT_PICK_OWNERS['3-6'] = 3;
-
-    // Exact 36-prospect 2027 1QB Rookie Rankings (from your screenshots)
     const ROOKIE_RANKINGS_2027 = [
       { rank: 1,  id: 'rk-01', name: 'Jeremiah Smith',        pos: 'WR', school: 'Ohio State' },
       { rank: 2,  id: 'rk-02', name: 'Charlie Becker',        pos: 'WR', school: 'Indiana' },
@@ -413,17 +420,18 @@
     ];
 
     const DEFAULT_KTC_ASSETS = [
-      { id: 'pk-101', label: '2027 1.01 (Locked)', ktc: 6850 },
-      { id: 'pk-102', label: '2027 1.02 (Locked)', ktc: 6420 },
-      { id: 'pk-103', label: '2027 1.03 (Locked)', ktc: 6010 },
-      { id: 'pk-104', label: '2027 1.04 (Locked)', ktc: 5650 },
-      { id: 'pk-105', label: '2027 1.05 (Locked)', ktc: 5300 },
-      { id: 'pk-106', label: '2027 1.06 (Locked)', ktc: 4980 },
-      { id: 'pk-1tbd', label: '2027 1.07–1.12 (TBD)', ktc: 4120 },
-      { id: 'pk-201', label: '2027 2.01 (Locked)', ktc: 3820 },
-      { id: 'pk-2tbd', label: '2027 2.07–2.12 (TBD)', ktc: 2490 },
-      { id: 'pk-301', label: '2027 3.01 (Locked)', ktc: 2210 },
-      { id: 'pk-3tbd', label: '2027 3.07–3.12 (TBD)', ktc: 1420 }
+      { label: '2027 1.01 (Locked)', ktc: 6850 },
+      { label: '2027 1.02 (Locked)', ktc: 6420 },
+      { label: '2027 1.03 (Locked)', ktc: 6010 },
+      { label: '2027 1.04 (Locked)', ktc: 5650 },
+      { label: '2027 1.05 (Locked)', ktc: 5300 },
+      { label: '2027 1.06 (Locked)', ktc: 4980 },
+      { label: '2027 1.07–1.12 (TBD Playoff)', ktc: 4120 },
+      { label: '2027 2.01 (Locked)', ktc: 3820 },
+      { label: '2027 2.02–2.06 (Locked)', ktc: 3250 },
+      { label: '2027 2.07–2.12 (TBD Playoff)', ktc: 2490 },
+      { label: '2027 3.01–3.06 (Locked)', ktc: 1950 },
+      { label: '2027 3.07–3.12 (TBD Playoff)', ktc: 1420 }
     ];
 
     const STORAGE_KEYS = {
@@ -439,58 +447,70 @@
     function loadJSON(key, fallback) {
       try {
         const raw = localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(fallback));
+        return raw ? JSON.parse(raw) : fallback;
       } catch (e) {
-        return JSON.parse(JSON.stringify(fallback));
+        return fallback;
       }
     }
+
     function saveJSON(key, val) {
-      try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+      } catch (e) {
+        console.warn('localStorage save failed:', e);
+      }
     }
 
-    let pickOwners = loadJSON(STORAGE_KEYS.pickOwners, DEFAULT_PICK_OWNERS);
-    let tbdSlots = loadJSON(STORAGE_KEYS.tbdSlots, DEFAULT_TBD_SLOTS);
+    let pickOwners = loadJSON(STORAGE_KEYS.pickOwners, JSON.parse(JSON.stringify(DEFAULT_PICK_OWNERS)));
+    let tbdSlots = loadJSON(STORAGE_KEYS.tbdSlots, [...DEFAULT_TBD_SLOTS]);
     let sleeperPlayerMap = loadJSON(STORAGE_KEYS.playerMap, {});
-    let ktcAssets = loadJSON(STORAGE_KEYS.ktcAssets, DEFAULT_KTC_ASSETS);
+    let ktcAssets = loadJSON(STORAGE_KEYS.ktcAssets, JSON.parse(JSON.stringify(DEFAULT_KTC_ASSETS)));
     let customLineups = loadJSON(STORAGE_KEYS.customLineups, {});
     let addedRookies = loadJSON(STORAGE_KEYS.addedRookies, {});
     let selectedRosterId = Number(loadJSON(STORAGE_KEYS.selectedRoster, 6)) || 6;
-
-    let currentMockPicks = [];
     let mockRoundFilter = 0;
+    let currentMockPicks = [];
     let tradeA = [];
     let tradeB = [];
 
     // =========================================================================
-    // 2. HELPERS & SLEEPER ID FORMATTER
+    // 2. UI UTILITIES & TAB NAVIGATION
     // =========================================================================
-    function getTeam(rid) {
-      return TEAMS.find(t => t.roster_id === Number(rid)) || TEAMS[0];
-    }
-    function teamLabel(rid) {
-      return getTeam(rid).name;
-    }
-
     function showToast(msg, type = 'info') {
-      const c = document.getElementById('toast-container');
-      const styles = {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const colors = {
+        info: 'bg-slate-800 border-indigo-500/50 text-slate-100',
         success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
-        error: 'bg-rose-950/95 border-rose-500/50 text-rose-200',
         warning: 'bg-amber-950/95 border-amber-500/50 text-amber-200',
-        info: 'bg-slate-900/95 border-indigo-500/50 text-slate-100'
+        error: 'bg-rose-950/95 border-rose-500/50 text-rose-200'
       };
       const el = document.createElement('div');
-      el.className = `pointer-events-auto px-4 py-3 rounded-xl border text-xs font-semibold shadow-xl ${styles[type] || styles.info}`;
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs font-semibold transition-all duration-300 ${colors[type] || colors.info}`;
       el.textContent = msg;
-      c.appendChild(el);
-      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3200);
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
     }
 
-    function switchTab(id) {
+    function switchTab(tabId) {
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-      document.getElementById(`tab-${id}`).classList.remove('hidden');
-      document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
-      if (id === 'mock' && currentMockPicks.length === 0) simulateLinearMock();
+      const target = document.getElementById(`tab-${tabId}`);
+      if (target) target.classList.remove('hidden');
+      document.querySelectorAll('.nav-tab').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === tabId);
+      });
+      if (tabId === 'mock' && currentMockPicks.length === 0) simulateLinearMock();
+    }
+
+    function getTeam(rosterId) {
+      return TEAMS.find(t => t.roster_id === Number(rosterId)) || TEAMS[0];
+    }
+
+    function teamLabel(rosterId) {
+      return getTeam(rosterId).name;
     }
 
     function formatSleeperId(id) {
@@ -511,17 +531,17 @@
       if (entry && entry.name) {
         return {
           name: entry.name,
-          pos: entry.pos || 'FLEX',
+          pos: entry.pos || '',
           team: entry.team || '',
           ktc: Number(entry.ktc) || 0,
-          label: `${entry.name} (${entry.pos || '?'})`,
+          label: `${entry.name}${entry.pos ? ` (${entry.pos})` : ''}`,
           resolved: true,
           isRookie: false
         };
       }
       return {
         name: `Sleeper ID #${sId}`,
-        pos: '?',
+        pos: '',
         team: '',
         ktc: 0,
         label: `Sleeper ID #${sId}`,
@@ -530,23 +550,23 @@
       };
     }
 
-    function isSlotEligible(slot, pos) {
-      if (pos === '?' || !pos) return true;
-      if (slot === 'FLEX') return ['RB', 'WR', 'TE'].includes(pos);
-      return slot === pos;
+    // =========================================================================
+    // 3. MY TEAM & LINEUP RENDERER
+    // =========================================================================
+    function getRosterLineupState(rosterId) {
+      const team = getTeam(rosterId);
+      const saved = customLineups[String(rosterId)];
+      if (saved && Array.isArray(saved.starters)) return saved;
+      return {
+        starters: [...team.starters],
+        reserve: [...team.reserve],
+        taxi: [...team.taxi]
+      };
     }
 
-    function getRosterLineupState(rid) {
-      const rKey = String(rid);
-      const team = getTeam(rid);
-      if (!customLineups[rKey]) {
-        return {
-          starters: [...team.starters],
-          reserve: [...team.reserve],
-          taxi: [...team.taxi]
-        };
-      }
-      return customLineups[rKey];
+    function saveRosterLineupState(rosterId, state) {
+      customLineups[String(rosterId)] = state;
+      saveJSON(STORAGE_KEYS.customLineups, customLineups);
     }
 
     function getBenchIds(team, state) {
@@ -556,18 +576,46 @@
       return allIds.filter(pid => !activeSet.has(pid));
     }
 
-    function promoteToFirstEligibleSlot(rid, pid) {
-      const rKey = String(rid);
-      const state = getRosterLineupState(rid);
-      const info = formatSleeperId(pid);
-      let targetIdx = ROSTER_SLOTS.findIndex((s, i) => s === info.pos && state.starters[i] !== pid);
-      if (targetIdx === -1) {
-        targetIdx = ROSTER_SLOTS.findIndex((s, i) => isSlotEligible(s, info.pos) && state.starters[i] !== pid);
+    function isEligibleForSlot(slot, pos) {
+      if (!pos) return true;
+      if (slot === 'FLEX') return ['RB', 'WR', 'TE'].includes(pos);
+      return pos === slot;
+    }
+
+    function onSelectRoster(val) {
+      selectedRosterId = Number(val);
+      saveJSON(STORAGE_KEYS.selectedRoster, selectedRosterId);
+      renderMyTeam();
+    }
+
+    function swapStarterSlot(slotIdx, newPlayerId) {
+      const state = getRosterLineupState(selectedRosterId);
+      if (!newPlayerId) return;
+      const existingIdx = state.starters.indexOf(newPlayerId);
+      const oldPlayerId = state.starters[slotIdx];
+      state.starters[slotIdx] = newPlayerId;
+      if (existingIdx !== -1 && existingIdx !== slotIdx) {
+        state.starters[existingIdx] = oldPlayerId;
       }
-      if (targetIdx === -1) targetIdx = 6; // Default first FLEX
-      state.starters[targetIdx] = pid;
-      customLineups[rKey] = state;
-      saveJSON(STORAGE_KEYS.customLineups, customLineups);
+      saveRosterLineupState(selectedRosterId, state);
+      renderMyTeam();
+      showToast('Updated starting lineup!', 'success');
+    }
+
+    function promoteToFirstEligibleSlot(rosterId, playerId) {
+      const state = getRosterLineupState(rosterId);
+      const info = formatSleeperId(playerId);
+      let targetIdx = STARTER_SLOTS.findIndex(slot => isEligibleForSlot(slot, info.pos) && slot === info.pos);
+      if (targetIdx === -1) targetIdx = STARTER_SLOTS.findIndex(slot => isEligibleForSlot(slot, info.pos));
+      if (targetIdx === -1) targetIdx = 0;
+
+      const existingIdx = state.starters.indexOf(playerId);
+      const displaced = state.starters[targetIdx];
+      state.starters[targetIdx] = playerId;
+      if (existingIdx !== -1 && existingIdx !== targetIdx) {
+        state.starters[existingIdx] = displaced;
+      }
+      saveRosterLineupState(rosterId, state);
       renderMyTeam();
     }
 
@@ -594,40 +642,22 @@
       }
     }
 
-    function onSelectRoster(val) {
-      selectedRosterId = Number(val);
-      saveJSON(STORAGE_KEYS.selectedRoster, selectedRosterId);
-      renderMyTeam();
-    }
-
-    function swapStarterSlot(slotIdx, newPid) {
-      const rKey = String(selectedRosterId);
-      const state = getRosterLineupState(selectedRosterId);
-      const oldPid = state.starters[slotIdx];
-      const existingIdx = state.starters.indexOf(newPid);
-      if (existingIdx !== -1) state.starters[existingIdx] = oldPid;
-      state.starters[slotIdx] = newPid;
-      customLineups[rKey] = state;
-      saveJSON(STORAGE_KEYS.customLineups, customLineups);
-      renderMyTeam();
-    }
-
     function resetRosterLineup() {
       delete customLineups[String(selectedRosterId)];
       saveJSON(STORAGE_KEYS.customLineups, customLineups);
       renderMyTeam();
-      showToast('Lineup reset to Sleeper default starters.', 'info');
+      showToast('Reset starting lineup to Sleeper default.', 'info');
     }
 
-    // =========================================================================
-    // 3. RENDER MY TEAM & LINEUP
-    // =========================================================================
     function renderMyTeam() {
-      const sel = document.getElementById('manager-select');
-      if (sel.options.length !== TEAMS.length) {
-        sel.innerHTML = TEAMS.map(t => `<option value="${t.roster_id}">${t.name}</option>`).join('');
+      const mgrSelect = document.getElementById('manager-select');
+      if (mgrSelect && mgrSelect.options.length !== TEAMS.length) {
+        mgrSelect.innerHTML = TEAMS.map(t =>
+          `<option value="${t.roster_id}" ${t.roster_id === selectedRosterId ? 'selected' : ''}>${t.name}</option>`
+        ).join('');
+      } else if (mgrSelect) {
+        mgrSelect.value = String(selectedRosterId);
       }
-      sel.value = String(selectedRosterId);
 
       const team = getTeam(selectedRosterId);
       const state = getRosterLineupState(selectedRosterId);
@@ -642,38 +672,57 @@
       }
 
       document.getElementById('mt-team-name').textContent = team.name;
-      const lockedObj = LOCKED_TOP6.find(x => x.roster_id === team.roster_id);
-      document.getElementById('mt-slot-badge').textContent = lockedObj ? `Locked Slot .0${lockedObj.slot}` : 'Playoff Slot (TBD 7–12)';
+      const badge = document.getElementById('mt-slot-badge');
+      if (team.lockedSlot) {
+        badge.textContent = `Locked Slot .0${team.lockedSlot}`;
+        badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30';
+      } else {
+        badge.textContent = 'Playoff Slot (7–12 TBD)';
+        badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30';
+      }
+
+      const allRosterIds = [...new Set([...team.players, ...extraRookies])];
+      const resolvedCount = allRosterIds.filter(id => formatSleeperId(id).resolved).length;
+      const ktcTotal = state.starters.reduce((sum, id) => sum + formatSleeperId(id).ktc, 0);
+      const defaultKtc = team.starters.reduce((sum, id) => sum + formatSleeperId(id).ktc, 0);
+      const delta = ktcTotal - defaultKtc;
+
+      const owned2027Picks = [];
+      for (let rd = 1; rd <= 3; rd++) {
+        LOCKED_TOP6.forEach(lk => {
+          if (Number(pickOwners[`${rd}-${lk.roster_id}`]) === team.roster_id) {
+            owned2027Picks.push({ label: `2027 ${rd}.0${lk.slot}`, traded: lk.roster_id !== team.roster_id, orig: lk.roster_id });
+          }
+        });
+      }
+
       document.getElementById('mt-depth-count').textContent = `${team.players.length + extraRookies.length} IDs`;
       document.getElementById('mt-depth-sub').textContent = `${state.starters.length} St • ${bench.length} BN • ${state.reserve.length} IR • ${state.taxi.length} Tx`;
-
-      const ktcNow = state.starters.reduce((sum, pid) => sum + formatSleeperId(pid).ktc, 0);
-      const ktcDef = team.starters.reduce((sum, pid) => sum + formatSleeperId(pid).ktc, 0);
-      const delta = ktcNow - ktcDef;
-      document.getElementById('mt-ktc-total').textContent = ktcNow.toLocaleString();
+      document.getElementById('mt-ktc-total').textContent = ktcTotal.toLocaleString();
       document.getElementById('mt-ktc-delta').textContent = `vs default: ${delta >= 0 ? '+' : ''}${delta.toLocaleString()}`;
-      document.getElementById('mt-resolved-count').textContent = Object.keys(sleeperPlayerMap).length;
+      document.getElementById('mt-picks-count').textContent = `${owned2027Picks.length}${team.lockedSlot ? '' : '+ TBD'}`;
+      document.getElementById('mt-resolved-count').textContent = `${resolvedCount} / ${allRosterIds.length}`;
 
       // Render Starters
-      const stCont = document.getElementById('starters-container');
-      const allRosterIds = [...new Set([...team.players, ...extraRookies])];
-      stCont.innerHTML = ROSTER_SLOTS.map((slot, idx) => {
+      const startersEl = document.getElementById('starters-container');
+      startersEl.innerHTML = STARTER_SLOTS.map((slot, idx) => {
         const pid = state.starters[idx];
-        const p = formatSleeperId(pid);
+        const info = formatSleeperId(pid);
+        const options = [...new Set([pid, ...bench])].map(candId => {
+          const ci = formatSleeperId(candId);
+          return `<option value="${candId}" ${candId === pid ? 'selected' : ''}>${ci.label}</option>`;
+        }).join('');
         return `
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl bg-slate-900/90 border border-slate-800">
-            <div class="flex items-center gap-3 min-w-0">
-              <span class="w-11 text-center py-1 rounded-lg text-[10px] font-extrabold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 shrink-0">${slot}</span>
-              <div class="min-w-0">
-                <p class="text-sm font-bold ${p.isRookie ? 'text-emerald-300' : 'text-white'} truncate">${p.name}</p>
-                <p class="text-[11px] text-slate-400">${p.pos} ${p.team ? '• ' + p.team : ''} ${p.ktc ? '• KTC ' + p.ktc.toLocaleString() : ''}</p>
+          <div class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-slate-900/90 border border-slate-800">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-11 text-center text-[10px] font-extrabold px-1.5 py-1 rounded-lg bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 shrink-0">${slot}</span>
+              <div class="truncate">
+                <p class="text-xs font-bold text-white truncate">${info.name}</p>
+                <p class="text-[10px] text-slate-400">${info.pos || 'ID'}${info.team ? ` • ${info.team}` : ''}${info.ktc ? ` • ${info.ktc} KTC` : ''}</p>
               </div>
             </div>
-            <select onchange="swapStarterSlot(${idx}, this.value)" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-[11px] text-slate-200 max-w-full sm:max-w-[200px]">
-              ${allRosterIds.map(optId => {
-                const oi = formatSleeperId(optId);
-                return `<option value="${optId}" ${String(optId) === String(pid) ? 'selected' : ''}>${oi.label}</option>`;
-              }).join('')}
+            <select onchange="swapStarterSlot(${idx}, this.value)" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-slate-200 max-w-[165px]">
+              ${options}
             </select>
           </div>
         `;
@@ -682,16 +731,16 @@
       // Render Bench
       document.getElementById('bn-count').textContent = bench.length;
       document.getElementById('bench-container').innerHTML = bench.length === 0
-        ? `<p class="text-xs text-slate-500 py-2">No bench players.</p>`
+        ? `<p class="text-xs text-slate-500">Bench is empty.</p>`
         : bench.map(pid => {
-            const p = formatSleeperId(pid);
+            const info = formatSleeperId(pid);
             return `
-              <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-900/80 border border-slate-800/80">
-                <div class="min-w-0">
-                  <p class="text-xs font-bold ${p.isRookie ? 'text-emerald-300' : 'text-slate-100'} truncate">${p.name}</p>
-                  <p class="text-[10px] text-slate-400">${p.pos} ${p.team ? '• ' + p.team : ''}</p>
+              <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-900/70 border border-slate-800/80">
+                <div class="truncate">
+                  <span class="text-xs font-semibold text-white">${info.name}</span>
+                  <span class="text-[10px] text-slate-400 ml-1">${info.pos ? `(${info.pos})` : ''}</span>
                 </div>
-                <button onclick="promoteToFirstEligibleSlot(${team.roster_id}, '${pid}')" class="px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/30 text-emerald-300 text-[10px] font-bold shrink-0">Start</button>
+                <button onclick="promoteToFirstEligibleSlot(${selectedRosterId}, '${pid}')" class="px-2 py-1 rounded-lg bg-indigo-600/25 hover:bg-indigo-600/40 text-indigo-300 text-[10px] font-bold shrink-0">Start</button>
               </div>
             `;
           }).join('');
@@ -699,35 +748,85 @@
       // Render IR & Taxi
       document.getElementById('ir-count').textContent = state.reserve.length;
       document.getElementById('ir-container').innerHTML = state.reserve.length === 0
-        ? `<p class="text-xs text-slate-500">Empty IR</p>`
-        : state.reserve.map(pid => `<div class="p-2 rounded-lg bg-rose-950/30 border border-rose-500/20 text-xs font-semibold text-rose-200">${formatSleeperId(pid).label}</div>`).join('');
+        ? `<p class="text-xs text-slate-500">No IR / Reserve players.</p>`
+        : state.reserve.map(pid => `<div class="p-2 rounded-lg bg-rose-950/30 border border-rose-500/20 text-xs text-rose-200">${formatSleeperId(pid).label}</div>`).join('');
 
       document.getElementById('taxi-count').textContent = state.taxi.length;
       document.getElementById('taxi-container').innerHTML = state.taxi.length === 0
-        ? `<p class="text-xs text-slate-500">Empty Taxi</p>`
-        : state.taxi.map(pid => `<div class="p-2 rounded-lg bg-amber-950/30 border border-amber-500/20 text-xs font-semibold text-amber-200">${formatSleeperId(pid).label}</div>`).join('');
+        ? `<p class="text-xs text-slate-500">No Taxi squad players.</p>`
+        : state.taxi.map(pid => `<div class="p-2 rounded-lg bg-amber-950/30 border border-amber-500/20 text-xs text-amber-200">${formatSleeperId(pid).label}</div>`).join('');
 
-      // Render Draft Picks Owned
-      const ownedPicks = [];
-      for (let rd = 1; rd <= 3; rd++) {
-        for (let orig = 1; orig <= 12; orig++) {
-          if (Number(pickOwners[`${rd}-${orig}`]) === team.roster_id) {
-            const lk = LOCKED_TOP6.find(x => x.roster_id === orig);
-            const label = lk ? `2027 ${rd}.${String(lk.slot).padStart(2, '0')}` : `2027 ${rd}.07–${rd}.12`;
-            const via = orig !== team.roster_id ? ` (via ${teamLabel(orig)})` : '';
-            ownedPicks.push({ label: label + via, locked: Boolean(lk), traded: orig !== team.roster_id });
-          }
-        }
+      // Render Picks
+      const pickBadges = owned2027Picks.map(p =>
+        `<span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">${p.label}${p.traded ? ` (via ${teamLabel(p.orig)})` : ''}</span>`
+      );
+      if (!team.lockedSlot) {
+        pickBadges.push(`<span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30">2027 1.07–1.12 (TBD)</span>`);
+        pickBadges.push(`<span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30">2027 2.07–2.12 (TBD)</span>`);
+        pickBadges.push(`<span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30">2027 3.07–3.12 (TBD)</span>`);
       }
-      document.getElementById('mt-picks-count').textContent = ownedPicks.length;
-      document.getElementById('picks-container').innerHTML = ownedPicks.map(pk =>
-        `<span class="px-2.5 py-1 rounded-lg text-[11px] font-bold border ${pk.locked ? 'bg-amber-500/15 text-amber-300 border-amber-500/30' : 'bg-sky-500/15 text-sky-300 border-sky-500/30'}">${pk.label}</span>`
-      ).join('') + `<span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-300">2028 Rds 1–3</span><span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-300">2029 Rds 1–3</span>`;
+      document.getElementById('picks-container').innerHTML = pickBadges.join('') || `<p class="text-xs text-slate-500">No 2027 picks.</p>`;
     }
 
     // =========================================================================
-    // 4. PLAYER ID RESOLUTION (JSON / CSV)
+    // 4. PLAYER ID RESOLUTION (AUTO-SYNC + JSON / CSV)
     // =========================================================================
+    async function autoSyncSleeperNames(force = false) {
+      // Collect every unique Sleeper ID used across all 12 rosters
+      const neededIds = new Set();
+      TEAMS.forEach(t => {
+        [...t.players, ...t.starters, ...t.reserve, ...t.taxi].forEach(id => neededIds.add(String(id)));
+      });
+
+      // Skip fetching if we already have all league players cached (unless forced)
+      const missingIds = [...neededIds].filter(id => !sleeperPlayerMap[id] || !sleeperPlayerMap[id].name);
+      if (!force && missingIds.length === 0) return;
+
+      const btn = document.getElementById('sync-names-btn');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Syncing...';
+      }
+
+      try {
+        const res = await fetch('https://api.sleeper.app/v1/players/nfl');
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const db = await res.json();
+
+        let resolvedCount = 0;
+        neededIds.forEach(id => {
+          const p = db[id];
+          if (p) {
+            const name = p.full_name || `${p.first_name || ''} ${p.last_name || ''}`.trim();
+            if (name) {
+              const existingKtc = sleeperPlayerMap[id]?.ktc || 0;
+              sleeperPlayerMap[id] = {
+                name,
+                pos: p.position || '',
+                team: p.team || '',
+                ktc: existingKtc
+              };
+              resolvedCount++;
+            }
+          }
+        });
+
+        saveJSON(STORAGE_KEYS.playerMap, sleeperPlayerMap);
+        renderMyTeam();
+        showToast(`Auto-synced ${resolvedCount} Sleeper player names!`, 'success');
+      } catch (e) {
+        console.warn('Auto-sync Sleeper names failed:', e);
+        if (force) {
+          showToast('Could not auto-fetch Sleeper API. Use the manual paste box below.', 'warning');
+        }
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Sync Sleeper Names';
+        }
+      }
+    }
+
     function saveBulkPlayerMap() {
       const raw = document.getElementById('bulk-id-input').value.trim();
       if (!raw) return showToast('Paste Sleeper JSON or CSV first.', 'warning');
@@ -958,6 +1057,8 @@
     window.addEventListener('DOMContentLoaded', () => {
       renderMyTeam();
       simulateLinearMock();
+      // Automatically pull & cache player names on GitHub Pages without manual pasting
+      autoSyncSleeperNames(false);
     });
   </script>
 </body>
