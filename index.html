@@ -1,4 +1,164 @@
-<!-- ... existing code ... -->
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FF Tool v1.7 — All 3 No D Dynasty Edition</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            surface: {
+              950: '#090d16',
+              900: '#0f1623',
+              800: '#161f32',
+              700: '#1e2a42',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #090d16;
+      color: #e2e8f0;
+      font-family: 'Inter', sans-serif;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f1623; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    .panel {
+      background: rgba(15, 22, 35, 0.9);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    .nav-tab.active {
+      background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade { animation: fadeIn 0.2s ease-out; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 pointer-events-none"></div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 panel border-b border-slate-800/90">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
+        <!-- Brand -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-emerald-500 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+              <span class="text-white font-black text-sm">FF</span>
+            </div>
+            <div>
+              <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white flex items-center gap-2">
+                All 3 No D Dynasty 🏈
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">v1.7</span>
+              </h1>
+              <p class="text-[11px] text-slate-400">League ID: <span class="font-mono text-slate-300">1312192672621936640</span> • 12-Team 1QB • Linear 3-Rd</p>
+            </div>
+          </div>
+          <button onclick="openOwnershipModal()" class="md:hidden px-2.5 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold">
+            Edit Picks
+          </button>
+        </div>
+
+        <!-- Tabs -->
+        <nav class="flex items-center gap-1 overflow-x-auto pb-1 md:pb-0">
+          <button data-tab="myteam" onclick="switchTab('myteam')" class="nav-tab active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white whitespace-nowrap transition">1. My Team & Lineup</button>
+          <button data-tab="mock" onclick="switchTab('mock')" class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white whitespace-nowrap transition">2. 2027 Mock Draft</button>
+          <button data-tab="trade" onclick="switchTab('trade')" class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white whitespace-nowrap transition">3. Trade Calc</button>
+          <button data-tab="settings" onclick="switchTab('settings')" class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white whitespace-nowrap transition">4. Data & Reset</button>
+        </nav>
+
+        <!-- Actions -->
+        <div class="hidden md:flex items-center gap-2">
+          <button onclick="openOwnershipModal()" class="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-xs font-semibold transition">
+            Edit 2027 Picks
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- ==================== TAB 1: MY TEAM & LINEUP ==================== -->
+    <section id="tab-myteam" class="tab-panel animate-fade space-y-6">
+      <!-- Manager Switcher Bar -->
+      <div class="panel rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="text-xl font-extrabold text-white" id="mt-team-name">Matt (mjlathrum17)</h2>
+            <span id="mt-slot-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">Locked Slot .01</span>
+          </div>
+          <p class="text-xs text-slate-400">Switch any manager to view their Starters, Bench, IR, Taxi, and exact 2027–2029 Picks.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="manager-select" onchange="onSelectRoster(this.value)" class="bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-semibold text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+          <button onclick="resetRosterLineup()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">Reset Lineup</button>
+        </div>
+      </div>
+
+      <!-- KPI Strip -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+        <div class="panel rounded-2xl p-4">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Roster Depth</p>
+          <p class="text-xl font-extrabold text-white mt-1" id="mt-depth-count">0 IDs</p>
+          <p class="text-[11px] text-slate-400 mt-0.5" id="mt-depth-sub">10 St • 0 BN • 0 IR • 0 Tx</p>
+        </div>
+        <div class="panel rounded-2xl p-4">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Lineup KTC</p>
+          <p class="text-xl font-extrabold text-indigo-300 mt-1" id="mt-ktc-total">0</p>
+          <p class="text-[11px] text-slate-400 mt-0.5" id="mt-ktc-delta">vs default: 0</p>
+        </div>
+        <div class="panel rounded-2xl p-4">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">2027 Picks Owned</p>
+          <p class="text-xl font-extrabold text-amber-300 mt-1" id="mt-picks-count">0</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">Linear 3-Round Order</p>
+        </div>
+        <div class="panel rounded-2xl p-4">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">IDs Mapped</p>
+          <p class="text-xl font-extrabold text-emerald-300 mt-1" id="mt-resolved-count">0</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">Saved in localStorage</p>
+        </div>
+      </div>
+
+      <!-- Two-Column Sleeper View -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left: Starters (10 slots) -->
+        <div class="lg:col-span-7 panel rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold uppercase tracking-wider text-white">Starting Lineup (10)</h3>
+            <span class="text-[11px] text-slate-400">QB • 2RB • 2WR • TE • 4FLEX</span>
+          </div>
+          <div id="starters-container" class="space-y-2"></div>
+        </div>
+
+        <!-- Right: Bench, Add 2027 Rookie, IR, Taxi, Picks -->
+        <div class="lg:col-span-5 space-y-5">
           <!-- Bench -->
           <div class="panel rounded-2xl p-5 space-y-3">
             <div class="flex items-center justify-between">
@@ -14,7 +174,7 @@
               <h3 class="text-sm font-extrabold uppercase tracking-wider text-emerald-300">Add 2027 Rookie (Plan Ahead)</h3>
               <span class="text-[10px] text-slate-400">Custom 1QB Board</span>
             </div>
-            <p class="text-[11px] text-slate-400">Insert any 2027 prospect from your mock draft board onto this roster's bench, taxi, or starting lineup.</p>
+            <p class="text-[11px] text-slate-400">Insert any 2027 prospect from your mock draft board onto this roster's bench or starting lineup.</p>
             <div class="flex flex-col sm:flex-row gap-2">
               <select id="add-rookie-select" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
               <button onclick="addRookieToSelectedRoster('bench')" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold whitespace-nowrap transition">+ Bench</button>
@@ -23,8 +183,196 @@
           </div>
 
           <!-- Reserve / IR -->
-<!-- ... existing code ... -->
-    // 2027 Rookie & KTC Valuation Pool (for Mock Draft & Trade Calculator)
+          <div class="panel rounded-2xl p-5 space-y-3">
+            <h3 class="text-sm font-extrabold uppercase tracking-wider text-rose-300">IR / Reserve (<span id="ir-count">0</span>)</h3>
+            <div id="ir-container" class="space-y-1.5"></div>
+          </div>
+
+          <!-- Taxi Squad -->
+          <div class="panel rounded-2xl p-5 space-y-3">
+            <h3 class="text-sm font-extrabold uppercase tracking-wider text-amber-300">Taxi Squad (<span id="taxi-count">0</span>)</h3>
+            <div id="taxi-container" class="space-y-1.5"></div>
+          </div>
+
+          <!-- Draft Picks -->
+          <div class="panel rounded-2xl p-5 space-y-3">
+            <h3 class="text-sm font-extrabold uppercase tracking-wider text-sky-300">Draft Picks (2027–2029)</h3>
+            <div id="picks-container" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Resolve Sleeper Player IDs -->
+      <div class="panel rounded-2xl p-5 space-y-4">
+        <div>
+          <h3 class="text-sm font-extrabold text-white">Resolve Sleeper Player IDs (<code class="text-indigo-300">/v1/players/nfl</code> JSON or CSV)</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Paste the trimmed Sleeper player JSON or CSV lines (<code class="text-slate-300">player_id,Full Name,POS,TEAM,KTC</code>) to replace IDs across all 12 rosters. Saved automatically in <code class="text-slate-300">localStorage</code>.</p>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-8 space-y-2">
+            <textarea id="bulk-id-input" rows="5" placeholder='Paste JSON {"8183":{"full_name":"Brock Purdy","position":"QB","team":"SF"}} or CSV lines...' class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-xs font-mono text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="saveBulkPlayerMap()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">Save Player ID Map</button>
+              <button onclick="clearPlayerMap()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition">Clear Map</button>
+            </div>
+          </div>
+          <div class="lg:col-span-4 space-y-2 bg-slate-950/60 border border-slate-800 rounded-xl p-4">
+            <p class="text-xs font-bold text-white">Quick Single-ID Resolver</p>
+            <input id="single-id" type="text" placeholder="Sleeper ID (e.g. 8183)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white" />
+            <input id="single-name" type="text" placeholder="Full Name" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white" />
+            <div class="flex gap-2">
+              <select id="single-pos" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white">
+                <option value="QB">QB</option><option value="RB">RB</option><option value="WR">WR</option><option value="TE">TE</option>
+              </select>
+              <input id="single-ktc" type="number" placeholder="KTC (opt)" class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white" />
+            </div>
+            <button onclick="saveSingleIdMapping()" class="w-full py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition">Save ID Mapping</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: 2027 MOCK DRAFT ==================== -->
+    <section id="tab-mock" class="tab-panel hidden animate-fade space-y-6">
+      <div class="panel rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-extrabold text-white flex items-center gap-2">
+            2027 3-Round Linear Mock Draft
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Custom 1QB Board</span>
+          </h2>
+          <p class="text-xs text-slate-400 mt-1">Uses strictly your exact 36-prospect 1QB ranking list (not KTC). Locked slots 1–6 stay in exact linear order with verified pick ownership; slots 7–12 randomize each run.</p>
+        </div>
+        <button onclick="simulateLinearMock()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-emerald-600 hover:from-indigo-500 hover:to-emerald-500 text-white text-sm font-bold shadow-lg transition">
+          Simulate 2027 Mock
+        </button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="setMockRound(0)" id="mock-btn-0" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition">All 3 Rounds (36)</button>
+        <button onclick="setMockRound(1)" id="mock-btn-1" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:text-white transition">Round 1</button>
+        <button onclick="setMockRound(2)" id="mock-btn-2" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:text-white transition">Round 2</button>
+        <button onclick="setMockRound(3)" id="mock-btn-3" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:text-white transition">Round 3</button>
+      </div>
+
+      <div id="mock-output" class="space-y-6"></div>
+    </section>
+
+    <!-- ==================== TAB 3: TRADE CALCULATOR ==================== -->
+    <section id="tab-trade" class="tab-panel hidden animate-fade space-y-6">
+      <div class="panel rounded-2xl p-5 space-y-4">
+        <div>
+          <h2 class="text-xl font-extrabold text-white">KTC Trade Calculator</h2>
+          <p class="text-xs text-slate-400">Evaluate trades using KTC pick & custom values. Supports exact locked 2027 picks and TBD playoff ranges.</p>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2">
+          <div class="flex items-center justify-between text-sm font-bold">
+            <span class="text-indigo-300">Side A: <span id="tr-sum-a">0</span> KTC</span>
+            <span id="tr-verdict" class="text-xs px-3 py-0.5 rounded-full bg-slate-800 text-slate-300">Even</span>
+            <span class="text-emerald-300">Side B: <span id="tr-sum-b">0</span> KTC</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden flex">
+            <div id="tr-bar-a" class="h-full bg-indigo-500 transition-all duration-300" style="width:50%"></div>
+            <div id="tr-bar-b" class="h-full bg-emerald-500 transition-all duration-300" style="width:50%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="panel rounded-2xl p-5 space-y-3 border-t-4 border-indigo-500">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-white">Side A Gives</h3>
+            <button onclick="clearTrade('A')" class="text-xs text-slate-400 hover:text-rose-400">Clear</button>
+          </div>
+          <input id="tr-search-a" oninput="searchTrade('A')" placeholder="Search pick or player..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white" />
+          <div id="tr-results-a" class="hidden bg-slate-900 border border-slate-700 rounded-xl max-h-48 overflow-y-auto"></div>
+          <div id="tr-list-a" class="space-y-1.5 min-h-[80px]"></div>
+        </div>
+
+        <div class="panel rounded-2xl p-5 space-y-3 border-t-4 border-emerald-500">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-white">Side B Gives</h3>
+            <button onclick="clearTrade('B')" class="text-xs text-slate-400 hover:text-rose-400">Clear</button>
+          </div>
+          <input id="tr-search-b" oninput="searchTrade('B')" placeholder="Search pick or player..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white" />
+          <div id="tr-results-b" class="hidden bg-slate-900 border border-slate-700 rounded-xl max-h-48 overflow-y-auto"></div>
+          <div id="tr-list-b" class="space-y-1.5 min-h-[80px]"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: DATA & RESET ==================== -->
+    <section id="tab-settings" class="tab-panel hidden animate-fade space-y-6">
+      <div class="panel rounded-2xl p-6 space-y-4">
+        <h2 class="text-xl font-extrabold text-white">Saved Data & Reset</h2>
+        <p class="text-xs text-slate-400">All custom lineups, added 2027 rookies, Sleeper player ID mappings, and pick ownership edits are persisted locally in your browser via <code class="text-slate-300">localStorage</code> under <code class="text-slate-300">ff17_*</code> keys.</p>
+        <div class="flex flex-wrap gap-3">
+          <button onclick="resetAllData()" class="px-4 py-2.5 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/40 text-rose-300 text-xs font-bold transition">Reset All Saved Data</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Pick Ownership Modal -->
+  <div id="ownership-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="panel rounded-2xl w-full max-w-2xl max-h-[85vh] flex flex-col border border-slate-700 shadow-2xl">
+      <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold text-white">Edit 2027 Locked Pick Ownership</h3>
+          <p class="text-xs text-slate-400">Assign the current owner of each locked slot (1.01–3.06).</p>
+        </div>
+        <button onclick="closeOwnershipModal()" class="text-slate-400 hover:text-white px-2 py-1">✕</button>
+      </div>
+      <div id="ownership-modal-body" class="p-5 overflow-y-auto space-y-2 flex-1"></div>
+      <div class="p-4 border-t border-slate-800 flex justify-end">
+        <button onclick="closeOwnershipModal()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. VERIFIED DATA & CUSTOM 2027 1QB ROOKIE BOARD
+    // =========================================================================
+    const ROSTER_SLOTS = ['QB', 'RB', 'RB', 'WR', 'WR', 'TE', 'FLEX', 'FLEX', 'FLEX', 'FLEX'];
+
+    const LOCKED_TOP6 = [
+      { slot: 1, roster_id: 6 },  // Matt (mjlathrum17)
+      { slot: 2, roster_id: 2 },
+      { slot: 3, roster_id: 3 },
+      { slot: 4, roster_id: 4 },
+      { slot: 5, roster_id: 5 },
+      { slot: 6, roster_id: 1 }
+    ];
+
+    const DEFAULT_TBD_SLOTS = [7, 8, 9, 10, 11, 12];
+
+    const TEAMS = [
+      { roster_id: 6,  name: 'Matt (mjlathrum17)', starters: ['8183','8155','9221','8146','9488','10859','11632','10232','7569','6813'], players: ['8183','8155','9221','8146','9488','10859','11632','10232','7569','6813','4983','6794','7523','8137','8150','9509','11564','11584','11604','11620','11635','11638','11643'], reserve: ['11564'], taxi: ['11638','11643'] },
+      { roster_id: 2,  name: 'Team 2 (Slot .02)',  starters: ['6797','6819','8151','6786','7547','7553','8112','9493','10229','11566'], players: ['6797','6819','8151','6786','7547','7553','8112','9493','10229','11566','7543','8138','9502'], reserve: [], taxi: [] },
+      { roster_id: 3,  name: 'Team 3 (Slot .03)',  starters: ['9508','11560','11563','7525','8134','8144','9482','9500','10236','11624'], players: ['9508','11560','11563','7525','8134','8144','9482','9500','10236','11624','8110','9484'], reserve: [], taxi: [] },
+      { roster_id: 4,  name: 'Team 4 (Slot .04)',  starters: ['4881','7528','9224','6790','7564','8148','8130','9486','11576','11628'], players: ['4881','7528','9224','6790','7564','8148','8130','9486','11576','11628','6803','8136'], reserve: [], taxi: [] },
+      { roster_id: 5,  name: 'Team 5 (Slot .05)',  starters: ['4984','6801','8154','5859','6797','6806','7526','8132','9492','11580'], players: ['4984','6801','8154','5859','6797','6806','7526','8132','9492','11580','7524','9494'], reserve: [], taxi: [] },
+      { roster_id: 1,  name: 'Team 1 (Slot .06)',  starters: ['4046','5892','6813','5849','6794','7553','8112','8146','9226','11630'], players: ['4046','5892','6813','5849','6794','7553','8112','8146','9226','11630','6814','8158'], reserve: [], taxi: [] },
+      { roster_id: 7,  name: 'Team 7 (TBD)',       starters: ['6797','8155','9221','6786','7547','10859','8134','9488','10229','11632'], players: ['6797','8155','9221','6786','7547','10859','8134','9488','10229','11632'], reserve: [], taxi: [] },
+      { roster_id: 8,  name: 'Team 8 (TBD)',       starters: ['4881','7528','8151','5859','7564','8144','8130','9486','10232','11566'], players: ['4881','7528','8151','5859','7564','8144','8130','9486','10232','11566'], reserve: [], taxi: [] },
+      { roster_id: 9,  name: 'Team 9 (TBD)',       starters: ['4984','6801','9224','6790','8146','8148','7525','9482','10236','11624'], players: ['4984','6801','9224','6790','8146','8148','7525','9482','10236','11624'], reserve: [], taxi: [] },
+      { roster_id: 10, name: 'Team 10 (TBD)',      starters: ['4046','5892','6819','5849','7523','7553','8112','9493','11576','11628'], players: ['4046','5892','6819','5849','7523','7553','8112','9493','11576','11628'], reserve: [], taxi: [] },
+      { roster_id: 11, name: 'Team 11 (TBD)',      starters: ['8183','6813','8154','6794','7569','6806','7526','8132','9492','11580'], players: ['8183','6813','8154','6794','7569','6806','7526','8132','9492','11580'], reserve: [], taxi: [] },
+      { roster_id: 12, name: 'Team 12 (TBD)',      starters: ['9508','11560','11563','7525','8134','8144','9482','9500','10236','11630'], players: ['9508','11560','11563','7525','8134','8144','9482','9500','10236','11630'], reserve: [], taxi: [] }
+    ];
+
+    const DEFAULT_PICK_OWNERS = {};
+    for (let rd = 1; rd <= 3; rd++) {
+      for (let rid = 1; rid <= 12; rid++) {
+        DEFAULT_PICK_OWNERS[`${rd}-${rid}`] = rid;
+      }
+    }
+    // Matt's traded picks example (can be adjusted in Edit 2027 Picks modal)
+    DEFAULT_PICK_OWNERS['2-6'] = 2;
+    DEFAULT_PICK_OWNERS['3-6'] = 3;
+
+    // Exact 36-prospect 2027 1QB Rookie Rankings (from your screenshots)
     const ROOKIE_RANKINGS_2027 = [
       { rank: 1,  id: 'rk-01', name: 'Jeremiah Smith',        pos: 'WR', school: 'Ohio State' },
       { rank: 2,  id: 'rk-02', name: 'Charlie Becker',        pos: 'WR', school: 'Indiana' },
@@ -65,11 +413,40 @@
     ];
 
     const DEFAULT_KTC_ASSETS = [
-<!-- ... existing code ... -->
+      { id: 'pk-101', label: '2027 1.01 (Locked)', ktc: 6850 },
+      { id: 'pk-102', label: '2027 1.02 (Locked)', ktc: 6420 },
+      { id: 'pk-103', label: '2027 1.03 (Locked)', ktc: 6010 },
+      { id: 'pk-104', label: '2027 1.04 (Locked)', ktc: 5650 },
+      { id: 'pk-105', label: '2027 1.05 (Locked)', ktc: 5300 },
+      { id: 'pk-106', label: '2027 1.06 (Locked)', ktc: 4980 },
+      { id: 'pk-1tbd', label: '2027 1.07–1.12 (TBD)', ktc: 4120 },
+      { id: 'pk-201', label: '2027 2.01 (Locked)', ktc: 3820 },
+      { id: 'pk-2tbd', label: '2027 2.07–2.12 (TBD)', ktc: 2490 },
+      { id: 'pk-301', label: '2027 3.01 (Locked)', ktc: 2210 },
+      { id: 'pk-3tbd', label: '2027 3.07–3.12 (TBD)', ktc: 1420 }
+    ];
+
+    const STORAGE_KEYS = {
+      pickOwners: 'ff17_pick_owners',
+      tbdSlots: 'ff17_tbd_slots',
+      playerMap: 'ff17_player_map',
+      ktcAssets: 'ff17_ktc_assets',
       customLineups: 'ff17_custom_lineups',
       selectedRoster: 'ff17_selected_roster',
       addedRookies: 'ff17_added_rookies'
     };
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(fallback));
+      } catch (e) {
+        return JSON.parse(JSON.stringify(fallback));
+      }
+    }
+    function saveJSON(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+    }
 
     let pickOwners = loadJSON(STORAGE_KEYS.pickOwners, DEFAULT_PICK_OWNERS);
     let tbdSlots = loadJSON(STORAGE_KEYS.tbdSlots, DEFAULT_TBD_SLOTS);
@@ -78,10 +455,44 @@
     let customLineups = loadJSON(STORAGE_KEYS.customLineups, {});
     let addedRookies = loadJSON(STORAGE_KEYS.addedRookies, {});
     let selectedRosterId = Number(loadJSON(STORAGE_KEYS.selectedRoster, 6)) || 6;
-<!-- ... existing code ... -->
+
+    let currentMockPicks = [];
+    let mockRoundFilter = 0;
+    let tradeA = [];
+    let tradeB = [];
+
     // =========================================================================
-    // 2. SLEEPER ID FORMATTER & LINEUP STATE HELPERS (STRICT NO-INVENTION RULE)
+    // 2. HELPERS & SLEEPER ID FORMATTER
     // =========================================================================
+    function getTeam(rid) {
+      return TEAMS.find(t => t.roster_id === Number(rid)) || TEAMS[0];
+    }
+    function teamLabel(rid) {
+      return getTeam(rid).name;
+    }
+
+    function showToast(msg, type = 'info') {
+      const c = document.getElementById('toast-container');
+      const styles = {
+        success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
+        error: 'bg-rose-950/95 border-rose-500/50 text-rose-200',
+        warning: 'bg-amber-950/95 border-amber-500/50 text-amber-200',
+        info: 'bg-slate-900/95 border-indigo-500/50 text-slate-100'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl border text-xs font-semibold shadow-xl ${styles[type] || styles.info}`;
+      el.textContent = msg;
+      c.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3200);
+    }
+
+    function switchTab(id) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${id}`).classList.remove('hidden');
+      document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+      if (id === 'mock' && currentMockPicks.length === 0) simulateLinearMock();
+    }
+
     function formatSleeperId(id) {
       const sId = String(id);
       const rk = ROOKIE_RANKINGS_2027.find(r => r.id === sId);
@@ -98,12 +509,66 @@
       }
       const entry = sleeperPlayerMap[sId];
       if (entry && entry.name) {
-<!-- ... existing code ... -->
+        return {
+          name: entry.name,
+          pos: entry.pos || 'FLEX',
+          team: entry.team || '',
+          ktc: Number(entry.ktc) || 0,
+          label: `${entry.name} (${entry.pos || '?'})`,
+          resolved: true,
+          isRookie: false
+        };
+      }
+      return {
+        name: `Sleeper ID #${sId}`,
+        pos: '?',
+        team: '',
+        ktc: 0,
+        label: `Sleeper ID #${sId}`,
+        resolved: false,
+        isRookie: false
+      };
+    }
+
+    function isSlotEligible(slot, pos) {
+      if (pos === '?' || !pos) return true;
+      if (slot === 'FLEX') return ['RB', 'WR', 'TE'].includes(pos);
+      return slot === pos;
+    }
+
+    function getRosterLineupState(rid) {
+      const rKey = String(rid);
+      const team = getTeam(rid);
+      if (!customLineups[rKey]) {
+        return {
+          starters: [...team.starters],
+          reserve: [...team.reserve],
+          taxi: [...team.taxi]
+        };
+      }
+      return customLineups[rKey];
+    }
+
     function getBenchIds(team, state) {
       const activeSet = new Set([...state.starters, ...state.reserve, ...state.taxi]);
       const extraRookies = addedRookies[String(team.roster_id)] || [];
       const allIds = [...new Set([...team.players, ...extraRookies])];
       return allIds.filter(pid => !activeSet.has(pid));
+    }
+
+    function promoteToFirstEligibleSlot(rid, pid) {
+      const rKey = String(rid);
+      const state = getRosterLineupState(rid);
+      const info = formatSleeperId(pid);
+      let targetIdx = ROSTER_SLOTS.findIndex((s, i) => s === info.pos && state.starters[i] !== pid);
+      if (targetIdx === -1) {
+        targetIdx = ROSTER_SLOTS.findIndex((s, i) => isSlotEligible(s, info.pos) && state.starters[i] !== pid);
+      }
+      if (targetIdx === -1) targetIdx = 6; // Default first FLEX
+      state.starters[targetIdx] = pid;
+      customLineups[rKey] = state;
+      saveJSON(STORAGE_KEYS.customLineups, customLineups);
+      renderMyTeam();
     }
 
     function addRookieToSelectedRoster(mode) {
@@ -128,7 +593,42 @@
         showToast(`Added ${rk.name} (${rk.pos}) to bench for planning!`, 'success');
       }
     }
-<!-- ... existing code ... -->
+
+    function onSelectRoster(val) {
+      selectedRosterId = Number(val);
+      saveJSON(STORAGE_KEYS.selectedRoster, selectedRosterId);
+      renderMyTeam();
+    }
+
+    function swapStarterSlot(slotIdx, newPid) {
+      const rKey = String(selectedRosterId);
+      const state = getRosterLineupState(selectedRosterId);
+      const oldPid = state.starters[slotIdx];
+      const existingIdx = state.starters.indexOf(newPid);
+      if (existingIdx !== -1) state.starters[existingIdx] = oldPid;
+      state.starters[slotIdx] = newPid;
+      customLineups[rKey] = state;
+      saveJSON(STORAGE_KEYS.customLineups, customLineups);
+      renderMyTeam();
+    }
+
+    function resetRosterLineup() {
+      delete customLineups[String(selectedRosterId)];
+      saveJSON(STORAGE_KEYS.customLineups, customLineups);
+      renderMyTeam();
+      showToast('Lineup reset to Sleeper default starters.', 'info');
+    }
+
+    // =========================================================================
+    // 3. RENDER MY TEAM & LINEUP
+    // =========================================================================
+    function renderMyTeam() {
+      const sel = document.getElementById('manager-select');
+      if (sel.options.length !== TEAMS.length) {
+        sel.innerHTML = TEAMS.map(t => `<option value="${t.roster_id}">${t.name}</option>`).join('');
+      }
+      sel.value = String(selectedRosterId);
+
       const team = getTeam(selectedRosterId);
       const state = getRosterLineupState(selectedRosterId);
       const bench = getBenchIds(team, state);
@@ -140,14 +640,161 @@
           `<option value="${r.id}">#${r.rank} ${r.name} (${r.pos} — ${r.school})</option>`
         ).join('');
       }
-<!-- ... existing code ... -->
+
+      document.getElementById('mt-team-name').textContent = team.name;
+      const lockedObj = LOCKED_TOP6.find(x => x.roster_id === team.roster_id);
+      document.getElementById('mt-slot-badge').textContent = lockedObj ? `Locked Slot .0${lockedObj.slot}` : 'Playoff Slot (TBD 7–12)';
       document.getElementById('mt-depth-count').textContent = `${team.players.length + extraRookies.length} IDs`;
       document.getElementById('mt-depth-sub').textContent = `${state.starters.length} St • ${bench.length} BN • ${state.reserve.length} IR • ${state.taxi.length} Tx`;
-<!-- ... existing code ... -->
+
+      const ktcNow = state.starters.reduce((sum, pid) => sum + formatSleeperId(pid).ktc, 0);
+      const ktcDef = team.starters.reduce((sum, pid) => sum + formatSleeperId(pid).ktc, 0);
+      const delta = ktcNow - ktcDef;
+      document.getElementById('mt-ktc-total').textContent = ktcNow.toLocaleString();
+      document.getElementById('mt-ktc-delta').textContent = `vs default: ${delta >= 0 ? '+' : ''}${delta.toLocaleString()}`;
+      document.getElementById('mt-resolved-count').textContent = Object.keys(sleeperPlayerMap).length;
+
+      // Render Starters
+      const stCont = document.getElementById('starters-container');
+      const allRosterIds = [...new Set([...team.players, ...extraRookies])];
+      stCont.innerHTML = ROSTER_SLOTS.map((slot, idx) => {
+        const pid = state.starters[idx];
+        const p = formatSleeperId(pid);
+        return `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl bg-slate-900/90 border border-slate-800">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-11 text-center py-1 rounded-lg text-[10px] font-extrabold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 shrink-0">${slot}</span>
+              <div class="min-w-0">
+                <p class="text-sm font-bold ${p.isRookie ? 'text-emerald-300' : 'text-white'} truncate">${p.name}</p>
+                <p class="text-[11px] text-slate-400">${p.pos} ${p.team ? '• ' + p.team : ''} ${p.ktc ? '• KTC ' + p.ktc.toLocaleString() : ''}</p>
+              </div>
+            </div>
+            <select onchange="swapStarterSlot(${idx}, this.value)" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-[11px] text-slate-200 max-w-full sm:max-w-[200px]">
+              ${allRosterIds.map(optId => {
+                const oi = formatSleeperId(optId);
+                return `<option value="${optId}" ${String(optId) === String(pid) ? 'selected' : ''}>${oi.label}</option>`;
+              }).join('')}
+            </select>
+          </div>
+        `;
+      }).join('');
+
+      // Render Bench
+      document.getElementById('bn-count').textContent = bench.length;
+      document.getElementById('bench-container').innerHTML = bench.length === 0
+        ? `<p class="text-xs text-slate-500 py-2">No bench players.</p>`
+        : bench.map(pid => {
+            const p = formatSleeperId(pid);
+            return `
+              <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-900/80 border border-slate-800/80">
+                <div class="min-w-0">
+                  <p class="text-xs font-bold ${p.isRookie ? 'text-emerald-300' : 'text-slate-100'} truncate">${p.name}</p>
+                  <p class="text-[10px] text-slate-400">${p.pos} ${p.team ? '• ' + p.team : ''}</p>
+                </div>
+                <button onclick="promoteToFirstEligibleSlot(${team.roster_id}, '${pid}')" class="px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/30 text-emerald-300 text-[10px] font-bold shrink-0">Start</button>
+              </div>
+            `;
+          }).join('');
+
+      // Render IR & Taxi
+      document.getElementById('ir-count').textContent = state.reserve.length;
+      document.getElementById('ir-container').innerHTML = state.reserve.length === 0
+        ? `<p class="text-xs text-slate-500">Empty IR</p>`
+        : state.reserve.map(pid => `<div class="p-2 rounded-lg bg-rose-950/30 border border-rose-500/20 text-xs font-semibold text-rose-200">${formatSleeperId(pid).label}</div>`).join('');
+
+      document.getElementById('taxi-count').textContent = state.taxi.length;
+      document.getElementById('taxi-container').innerHTML = state.taxi.length === 0
+        ? `<p class="text-xs text-slate-500">Empty Taxi</p>`
+        : state.taxi.map(pid => `<div class="p-2 rounded-lg bg-amber-950/30 border border-amber-500/20 text-xs font-semibold text-amber-200">${formatSleeperId(pid).label}</div>`).join('');
+
+      // Render Draft Picks Owned
+      const ownedPicks = [];
+      for (let rd = 1; rd <= 3; rd++) {
+        for (let orig = 1; orig <= 12; orig++) {
+          if (Number(pickOwners[`${rd}-${orig}`]) === team.roster_id) {
+            const lk = LOCKED_TOP6.find(x => x.roster_id === orig);
+            const label = lk ? `2027 ${rd}.${String(lk.slot).padStart(2, '0')}` : `2027 ${rd}.07–${rd}.12`;
+            const via = orig !== team.roster_id ? ` (via ${teamLabel(orig)})` : '';
+            ownedPicks.push({ label: label + via, locked: Boolean(lk), traded: orig !== team.roster_id });
+          }
+        }
+      }
+      document.getElementById('mt-picks-count').textContent = ownedPicks.length;
+      document.getElementById('picks-container').innerHTML = ownedPicks.map(pk =>
+        `<span class="px-2.5 py-1 rounded-lg text-[11px] font-bold border ${pk.locked ? 'bg-amber-500/15 text-amber-300 border-amber-500/30' : 'bg-sky-500/15 text-sky-300 border-sky-500/30'}">${pk.label}</span>`
+      ).join('') + `<span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-300">2028 Rds 1–3</span><span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-300">2029 Rds 1–3</span>`;
+    }
+
+    // =========================================================================
+    // 4. PLAYER ID RESOLUTION (JSON / CSV)
+    // =========================================================================
+    function saveBulkPlayerMap() {
+      const raw = document.getElementById('bulk-id-input').value.trim();
+      if (!raw) return showToast('Paste Sleeper JSON or CSV first.', 'warning');
+      let count = 0;
+      try {
+        if (raw.startsWith('{')) {
+          const obj = JSON.parse(raw);
+          for (const [id, p] of Object.entries(obj)) {
+            const name = p.full_name || p.name || `${p.first_name || ''} ${p.last_name || ''}`.trim();
+            if (name) {
+              sleeperPlayerMap[String(id)] = { name, pos: p.position || p.pos || '', team: p.team || '', ktc: Number(p.ktc) || 0 };
+              count++;
+            }
+          }
+        } else {
+          raw.split('\n').forEach(line => {
+            const parts = line.split(',').map(s => s.trim().replace(/^"|"$/g, ''));
+            if (parts.length >= 2 && parts[0]) {
+              sleeperPlayerMap[parts[0]] = { name: parts[1], pos: parts[2] || '', team: parts[3] || '', ktc: Number(parts[4]) || 0 };
+              count++;
+            }
+          });
+        }
+        saveJSON(STORAGE_KEYS.playerMap, sleeperPlayerMap);
+        renderMyTeam();
+        showToast(`Resolved ${count} Sleeper player IDs!`, 'success');
+      } catch (e) {
+        showToast('Parse error: check JSON or CSV format.', 'error');
+      }
+    }
+
+    function saveSingleIdMapping() {
+      const id = document.getElementById('single-id').value.trim();
+      const name = document.getElementById('single-name').value.trim();
+      const pos = document.getElementById('single-pos').value;
+      const ktc = Number(document.getElementById('single-ktc').value) || 0;
+      if (!id || !name) return showToast('Enter both Sleeper ID and Player Name.', 'warning');
+      sleeperPlayerMap[id] = { name, pos, team: '', ktc };
+      saveJSON(STORAGE_KEYS.playerMap, sleeperPlayerMap);
+      document.getElementById('single-id').value = '';
+      document.getElementById('single-name').value = '';
+      renderMyTeam();
+      showToast(`Saved ${id} → ${name} (${pos})`, 'success');
+    }
+
+    function clearPlayerMap() {
+      sleeperPlayerMap = {};
+      saveJSON(STORAGE_KEYS.playerMap, sleeperPlayerMap);
+      renderMyTeam();
+      showToast('Cleared saved player ID map.', 'info');
+    }
+
+    // =========================================================================
+    // 5. 2027 3-ROUND LINEAR MOCK DRAFT (CUSTOM 1QB BOARD)
+    // =========================================================================
+    function setMockRound(rd) {
+      mockRoundFilter = rd;
+      [0, 1, 2, 3].forEach(i => {
+        document.getElementById(`mock-btn-${i}`).className = i === rd
+          ? 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition'
+          : 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:text-white transition';
+      });
+      renderMockOutput();
+    }
+
     function simulateLinearMock() {
       const prospects = ROOKIE_RANKINGS_2027.map(p => ({ ...p }));
-
-      // Shuffle TBD slots 7..12 each simulation unless user set them
       const simTbdOrder = [...tbdSlots];
       for (let i = simTbdOrder.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
@@ -170,7 +817,7 @@
             isLocked: Boolean(lockedObj),
             origRosterId,
             currentOwnerId,
-            traded: origRosterId !== currentOwnerId,
+            traded: Number(origRosterId) !== Number(currentOwnerId),
             prospect: chosen
           });
         }
@@ -217,8 +864,101 @@
         `;
       }).join('');
     }
-<!-- ... existing code ... -->
+
+    // =========================================================================
+    // 6. TRADE CALCULATOR
+    // =========================================================================
+    function searchTrade(side) {
+      const q = document.getElementById(`tr-search-${side.toLowerCase()}`).value.trim().toLowerCase();
+      const box = document.getElementById(`tr-results-${side.toLowerCase()}`);
+      if (!q) { box.classList.add('hidden'); return; }
+      const matches = ktcAssets.filter(a => a.label.toLowerCase().includes(q));
+      box.innerHTML = matches.length === 0
+        ? `<div class="p-3 text-xs text-slate-500">No matches</div>`
+        : matches.map(m => `<button onclick='addTradeItem("${side}", ${JSON.stringify(m)})' class="w-full text-left px-3 py-2 hover:bg-slate-800 text-xs flex justify-between"><span class="text-white font-semibold">${m.label}</span><span class="text-indigo-300">${m.ktc}</span></button>`).join('');
+      box.classList.remove('hidden');
+    }
+    function addTradeItem(side, item) {
+      if (side === 'A') tradeA.push(item); else tradeB.push(item);
+      document.getElementById(`tr-search-${side.toLowerCase()}`).value = '';
+      document.getElementById(`tr-results-${side.toLowerCase()}`).classList.add('hidden');
+      renderTrade();
+    }
+    function clearTrade(side) {
+      if (side === 'A') tradeA = []; else tradeB = [];
+      renderTrade();
+    }
+    function renderTrade() {
+      ['A', 'B'].forEach(s => {
+        const list = s === 'A' ? tradeA : tradeB;
+        document.getElementById(`tr-list-${s.toLowerCase()}`).innerHTML = list.map((it, i) =>
+          `<div class="flex justify-between items-center p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs"><span class="text-white font-semibold">${it.label}</span><span class="text-indigo-300 font-bold">${it.ktc} KTC</span></div>`
+        ).join('');
+      });
+      const sa = tradeA.reduce((acc, x) => acc + x.ktc, 0);
+      const sb = tradeB.reduce((acc, x) => acc + x.ktc, 0);
+      document.getElementById('tr-sum-a').textContent = sa.toLocaleString();
+      document.getElementById('tr-sum-b').textContent = sb.toLocaleString();
+      const tot = sa + sb;
+      const pct = tot === 0 ? 50 : Math.round((sa / tot) * 100);
+      document.getElementById('tr-bar-a').style.width = `${pct}%`;
+      document.getElementById('tr-bar-b').style.width = `${100 - pct}%`;
+      const diff = Math.abs(sa - sb);
+      document.getElementById('tr-verdict').textContent = diff < 300 ? 'Fair Trade' : (sa > sb ? 'Favors Side B' : 'Favors Side A');
+    }
+
+    // =========================================================================
+    // 7. PICK OWNERSHIP MODAL & RESET
+    // =========================================================================
+    function openOwnershipModal() {
+      const body = document.getElementById('ownership-modal-body');
+      const rows = [];
+      for (let rd = 1; rd <= 3; rd++) {
+        LOCKED_TOP6.forEach(lk => {
+          const key = `${rd}-${lk.roster_id}`;
+          const cur = Number(pickOwners[key]);
+          rows.push(`
+            <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-900 border border-slate-800">
+              <span class="text-xs font-bold text-amber-300">2027 ${rd}.${String(lk.slot).padStart(2, '0')} <span class="text-slate-400 font-normal">(Orig: ${teamLabel(lk.roster_id)})</span></span>
+              <select onchange="updatePickOwnerKey('${key}', this.value)" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white">
+                ${TEAMS.map(t => `<option value="${t.roster_id}" ${t.roster_id === cur ? 'selected' : ''}>${t.name}</option>`).join('')}
+              </select>
+            </div>
+          `);
+        });
+      }
+      body.innerHTML = rows.join('');
+      document.getElementById('ownership-modal').classList.remove('hidden');
+    }
+    function updatePickOwnerKey(key, val) {
+      pickOwners[key] = Number(val);
+      saveJSON(STORAGE_KEYS.pickOwners, pickOwners);
+      renderMyTeam();
+      if (currentMockPicks.length > 0) simulateLinearMock();
+    }
+    function closeOwnershipModal() {
+      document.getElementById('ownership-modal').classList.add('hidden');
+    }
+
+    function resetAllData() {
+      Object.values(STORAGE_KEYS).forEach(k => localStorage.removeItem(k));
+      pickOwners = JSON.parse(JSON.stringify(DEFAULT_PICK_OWNERS));
+      tbdSlots = [...DEFAULT_TBD_SLOTS];
+      sleeperPlayerMap = {};
+      ktcAssets = JSON.parse(JSON.stringify(DEFAULT_KTC_ASSETS));
       customLineups = {};
       addedRookies = {};
       selectedRosterId = 6;
-<!-- ... existing code ... -->
+      renderMyTeam();
+      simulateLinearMock();
+      showToast('All saved data reset to defaults.', 'info');
+    }
+
+    // Boot
+    window.addEventListener('DOMContentLoaded', () => {
+      renderMyTeam();
+      simulateLinearMock();
+    });
+  </script>
+</body>
+</html>
