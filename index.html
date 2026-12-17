@@ -1,189 +1,4 @@
-<!DOCTYPE html>
-<html lang="en" class="dark">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FF Tool v1.7 — All 3 No D Dynasty 🏈</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: { sans: ['Inter', 'sans-serif'] }
-        }
-      }
-    };
-  </script>
-  <style>
-    body {
-      background-color: #070b12;
-      color: #e2e8f0;
-      font-family: 'Inter', sans-serif;
-    }
-    .panel {
-      background: rgba(15, 23, 42, 0.86);
-      border: 1px solid rgba(148, 163, 184, 0.14);
-    }
-    .nav-btn.active {
-      background: linear-gradient(135deg, #059669 0%, #10b981 100%);
-      color: #ffffff;
-      box-shadow: 0 4px 16px rgba(16, 185, 129, 0.28);
-    }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #0f172a; }
-    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #475569; }
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(5px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .fade-up { animation: fadeUp 0.2s ease-out; }
-  </style>
-</head>
-<body class="min-h-screen flex flex-col antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
-
-  <!-- Toast Area (never uses alert/confirm) -->
-  <div id="toast-root" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 pointer-events-none"></div>
-
-  <!-- Top Header -->
-  <header class="sticky top-0 z-40 panel border-b border-slate-800/90 backdrop-blur-md">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
-      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center font-black text-slate-950 shadow-lg shadow-emerald-500/20">
-            🏈
-          </div>
-          <div>
-            <div class="flex items-center gap-2 flex-wrap">
-              <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">FF Tool v1.7</h1>
-              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">My Team Lineup & All 12 Rosters</span>
-              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">Linear 2027 Top 6 Locked</span>
-            </div>
-            <p class="text-xs text-slate-400 mt-0.5">
-              All 3 No D Dynasty 🏈 • ID <span class="font-mono text-slate-300">1312192672621936640</span> • 12T 1QB PPR (QB, 2RB, 2WR, TE, 4FLEX, 11BN, 2IR, 3Taxi)
-            </p>
-          </div>
-        </div>
-
-        <!-- Navigation Tabs -->
-        <nav class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0">
-          <button data-tab="portfolio" onclick="switchTab('portfolio')" class="nav-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white whitespace-nowrap transition">1. My Team & Lineup</button>
-          <button data-tab="rosters" onclick="switchTab('rosters')" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white whitespace-nowrap transition">2. All 12 Rosters & Picks</button>
-          <button data-tab="mock" onclick="switchTab('mock')" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white whitespace-nowrap transition">3. 2027 Linear Mock</button>
-          <button data-tab="trade" onclick="switchTab('trade')" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white whitespace-nowrap transition">4. Trade & KTC Editor</button>
-        </nav>
-      </div>
-    </div>
-  </header>
-
-  <!-- Main Workspace -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-
-    <!-- ===================================================================== -->
-    <!-- TAB 1: SLEEPER 'MY TEAM' ROSTER & INTERACTIVE LINEUP (ALL 12 TEAMS)  -->
-    <!-- ===================================================================== -->
-    <section id="tab-portfolio" class="tab-view fade-up space-y-6">
-      <!-- League Team Selector Bar -->
-      <div class="panel rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div class="space-y-1">
-          <div class="flex items-center gap-2 flex-wrap">
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-400">Sleeper "My Team" View</span>
-            <span id="myteam-modified-pill" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">Lineup Modified</span>
-          </div>
-          <p class="text-xs text-slate-400">
-            Select any of the 12 managers in <strong class="text-slate-200">All 3 No D Dynasty</strong> (defaults to <strong class="text-emerald-300">Roster 6 • mjlathrum17 / "Jeremiah save me"</strong>) to inspect starters, bench, IR, taxi, and draft picks or adjust starting lineups.
-          </p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <label for="myteam-selector" class="text-xs font-semibold text-slate-300">Active Roster:</label>
-          <select id="myteam-selector" onchange="selectMyTeamRoster(this.value)" class="bg-slate-950 border border-emerald-500/40 text-white text-xs font-semibold rounded-xl px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
-          <button onclick="resetSelectedLineup()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition">Reset Lineup</button>
-          <button onclick="exportSelectedLineupJSON()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">Export Lineup JSON</button>
-        </div>
-      </div>
-
-      <!-- Active Manager Header + Lineup KTC Summary + Locked Top 6 -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div class="lg:col-span-7 panel rounded-2xl p-5 sm:p-6 space-y-4">
-          <div class="flex flex-wrap items-start justify-between gap-2">
-            <div>
-              <span id="mt-roster-tag" class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Roster ID 6 • YOU</span>
-              <h2 id="mt-title" class="text-2xl font-extrabold text-white mt-0.5">Jeremiah save me <span class="text-sm font-medium text-slate-400">(mjlathrum17)</span></h2>
-              <p id="mt-ids-line" class="text-xs text-slate-400 font-mono mt-0.5">user_id: 1003784995451838464 • league_id: 1312192672621936640</p>
-            </div>
-            <div class="flex items-center gap-2 flex-wrap">
-              <span id="mt-record-badge" class="px-3 py-1 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-bold">Record: 1–13</span>
-              <span id="mt-maxpf-badge" class="px-3 py-1 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold">Max PF: 1302.08</span>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
-            <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
-              <p class="text-[11px] text-slate-400">Starter KTC</p>
-              <p id="mt-starter-ktc" class="text-lg font-extrabold text-emerald-400 mt-0.5">0</p>
-              <p id="mt-starter-delta" class="text-[10px] text-slate-500">Delta vs Sleeper: +0</p>
-            </div>
-            <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
-              <p class="text-[11px] text-slate-400">2027 Draft Slot</p>
-              <p id="mt-slot-badge" class="text-lg font-extrabold text-amber-300 mt-0.5">#1 (.01)</p>
-              <p id="mt-slot-sub" class="text-[10px] text-slate-500">Locked Top 6</p>
-            </div>
-            <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
-              <p class="text-[11px] text-slate-400">Roster Depth</p>
-              <p id="mt-depth-count" class="text-lg font-extrabold text-white mt-0.5">23 IDs</p>
-              <p id="mt-depth-sub" class="text-[10px] text-slate-500">10 St • 11 BN • 2 IR • 0 Tx</p>
-            </div>
-            <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
-              <p class="text-[11px] text-slate-400">Waiver / FAAB</p>
-              <p id="mt-waiver-badge" class="text-lg font-extrabold text-slate-200 mt-0.5">#12 • $48</p>
-              <p class="text-[10px] text-slate-500">Sleeper Verified</p>
-            </div>
-          </div>
-
-          <!-- Active Team's Draft Picks Breakdown (2027 Confirmed + TBD + 2028/2029) -->
-          <div class="p-4 rounded-xl bg-slate-900/95 border border-slate-800 space-y-2.5">
-            <div class="flex items-center justify-between flex-wrap gap-2">
-              <h3 class="text-xs font-extrabold uppercase tracking-wider text-white">Draft Picks Portfolio (2027 Locked + TBD + 2028–2029)</h3>
-              <span class="text-[11px] text-slate-400">Linear 3-Round Draft</span>
-            </div>
-            <div id="mt-picks-badges" class="flex flex-wrap gap-1.5"></div>
-            <div id="mt-picks-notes" class="text-xs text-slate-300 bg-slate-950/80 border border-slate-800 rounded-lg p-2.5 space-y-1"></div>
-          </div>
-        </div>
-
-        <!-- Right: Locked 2027 Top-6 Linear Order Reference -->
-        <div class="lg:col-span-5 panel rounded-2xl p-5 sm:p-6 space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="text-sm font-extrabold uppercase tracking-wider text-white">Locked 2027 Top 6 Order</h3>
-            <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">LINEAR LOCKED</span>
-          </div>
-          <p class="text-xs text-slate-400">Linear across Rounds 1, 2, and 3. Playoff slots 7–12 (<code class="text-sky-300">1.07–1.12 TBD</code>) are pending playoff finish.</p>
-          <div id="locked-top6-list" class="space-y-2"></div>
-        </div>
-      </div>
-
-      <!-- Interactive 10-Slot Starters + Bench + Reserve/IR + Taxi -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <!-- Left 7 Cols: 10 Starting Lineup Slots (QB, RB, RB, WR, WR, TE, 4x FLEX) -->
-        <div class="lg:col-span-7 panel rounded-2xl p-5 space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-            <div>
-              <h3 class="text-base font-extrabold text-white">Starting Lineup (10 Slots)</h3>
-              <p class="text-xs text-slate-400">
-                Change any slot's player via dropdown or swap controls. <strong class="text-emerald-300">FLEX</strong> accepts <code class="text-slate-200">RB</code>, <code class="text-slate-200">WR</code>, or <code class="text-slate-200">TE</code> (or unmapped IDs when manually assigned).
-              </p>
-            </div>
-            <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 self-start">1QB • 2RB • 2WR • 1TE • 4FLEX</span>
-          </div>
-          <div id="starter-slots-container" class="space-y-2"></div>
-        </div>
-
-        <!-- Right 5 Cols: Bench, Reserve/IR, and Taxi Squad -->
-        <div class="lg:col-span-5 space-y-5">
+<!-- ... existing code ... -->
           <!-- Bench -->
           <div class="panel rounded-2xl p-5 space-y-3">
             <div class="flex items-center justify-between">
@@ -193,433 +8,67 @@
             <div id="bench-container" class="space-y-1.5 max-h-64 overflow-y-auto pr-1"></div>
           </div>
 
+          <!-- Add 2027 Rookie to Roster (Planning Ahead) -->
+          <div class="panel rounded-2xl p-5 space-y-3 border border-emerald-500/25">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold uppercase tracking-wider text-emerald-300">Add 2027 Rookie (Plan Ahead)</h3>
+              <span class="text-[10px] text-slate-400">Custom 1QB Board</span>
+            </div>
+            <p class="text-[11px] text-slate-400">Insert any 2027 prospect from your mock draft board onto this roster's bench, taxi, or starting lineup.</p>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <select id="add-rookie-select" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+              <button onclick="addRookieToSelectedRoster('bench')" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold whitespace-nowrap transition">+ Bench</button>
+              <button onclick="addRookieToSelectedRoster('start')" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold whitespace-nowrap transition">+ Start</button>
+            </div>
+          </div>
+
           <!-- Reserve / IR -->
-          <div class="panel rounded-2xl p-5 space-y-3 border border-amber-500/20">
-            <div class="flex items-center justify-between">
-              <h3 class="text-sm font-extrabold uppercase tracking-wider text-amber-300">Reserve / IR (<span id="ir-count">0</span> / <span id="ir-cap">2</span>)</h3>
-              <span class="text-[10px] text-slate-400">Sleeper reserve</span>
-            </div>
-            <div id="reserve-container" class="space-y-1.5"></div>
-          </div>
-
-          <!-- Taxi Squad -->
-          <div class="panel rounded-2xl p-5 space-y-3 border border-sky-500/20">
-            <div class="flex items-center justify-between">
-              <h3 class="text-sm font-extrabold uppercase tracking-wider text-sky-300">Taxi Squad (<span id="taxi-count">0</span> / <span id="taxi-cap">3</span>)</h3>
-              <span class="text-[10px] text-slate-400">Sleeper taxi</span>
-            </div>
-            <div id="taxi-container" class="space-y-1.5"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Sleeper /v1/players/nfl Resolver & Quick ID Lookup -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div class="lg:col-span-7 panel rounded-2xl p-5 space-y-3">
-          <h3 class="text-sm font-extrabold uppercase tracking-wider text-white">Resolve Sleeper Player IDs (`/v1/players/nfl` JSON or CSV)</h3>
-          <p class="text-xs text-slate-400">
-            Strict no-guess mode: unmapped IDs show as <code class="text-emerald-300">Sleeper ID #XXXX</code> until resolved here. Paste Sleeper's <code class="text-slate-200">/v1/players/nfl</code> JSON object or CSV lines (<code class="text-emerald-300">player_id,Full Name,POS,TEAM,KTC</code>). Saved in <code class="text-slate-300">localStorage</code>.
-          </p>
-          <textarea id="sleeper-map-input" rows="4" placeholder='{"8183":{"full_name":"...","position":"WR","team":"..."},"13670":{"full_name":"...","position":"RB","team":"..."}} or CSV: 8183,Player Name,WR,BUF,5400' class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-xs font-mono text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
-          <div class="flex flex-wrap gap-2">
-            <button onclick="applySleeperPlayerMap()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">Save Player ID Map</button>
-            <button onclick="clearSleeperPlayerMap()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition">Clear Map</button>
-          </div>
-        </div>
-
-        <div class="lg:col-span-5 panel rounded-2xl p-5 space-y-3">
-          <h3 class="text-sm font-extrabold uppercase tracking-wider text-white">Quick Single-ID Resolver</h3>
-          <p class="text-xs text-slate-400">Assign a verified name, position, and KTC value to any single Sleeper <code class="text-slate-200">player_id</code>.</p>
-          <div class="grid grid-cols-2 gap-2.5">
-            <input id="qid-id" type="text" placeholder="Sleeper ID (e.g. 8183)" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-            <input id="qid-name" type="text" placeholder="Verified Player Name" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-            <select id="qid-pos" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-              <option value="QB">QB</option>
-              <option value="RB">RB</option>
-              <option value="WR">WR</option>
-              <option value="TE">TE</option>
-              <option value="K">K</option>
-              <option value="DEF">DEF</option>
-            </select>
-            <input id="qid-ktc" type="number" placeholder="KTC Value (optional)" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          </div>
-          <button onclick="saveSingleSleeperID()" class="w-full py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-extrabold transition">Save ID Mapping</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================================================================== -->
-    <!-- TAB 2: ALL 12 ROSTERS & PICKS OVERVIEW                                -->
-    <!-- ===================================================================== -->
-    <section id="tab-rosters" class="tab-view hidden fade-up space-y-5">
-      <div class="panel rounded-2xl p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div>
-          <h2 class="text-xl font-extrabold text-white">All 12 Teams — Rosters & Draft Picks</h2>
-          <p class="text-xs text-slate-400 mt-0.5">
-            Click <strong class="text-emerald-400">Open in My Team</strong> on any card to adjust that manager's 10-slot starting lineup. Shows exact 2027 picks, <span class="text-sky-300 font-semibold">1.07–1.12 TBD</span> ranges, and 2028–2029 traded picks.
-          </p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <select id="roster-sort" onchange="renderAllTeams()" class="bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-            <option value="maxpf_asc">Sort: Max PF (Low → High)</option>
-            <option value="roster_id">Sort: Roster ID (1 → 12)</option>
-            <option value="maxpf_desc">Sort: Max PF (High → Low)</option>
-          </select>
-          <button onclick="openOwnershipModal()" class="px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-xs font-bold transition">
-            Edit Pick Ownership / TBD Slots
-          </button>
-        </div>
-      </div>
-
-      <div id="all-teams-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
-    </section>
-
-    <!-- ===================================================================== -->
-    <!-- TAB 3: 2027 3-ROUND LINEAR MOCK DRAFT (36 PICKS)                      -->
-    <!-- ===================================================================== -->
-    <section id="tab-mock" class="tab-view hidden fade-up space-y-5">
-      <div class="panel rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h2 class="text-xl font-extrabold text-white">2027 3-Round Linear Rookie Mock Draft (36 Picks)</h2>
-          <p class="text-xs text-slate-400 mt-0.5">
-            Linear order (<code class="text-slate-200">1.01–1.12, 2.01–2.12, 3.01–3.12</code>). Top 6 slots are locked (Matt, Bradley, Jeff, Bcho, Reyes, Vu) and assigned to actual pick owners (e.g. <strong class="text-amber-300">CrazePhillip at 2.01</strong>, <strong class="text-amber-300">nicolasbudman at 3.01</strong>).
-          </p>
-        </div>
-        <button onclick="simulateLinearMock()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-extrabold shadow-lg shadow-emerald-600/20 transition active:scale-95">
-          Re-Simulate 3-Round Mock
-        </button>
-      </div>
-
-      <div class="flex items-center gap-2 flex-wrap">
-        <button onclick="setMockRound(0)" id="mrd-0" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white transition">All 3 Rounds (36)</button>
-        <button onclick="setMockRound(1)" id="mrd-1" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:text-white transition">Round 1 (1.01–1.12)</button>
-        <button onclick="setMockRound(2)" id="mrd-2" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:text-white transition">Round 2 (2.01–2.12)</button>
-        <button onclick="setMockRound(3)" id="mrd-3" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:text-white transition">Round 3 (3.01–3.12)</button>
-      </div>
-
-      <div id="mock-output" class="space-y-6"></div>
-    </section>
-
-    <!-- ===================================================================== -->
-    <!-- TAB 4: TRADE CALCULATOR & KTC OVERRIDES                               -->
-    <!-- ===================================================================== -->
-    <section id="tab-trade" class="tab-view hidden fade-up space-y-6">
-      <div class="panel rounded-2xl p-5 sm:p-6 space-y-5">
-        <div>
-          <h2 class="text-xl font-extrabold text-white">KTC Trade Calculator (Exact Picks + TBD Ranges + KTC Pool)</h2>
-          <p class="text-xs text-slate-400 mt-0.5">Compare exact 2027 picks (<code class="text-amber-300">1.01–1.06, 2.01, 3.01</code>), <code class="text-sky-300">1.07–1.12 TBD</code> picks, and KTC-valued players/2027 prospects.</p>
-        </div>
-
-        <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-800">
-          <div class="flex items-center justify-between text-sm font-extrabold mb-2">
-            <span class="text-emerald-400">Side A: <span id="tc-a-val">0</span> KTC</span>
-            <span id="tc-verdict" class="text-xs font-bold px-3 py-1 rounded-full bg-slate-800 text-slate-300">Even (0 diff)</span>
-            <span class="text-teal-300">Side B: <span id="tc-b-val">0</span> KTC</span>
-          </div>
-          <div class="w-full h-3 rounded-full bg-slate-800 overflow-hidden flex">
-            <div id="tc-bar-a" class="h-full bg-emerald-500 transition-all duration-300" style="width:50%"></div>
-            <div id="tc-bar-b" class="h-full bg-teal-400 transition-all duration-300" style="width:50%"></div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          <div class="p-4 rounded-xl bg-slate-900/75 border border-slate-800 space-y-3">
-            <div class="flex items-center justify-between">
-              <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">Side A</h3>
-              <button onclick="clearSide('A')" class="text-xs text-slate-400 hover:text-rose-400">Clear</button>
-            </div>
-            <div class="relative">
-              <input id="tc-search-a" oninput="searchAssets('A')" type="text" placeholder="Search 2027 1.01, 2.01, 1.07-1.12, prospect..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-              <div id="tc-results-a" class="hidden absolute left-0 right-0 mt-1 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl max-h-56 overflow-y-auto z-30"></div>
-            </div>
-            <div id="tc-list-a" class="space-y-2 min-h-[96px]"></div>
-          </div>
-
-          <div class="p-4 rounded-xl bg-slate-900/75 border border-slate-800 space-y-3">
-            <div class="flex items-center justify-between">
-              <h3 class="text-xs font-extrabold uppercase tracking-wider text-teal-300">Side B</h3>
-              <button onclick="clearSide('B')" class="text-xs text-slate-400 hover:text-rose-400">Clear</button>
-            </div>
-            <div class="relative">
-              <input id="tc-search-b" oninput="searchAssets('B')" type="text" placeholder="Search 2027 1.01, 2.01, 1.07-1.12, prospect..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-teal-400" />
-              <div id="tc-results-b" class="hidden absolute left-0 right-0 mt-1 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl max-h-56 overflow-y-auto z-30"></div>
-            </div>
-            <div id="tc-list-b" class="space-y-2 min-h-[96px]"></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div class="lg:col-span-7 panel rounded-2xl p-5 space-y-3">
-          <div class="flex items-center justify-between flex-wrap gap-2">
-            <h3 class="text-sm font-extrabold uppercase tracking-wider text-white">KTC Valuation Table</h3>
-            <input id="ktc-table-filter" oninput="renderKTCTable()" type="text" placeholder="Filter asset..." class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          </div>
-          <div class="overflow-x-auto max-h-80">
-            <table class="w-full text-left border-collapse text-xs">
-              <thead class="sticky top-0 bg-slate-900 text-slate-400 uppercase text-[10px] border-b border-slate-800">
-                <tr>
-                  <th class="py-2.5 px-3">Asset</th>
-                  <th class="py-2.5 px-3">Type / Pos</th>
-                  <th class="py-2.5 px-3 text-right text-emerald-400">KTC Value</th>
-                </tr>
-              </thead>
-              <tbody id="ktc-table-body" class="divide-y divide-slate-800/70"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="lg:col-span-5 panel rounded-2xl p-5 space-y-3">
-          <h3 class="text-sm font-extrabold uppercase tracking-wider text-white">KTC / Custom Value Import (CSV or JSON)</h3>
-          <p class="text-xs text-slate-400">Paste <code class="text-emerald-300">Name,KTC_Value[,POS]</code> per line or JSON array <code class="text-emerald-300">[{"name":"...","ktc":6500}]</code>. Saved to <code class="text-slate-300">localStorage</code>.</p>
-          <textarea id="ktc-override-input" rows="5" placeholder='Jeremiah Smith,7200,WR&#10;2027 1.01 (Matt),6950,PICK&#10;2027 2.01 (via Matt),3850,PICK' class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-xs font-mono text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
-          <div class="flex flex-wrap gap-2">
-            <button onclick="applyKTCImport()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">Apply KTC Values</button>
-            <button onclick="resetAllStorage()" class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-semibold transition">Reset All Saved Data</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- Modal: Edit 2027 Pick Ownership & TBD Slots 7-12 -->
-  <div id="ownership-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="panel rounded-2xl w-full max-w-3xl max-h-[88vh] flex flex-col border border-slate-700 shadow-2xl">
-      <div class="p-5 border-b border-slate-800 flex items-center justify-between">
-        <div>
-          <h3 class="text-base sm:text-lg font-extrabold text-white">Edit 2027 Pick Ownership & TBD Slots (7–12)</h3>
-          <p class="text-xs text-slate-400">Changes update Rosters, 2027 Linear Mock Draft, and Trade Calculator immediately.</p>
-        </div>
-        <button onclick="closeOwnershipModal()" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 text-sm font-bold">✕</button>
-      </div>
-
-      <div class="p-5 overflow-y-auto space-y-6 flex-1 text-xs">
-        <!-- TBD Slots 7-12 Assignment -->
-        <div class="space-y-2.5">
-          <h4 class="font-extrabold uppercase tracking-wider text-sky-300">Playoff / TBD Linear Slots (7–12 across Rounds 1–3)</h4>
-          <div id="tbd-slots-editor" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
-        </div>
-
-        <!-- All 36 Pick Owners -->
-        <div class="space-y-2.5">
-          <h4 class="font-extrabold uppercase tracking-wider text-amber-300">Current Pick Owner by Slot & Round (All 36 Picks)</h4>
-          <div id="all-picks-editor" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
-        </div>
-      </div>
-
-      <div class="p-4 border-t border-slate-800 flex justify-end">
-        <button onclick="closeOwnershipModal()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold">Save & Close</button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    // =========================================================================
-    // 1. VERIFIED SLEEPER DATA FOR 'All 3 No D Dynasty 🏈' (1312192672621936640)
-    // =========================================================================
-    const STARTER_SLOTS_TEMPLATE = ['QB', 'RB', 'RB', 'WR', 'WR', 'TE', 'FLEX', 'FLEX', 'FLEX', 'FLEX'];
-
-    const TEAMS = [
-      {
-        roster_id: 1, user_id: '1091599740271271936', username: 'bcho', team_name: 'Hailee is my op',
-        record: '6-8', max_pf: 1947.96, waiver: 1, faab: 4, locked_slot: 4,
-        starters: ['4984','8151','13424','12501','10229','5844','11646','12534','13294','11637'],
-        reserve: ['10232','12484'],
-        taxi: ['12535','13302','13380'],
-        players: ['10219','10229','10232','11603','11637','11646','12484','12501','12534','12535','12545','13294','13302','13305','13380','13424','4037','4984','5844','5849','6819','7002','8110','8122','8151','8205']
-      },
-      {
-        roster_id: 2, user_id: '1131735150561296384', username: 'AIRHARRY', team_name: '',
-        record: '11-3', max_pf: 2222.26, waiver: 10, faab: 25, locked_slot: null,
-        starters: ['1166','5967','6813','6794','8167','12506','8228','8134','12507','8137'],
-        reserve: ['11610','13346'],
-        taxi: ['12471','12524','13347'],
-        players: ['11610','11655','1166','12471','12474','12506','12507','12524','13276','13285','13288','13319','13322','13346','13347','4033','4943','5967','6794','6797','6813','8134','8137','8167','8228','9757']
-      },
-      {
-        roster_id: 3, user_id: '1131680348909449216', username: 'nicolasbudman', team_name: 'Retirement Home',
-        record: '9-5', max_pf: 2261.94, waiver: 8, faab: 60, locked_slot: null,
-        starters: ['11560','3198','5850','7547','6786','12518','12526','9500','4199','2216'],
-        reserve: ['11564','2133'],
-        taxi: ['12483','12505','13349'],
-        players: ['11435','11560','11564','11581','11729','12483','12496','12504','12505','12512','12518','12526','13349','1373','2133','2216','3198','4199','4866','5001','5850','5859','6786','7543','7547','9500']
-      },
-      {
-        roster_id: 4, user_id: '1131779840199258112', username: 'justinreyes515', team_name: '',
-        record: '5-9', max_pf: 2012.98, waiver: 2, faab: 30, locked_slot: 5,
-        starters: ['9758','13337','9224','13274','11632','10236','12489','11834','13279','8121'],
-        reserve: ['12487','12508'],
-        taxi: ['13275'],
-        players: ['10236','11625','11632','11834','12487','12489','12508','12529','13274','13275','13279','13337','3214','3294','5022','7571','8121','8676','9224','9493','9508','9758']
-      },
-      {
-        roster_id: 5, user_id: '1050628266228441088', username: 'tmacgordon', team_name: '',
-        record: '9-5', max_pf: 2472.88, waiver: 11, faab: 100, locked_slot: null,
-        starters: ['6770','7588','6790','7564','7569','7553','6801','2449','8150','8148'],
-        reserve: ['4137','8154'],
-        taxi: ['12670','13400'],
-        players: ['11557','11565','11584','12498','12670','13317','13400','13411','2449','4137','4993','5947','6770','6783','6790','6801','7553','7564','7569','7588','8148','8150','8154','9229','9504']
-      },
-      {
-        roster_id: 6, user_id: '1003784995451838464', username: 'mjlathrum17', team_name: 'Jeremiah save me',
-        record: '1-13', max_pf: 1302.08, waiver: 12, faab: 48, locked_slot: 1,
-        starters: ['8183','13345','13287','12519','13670','13421','13301','12482','12502','13413'],
-        reserve: ['11589','8142'],
-        taxi: [],
-        players: ['11566','11577','11589','12482','12502','12519','12634','13273','13278','13287','13301','13307','13320','13345','13402','13413','13421','13425','13670','7527','8142','8183','9226']
-      },
-      {
-        roster_id: 7, user_id: '872021109548236800', username: 'bnishida414', team_name: 'potential man™',
-        record: '5-9', max_pf: 1556.44, waiver: 6, faab: 32, locked_slot: 2,
-        starters: ['13269','11583','9753','13298','3634','8131','8111','8172','11604','13281'],
-        reserve: ['13286','6904'],
-        taxi: ['11618','12530','13405'],
-        players: ['10222','10235','11583','11597','11604','11618','11624','11648','12469','12485','12530','12547','13269','13281','13286','13298','13311','13405','3634','4017','6904','8111','8131','8172','9225','9753']
-      },
-      {
-        roster_id: 8, user_id: '1131680961181331456', username: 'FROSTY97', team_name: '',
-        record: '10-4', max_pf: 2228.60, waiver: 7, faab: 98, locked_slot: null,
-        starters: ['4892','12527','11586','7525','4983','1466','4217','7611','9221','5846'],
-        reserve: ['5927'],
-        taxi: ['12531','13268','13338'],
-        players: ['11559','11586','12491','12497','12509','12527','12531','12718','13268','13330','13338','1466','3271','4217','4892','4983','5045','5846','5927','5995','7021','7525','7611','9221','96']
-      },
-      {
-        roster_id: 9, user_id: '1132723846806777856', username: 'mnguyen29', team_name: '',
-        record: '7-7', max_pf: 2104.80, waiver: 3, faab: 0, locked_slot: null,
-        starters: ['11563','9509','8138','12514','7526','7694','13293','4034','12492','9997'],
-        reserve: [],
-        taxi: ['12521'],
-        players: ['11563','11569','11579','11647','12492','12514','12521','12543','13293','2505','4034','4046','5012','7526','7694','8136','8138','9484','9509','9997']
-      },
-      {
-        roster_id: 10, user_id: '1133892334401454080', username: 'Vuwie2k', team_name: 'Skatt is back',
-        record: '6-8', max_pf: 2053.44, waiver: 4, faab: 100, locked_slot: 6,
-        starters: ['7523','8155','12481','9488','8112','9480','11635','9756','13296','9501'],
-        reserve: ['12517','12536'],
-        taxi: ['13272','13348'],
-        players: ['10218','11576','11628','11631','11635','12481','12517','12520','12522','12533','12536','13272','13296','13348','6130','6803','7523','8112','8155','9480','9488','9501','9506','9754','9756']
-      },
-      {
-        roster_id: 11, user_id: '997352545859248128', username: 'CrazePhillip', team_name: '',
-        record: '11-3', max_pf: 2183.58, waiver: 9, faab: 0, locked_slot: null,
-        starters: ['6804','12490','7594','8146','8144','8210','5872','7600','8408','9502'],
-        reserve: ['4881','9486'],
-        taxi: ['11627','11638','13417'],
-        players: ['11562','11627','11638','11783','12490','12787','13417','3257','4881','5872','5892','6804','6806','7594','7600','8130','8132','8144','8146','8210','8408','9482','9486','9487','9502','9511']
-      },
-      {
-        roster_id: 12, user_id: '1131813060462669824', username: 'jchen98', team_name: '',
-        record: '4-10', max_pf: 1765.10, waiver: 5, faab: 28, locked_slot: 3,
-        starters: ['3163','12472','13414','13394','11620','10859','12499','4039','1479','10213'],
-        reserve: ['7567','8126'],
-        taxi: ['12540','13353'],
-        players: ['10213','10859','11575','11620','11630','12472','12493','12495','12499','12540','12542','13150','13333','13353','13394','13414','1479','3163','3321','4039','421','7567','8126','9228']
-      }
-    ];
-
-    // Locked Top 6 linear order (Slot 1..6)
-    const LOCKED_TOP6 = [
-      { slot: 1, short: 'Matt',    roster_id: 6 },
-      { slot: 2, short: 'Bradley', roster_id: 7 },
-      { slot: 3, short: 'Jeff',    roster_id: 12 },
-      { slot: 4, short: 'Bcho',    roster_id: 1 },
-      { slot: 5, short: 'Reyes',   roster_id: 4 },
-      { slot: 6, short: 'Vu',      roster_id: 10 }
-    ];
-
-    // Default TBD playoff roster_ids assigned to linear slots 7..12 (editable anytime)
-    const DEFAULT_TBD_SLOTS = [9, 11, 2, 8, 3, 5];
-
-    // Exact 2027 traded_picks ownership map (key: `${round}-${origRosterId}`, value: currentOwnerRosterId)
-    const DEFAULT_PICK_OWNERS = {
-      '1-6': 6, '1-7': 7, '1-12': 6, '1-1': 7, '1-4': 4, '1-10': 6,
-      '1-2': 6, '1-3': 7, '1-5': 7, '1-9': 6, '1-11': 12, '1-8': 8,
-      '2-6': 11, '2-7': 1, '2-12': 12, '2-1': 1, '2-4': 4, '2-10': 7,
-      '2-2': 2, '2-3': 1, '2-5': 6, '2-8': 8, '2-9': 7, '2-11': 11,
-      '3-6': 3, '3-7': 11, '3-12': 12, '3-1': 6, '3-4': 4, '3-10': 1,
-      '3-2': 2, '3-3': 3, '3-5': 2, '3-8': 8, '3-9': 9, '3-11': 11
-    };
-
-    // Verified 2028-2029 traded picks from Sleeper traded_picks JSON (key: `${season}-${round}-${origRosterId}` -> currentOwnerRosterId)
-    const FUTURE_TRADED_PICKS = {
-      '2028-1-1': 12,
-      '2028-3-1': 7,
-      '2028-1-3': 12,
-      '2029-1-3': 12,
-      '2028-1-5': 12,
-      '2028-2-5': 7,
-      '2028-3-5': 12,
-      '2028-2-6': 1,
-      '2028-1-10': 12,
-      '2028-2-10': 8,
-      '2028-3-10': 1,
-      '2029-1-10': 6,
-      '2029-2-10': 6,
-      '2029-3-10': 6
-    };
-
+<!-- ... existing code ... -->
     // 2027 Rookie & KTC Valuation Pool (for Mock Draft & Trade Calculator)
-    const DEFAULT_KTC_ASSETS = [
-      { id: 'pk-1.01', name: '2027 1.01 (Matt)',     pos: 'PICK', ktc: 6950 },
-      { id: 'pk-1.02', name: '2027 1.02 (Bradley)',  pos: 'PICK', ktc: 6450 },
-      { id: 'pk-1.03', name: '2027 1.03 (Jeff)',     pos: 'PICK', ktc: 6050 },
-      { id: 'pk-1.04', name: '2027 1.04 (Bcho)',     pos: 'PICK', ktc: 5680 },
-      { id: 'pk-1.05', name: '2027 1.05 (Reyes)',    pos: 'PICK', ktc: 5320 },
-      { id: 'pk-1.06', name: '2027 1.06 (Vu)',       pos: 'PICK', ktc: 4990 },
-      { id: 'pk-1tbd', name: '2027 1.07–1.12 TBD',   pos: 'PICK', ktc: 4150 },
-      { id: 'pk-2.01', name: '2027 2.01 (via Matt)', pos: 'PICK', ktc: 3850 },
-      { id: 'pk-2tbd', name: '2027 2.07–2.12 TBD',   pos: 'PICK', ktc: 2500 },
-      { id: 'pk-3.01', name: '2027 3.01 (via Matt)', pos: 'PICK', ktc: 2220 },
-      { id: 'pk-3tbd', name: '2027 3.07–3.12 TBD',   pos: 'PICK', ktc: 1450 },
-      // 2027 Prospects
-      { id: 'p-jsmith',  name: 'Jeremiah Smith',   pos: 'WR', ktc: 7100 },
-      { id: 'p-cbecker', name: 'Charlie Becker',   pos: 'WR', ktc: 5650 },
-      { id: 'p-jbaugh',  name: 'Jadan Baugh',      pos: 'RB', ktc: 5400 },
-      { id: 'p-nfrazier',name: 'Nate Frazier',     pos: 'RB', ktc: 5120 },
-      { id: 'p-nmarsh',  name: 'Nick Marsh',       pos: 'WR', ktc: 4840 },
-      { id: 'p-dmest',   name: 'Drew Mestemaker',  pos: 'QB', ktc: 4450 },
-      { id: 'p-ccarr',   name: 'CJ Carr',          pos: 'QB', ktc: 4280 },
-      { id: 'p-tgreen',  name: 'Trey\'Dez Green',  pos: 'TE', ktc: 3960 },
-      { id: 'p-ccoleman',name: 'Cam Coleman',      pos: 'WR', ktc: 4620 },
-      { id: 'p-ibrown',  name: 'Isaac Brown',      pos: 'RB', ktc: 4350 },
-      { id: 'p-draiola', name: 'Dylan Raiola',     pos: 'QB', ktc: 4180 },
-      { id: 'p-dlagway', name: 'DJ Lagway',        pos: 'QB', ktc: 4040 },
-      { id: 'p-ttatum',  name: 'Taylor Tatum',     pos: 'RB', ktc: 3890 },
-      { id: 'p-rwingo',  name: 'Ryan Wingo',       pos: 'WR', ktc: 3750 },
-      { id: 'p-tmoore',  name: 'TJ Moore',         pos: 'WR', ktc: 3590 },
-      { id: 'p-mhudson', name: 'Micah Hudson',     pos: 'WR', ktc: 3350 },
-      { id: 'p-cdurham', name: 'Caden Durham',     pos: 'RB', ktc: 3200 },
-      { id: 'p-bwesco',  name: 'Bryant Wesco',     pos: 'WR', ktc: 3050 },
-      { id: 'p-lhasz',   name: 'Luke Hasz',        pos: 'TE', ktc: 2910 },
-      { id: 'p-klacy',   name: 'Kewan Lacy',       pos: 'RB', ktc: 2790 },
-      { id: 'p-ksadiq',  name: 'Kenyon Sadiq',     pos: 'TE', ktc: 2660 },
-      { id: 'p-jmarsh',  name: 'Jordan Marshall',  pos: 'RB', ktc: 2520 },
-      { id: 'p-amanning',name: 'Arch Manning',     pos: 'QB', ktc: 2450 },
-      { id: 'p-dgause',  name: 'Davion Gause',     pos: 'RB', ktc: 2320 },
-      { id: 'p-pthomp',  name: 'Perry Thompson',   pos: 'WR', ktc: 2160 },
-      { id: 'p-jsayin',  name: 'Julian Sayin',     pos: 'QB', ktc: 2090 },
-      { id: 'p-awill',   name: 'Aneyas Williams',  pos: 'RB', ktc: 1990 },
-      { id: 'p-jtrader', name: 'Joshisa Trader',   pos: 'WR', ktc: 1910 },
-      { id: 'p-qjoyner', name: 'Quinten Joyner',   pos: 'RB', ktc: 1840 },
-      { id: 'p-emoore',  name: 'Elijah Moore (27)',pos: 'WR', ktc: 1780 },
-      { id: 'p-jgibson', name: 'Jerrick Gibson',   pos: 'RB', ktc: 1700 },
-      { id: 'p-bmartin', name: 'Brady Martin',     pos: 'TE', ktc: 1630 },
-      { id: 'p-drob',    name: 'Duce Robinson',    pos: 'WR', ktc: 1570 },
-      { id: 'p-achiles', name: 'Aidan Chiles',     pos: 'QB', ktc: 1500 },
-      { id: 'p-jlott',   name: 'Jalen Lott',       pos: 'WR', ktc: 1440 },
-      { id: 'p-dhill',   name: 'Dierre Hill',      pos: 'RB', ktc: 1380 }
+    const ROOKIE_RANKINGS_2027 = [
+      { rank: 1,  id: 'rk-01', name: 'Jeremiah Smith',        pos: 'WR', school: 'Ohio State' },
+      { rank: 2,  id: 'rk-02', name: 'Charlie Becker',        pos: 'WR', school: 'Indiana' },
+      { rank: 3,  id: 'rk-03', name: 'Jadan Baugh',           pos: 'RB', school: 'Florida' },
+      { rank: 4,  id: 'rk-04', name: 'Nate Frazier',          pos: 'RB', school: 'Georgia' },
+      { rank: 5,  id: 'rk-05', name: 'Nick Marsh',            pos: 'WR', school: 'Indiana' },
+      { rank: 6,  id: 'rk-06', name: 'Reed Harris',           pos: 'WR', school: 'Arizona State' },
+      { rank: 7,  id: 'rk-07', name: 'Jackson Harris',        pos: 'WR', school: 'LSU' },
+      { rank: 8,  id: 'rk-08', name: "Trey'Dez Green",        pos: 'TE', school: 'LSU' },
+      { rank: 9,  id: 'rk-09', name: 'K.J. Duff',             pos: 'WR', school: 'Rutgers' },
+      { rank: 10, id: 'rk-10', name: 'Kewan Lacy',            pos: 'RB', school: 'Ole Miss' },
+      { rank: 11, id: 'rk-11', name: 'Drew Mestemaker',       pos: 'QB', school: 'Oklahoma State' },
+      { rank: 12, id: 'rk-12', name: 'Luke Reynolds',         pos: 'TE', school: 'Virginia Tech' },
+      { rank: 13, id: 'rk-13', name: 'Wayshawn Parker',       pos: 'RB', school: 'Utah' },
+      { rank: 14, id: 'rk-14', name: 'Ryan Wingo',            pos: 'WR', school: 'Texas' },
+      { rank: 15, id: 'rk-15', name: 'Jamari Johnson',        pos: 'TE', school: 'Oregon' },
+      { rank: 16, id: 'rk-16', name: 'Ryan Coleman-Williams', pos: 'WR', school: 'Alabama' },
+      { rank: 17, id: 'rk-17', name: 'Dylan Riley',           pos: 'RB', school: 'Boise State' },
+      { rank: 18, id: 'rk-18', name: 'L.J. Martin',           pos: 'RB', school: 'BYU' },
+      { rank: 19, id: 'rk-19', name: 'Junior Sherrill',       pos: 'WR', school: 'Vanderbilt' },
+      { rank: 20, id: 'rk-20', name: 'Amare Thomas',          pos: 'WR', school: 'Houston' },
+      { rank: 21, id: 'rk-21', name: 'Bryant Wesco Jr.',      pos: 'WR', school: 'Clemson' },
+      { rank: 22, id: 'rk-22', name: 'Cam Coleman',           pos: 'WR', school: 'Texas' },
+      { rank: 23, id: 'rk-23', name: 'C.J. Carr',             pos: 'QB', school: 'Notre Dame' },
+      { rank: 24, id: 'rk-24', name: 'Justice Haynes',        pos: 'RB', school: 'Georgia Tech' },
+      { rank: 25, id: 'rk-25', name: 'Antwan Raymond',        pos: 'RB', school: 'Rutgers' },
+      { rank: 26, id: 'rk-26', name: 'Trinidad Chambliss',    pos: 'QB', school: 'Ole Miss' },
+      { rank: 27, id: 'rk-27', name: 'Dante Moore',           pos: 'QB', school: 'Oregon' },
+      { rank: 28, id: 'rk-28', name: 'D.J. Vonnahme',         pos: 'TE', school: 'Iowa' },
+      { rank: 29, id: 'rk-29', name: 'Jelani Thurman',        pos: 'TE', school: 'North Carolina' },
+      { rank: 30, id: 'rk-30', name: 'Jordan Shipp',          pos: 'WR', school: 'North Carolina' },
+      { rank: 31, id: 'rk-31', name: 'Justin Bowick',         pos: 'WR', school: 'Oklahoma State' },
+      { rank: 32, id: 'rk-32', name: "J'Koby Williams",       pos: 'RB', school: 'Texas Tech' },
+      { rank: 33, id: 'rk-33', name: 'Carlos Hernandez',      pos: 'WR', school: 'Wake Forest' },
+      { rank: 34, id: 'rk-34', name: 'Collin Dixon',          pos: 'WR', school: 'Illinois' },
+      { rank: 35, id: 'rk-35', name: 'Chris Marshall',        pos: 'WR', school: 'Arkansas' },
+      { rank: 36, id: 'rk-36', name: 'Darian Mensah',         pos: 'QB', school: 'Miami (FL)' }
     ];
 
-    // Storage keys
-    const STORAGE_KEYS = {
-      pickOwners: 'ff17_pick_owners',
-      tbdSlots: 'ff17_tbd_slots',
-      playerMap: 'ff17_sleeper_player_map',
-      ktcAssets: 'ff17_ktc_assets',
+    const DEFAULT_KTC_ASSETS = [
+<!-- ... existing code ... -->
       customLineups: 'ff17_custom_lineups',
-      selectedRoster: 'ff17_selected_roster'
+      selectedRoster: 'ff17_selected_roster',
+      addedRookies: 'ff17_added_rookies'
     };
 
     let pickOwners = loadJSON(STORAGE_KEYS.pickOwners, DEFAULT_PICK_OWNERS);
@@ -627,591 +76,76 @@
     let sleeperPlayerMap = loadJSON(STORAGE_KEYS.playerMap, {});
     let ktcAssets = loadJSON(STORAGE_KEYS.ktcAssets, DEFAULT_KTC_ASSETS);
     let customLineups = loadJSON(STORAGE_KEYS.customLineups, {});
+    let addedRookies = loadJSON(STORAGE_KEYS.addedRookies, {});
     let selectedRosterId = Number(loadJSON(STORAGE_KEYS.selectedRoster, 6)) || 6;
-
-    let mockRoundFilter = 0;
-    let currentMockPicks = [];
-    let sideA = [];
-    let sideB = [];
-
-    function loadJSON(key, fallback) {
-      try {
-        const raw = localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(fallback));
-      } catch (e) {
-        return JSON.parse(JSON.stringify(fallback));
-      }
-    }
-
-    function saveJSON(key, val) {
-      try {
-        localStorage.setItem(key, JSON.stringify(val));
-      } catch (e) {}
-    }
-
-    function getTeam(rosterId) {
-      return TEAMS.find(t => t.roster_id === Number(rosterId)) || { roster_id: rosterId, username: `Roster ${rosterId}`, team_name: '' };
-    }
-
-    function teamLabel(rosterId) {
-      const t = getTeam(rosterId);
-      const locked = LOCKED_TOP6.find(x => x.roster_id === t.roster_id);
-      return locked ? `${locked.short} (${t.username})` : t.username;
-    }
-
-    function showToast(msg, type = 'info') {
-      const root = document.getElementById('toast-root');
-      const styles = {
-        info: 'bg-slate-800 border-slate-600 text-slate-100',
-        success: 'bg-emerald-950 border-emerald-500/60 text-emerald-200',
-        warn: 'bg-amber-950 border-amber-500/60 text-amber-200'
-      };
-      const div = document.createElement('div');
-      div.className = `pointer-events-auto px-4 py-2.5 rounded-xl border text-xs font-semibold shadow-xl transition-opacity duration-300 ${styles[type] || styles.info}`;
-      div.textContent = msg;
-      root.appendChild(div);
-      setTimeout(() => {
-        div.style.opacity = '0';
-        setTimeout(() => div.remove(), 300);
-      }, 3000);
-    }
-
-    function switchTab(tab) {
-      document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
-      document.getElementById(`tab-${tab}`).classList.remove('hidden');
-      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tab));
-    }
-
+<!-- ... existing code ... -->
     // =========================================================================
     // 2. SLEEPER ID FORMATTER & LINEUP STATE HELPERS (STRICT NO-INVENTION RULE)
     // =========================================================================
     function formatSleeperId(id) {
-      const entry = sleeperPlayerMap[String(id)];
+      const sId = String(id);
+      const rk = ROOKIE_RANKINGS_2027.find(r => r.id === sId);
+      if (rk) {
+        return {
+          name: `${rk.name} [27R]`,
+          pos: rk.pos,
+          team: rk.school,
+          ktc: 0,
+          label: `${rk.name} [27R] (${rk.pos})`,
+          resolved: true,
+          isRookie: true
+        };
+      }
+      const entry = sleeperPlayerMap[sId];
       if (entry && entry.name) {
-        return {
-          name: entry.name,
-          pos: entry.pos || '',
-          team: entry.team || '',
-          ktc: Number(entry.ktc) || 0,
-          label: `${entry.name}${entry.pos ? ` (${entry.pos})` : ''}`,
-          resolved: true
-        };
-      }
-      return {
-        name: `Sleeper ID #${id}`,
-        pos: '',
-        team: '',
-        ktc: 0,
-        label: `Sleeper ID #${id}`,
-        resolved: false
-      };
-    }
-
-    function getRosterLineupState(rosterId) {
-      const team = getTeam(rosterId);
-      const saved = customLineups[String(rosterId)];
-      if (saved && Array.isArray(saved.starters) && saved.starters.length === 10) {
-        return {
-          starters: [...saved.starters],
-          reserve: Array.isArray(saved.reserve) ? [...saved.reserve] : [...team.reserve],
-          taxi: Array.isArray(saved.taxi) ? [...saved.taxi] : [...team.taxi],
-          isModified: true
-        };
-      }
-      return {
-        starters: [...team.starters],
-        reserve: [...team.reserve],
-        taxi: [...team.taxi],
-        isModified: false
-      };
-    }
-
+<!-- ... existing code ... -->
     function getBenchIds(team, state) {
       const activeSet = new Set([...state.starters, ...state.reserve, ...state.taxi]);
-      return team.players.filter(pid => !activeSet.has(pid));
+      const extraRookies = addedRookies[String(team.roster_id)] || [];
+      const allIds = [...new Set([...team.players, ...extraRookies])];
+      return allIds.filter(pid => !activeSet.has(pid));
     }
 
-    function computeLineupKTC(idList) {
-      return idList.reduce((sum, pid) => {
-        const info = formatSleeperId(pid);
-        if (info.ktc > 0) return sum + info.ktc;
-        const match = ktcAssets.find(a => a.name.toLowerCase() === info.name.toLowerCase());
-        return sum + (match ? match.ktc : 0);
-      }, 0);
-    }
+    function addRookieToSelectedRoster(mode) {
+      const sel = document.getElementById('add-rookie-select');
+      const rkId = sel ? sel.value : '';
+      if (!rkId) return;
+      const rk = ROOKIE_RANKINGS_2027.find(r => r.id === rkId);
+      if (!rk) return;
 
-    function isSlotEligible(slotType, playerId) {
-      if (!playerId) return true;
-      const info = formatSleeperId(playerId);
-      if (!info.resolved || !info.pos) return true; // Unresolved Sleeper IDs remain flexible until mapped
-      const pos = info.pos.toUpperCase();
-      if (slotType === 'FLEX') return ['RB', 'WR', 'TE'].includes(pos);
-      return pos === slotType;
-    }
+      const rKey = String(selectedRosterId);
+      if (!addedRookies[rKey]) addedRookies[rKey] = [];
+      if (!addedRookies[rKey].includes(rkId)) {
+        addedRookies[rKey].push(rkId);
+        saveJSON(STORAGE_KEYS.addedRookies, addedRookies);
+      }
 
-    function setStarterSlot(rosterId, slotIdx, newPlayerId) {
-      const team = getTeam(rosterId);
-      const state = getRosterLineupState(rosterId);
-      const slotType = STARTER_SLOTS_TEMPLATE[slotIdx];
-      if (!isSlotEligible(slotType, newPlayerId)) {
-        const info = formatSleeperId(newPlayerId);
-        showToast(`${info.name} (${info.pos}) is not eligible for ${slotType} slot.`, 'warn');
+      if (mode === 'start') {
+        promoteToFirstEligibleSlot(selectedRosterId, rkId);
+        showToast(`Added ${rk.name} (${rk.pos}) and inserted into starting lineup!`, 'success');
+      } else {
         renderMyTeam();
-        return;
+        showToast(`Added ${rk.name} (${rk.pos}) to bench for planning!`, 'success');
       }
-
-      const prevPlayerId = state.starters[slotIdx];
-      const existingStarterIdx = state.starters.indexOf(newPlayerId);
-
-      // If newPlayerId is already in another starter slot, swap them cleanly
-      if (existingStarterIdx !== -1 && existingStarterIdx !== slotIdx) {
-        const otherSlotType = STARTER_SLOTS_TEMPLATE[existingStarterIdx];
-        if (!isSlotEligible(otherSlotType, prevPlayerId)) {
-          const prevInfo = formatSleeperId(prevPlayerId);
-          showToast(`Cannot swap: ${prevInfo.name} (${prevInfo.pos || 'ID'}) cannot play ${otherSlotType}.`, 'warn');
-          renderMyTeam();
-          return;
-        }
-        state.starters[slotIdx] = newPlayerId;
-        state.starters[existingStarterIdx] = prevPlayerId;
-      } else {
-        // Move from bench / reserve / taxi into starter slot
-        state.reserve = state.reserve.filter(x => x !== newPlayerId);
-        state.taxi = state.taxi.filter(x => x !== newPlayerId);
-        state.starters[slotIdx] = newPlayerId;
-      }
-
-      customLineups[String(rosterId)] = {
-        starters: state.starters,
-        reserve: state.reserve,
-        taxi: state.taxi
-      };
-      saveJSON(STORAGE_KEYS.customLineups, customLineups);
-      renderMyTeam();
-      showToast(`Updated ${slotType} starter slot #${slotIdx + 1}.`, 'success');
     }
-
-    function promoteToFirstEligibleSlot(rosterId, playerId) {
-      const state = getRosterLineupState(rosterId);
-      const info = formatSleeperId(playerId);
-      const pos = (info.pos || '').toUpperCase();
-
-      let targetIdx = -1;
-      if (pos === 'QB') {
-        targetIdx = 0;
-      } else if (pos === 'RB') {
-        targetIdx = [1, 2, 6, 7, 8, 9].find(i => !info.resolved || isSlotEligible(STARTER_SLOTS_TEMPLATE[i], playerId)) ?? 6;
-      } else if (pos === 'WR') {
-        targetIdx = [3, 4, 6, 7, 8, 9].find(i => !info.resolved || isSlotEligible(STARTER_SLOTS_TEMPLATE[i], playerId)) ?? 6;
-      } else if (pos === 'TE') {
-        targetIdx = [5, 6, 7, 8, 9].find(i => !info.resolved || isSlotEligible(STARTER_SLOTS_TEMPLATE[i], playerId)) ?? 6;
-      } else {
-        targetIdx = 6; // Default first FLEX slot
-      }
-
-      setStarterSlot(rosterId, targetIdx, playerId);
-    }
-
-    function movePoolPlayer(rosterId, playerId, destPool) {
-      const team = getTeam(rosterId);
-      const state = getRosterLineupState(rosterId);
-
-      // If currently a starter, replace with first available bench player if possible
-      const starterIdx = state.starters.indexOf(playerId);
-      if (starterIdx !== -1) {
-        const benchPool = getBenchIds(team, state).filter(id => id !== playerId);
-        const slotType = STARTER_SLOTS_TEMPLATE[starterIdx];
-        const replacement = benchPool.find(id => isSlotEligible(slotType, id));
-        if (!replacement) {
-          showToast(`No eligible bench player available to fill ${slotType} starter slot.`, 'warn');
-          return;
-        }
-        state.starters[starterIdx] = replacement;
-      }
-
-      state.reserve = state.reserve.filter(x => x !== playerId);
-      state.taxi = state.taxi.filter(x => x !== playerId);
-
-      if (destPool === 'reserve') {
-        if (state.reserve.length >= 2) {
-          showToast('Reserve / IR cap (2) reached for this roster.', 'warn');
-          return;
-        }
-        state.reserve.push(playerId);
-      } else if (destPool === 'taxi') {
-        if (state.taxi.length >= 3) {
-          showToast('Taxi Squad cap (3) reached for this roster.', 'warn');
-          return;
-        }
-        state.taxi.push(playerId);
-      }
-
-      customLineups[String(rosterId)] = {
-        starters: state.starters,
-        reserve: state.reserve,
-        taxi: state.taxi
-      };
-      saveJSON(STORAGE_KEYS.customLineups, customLineups);
-      renderMyTeam();
-      showToast(`Moved ID #${playerId} to ${destPool.toUpperCase()}.`, 'success');
-    }
-
-    function resetSelectedLineup() {
-      delete customLineups[String(selectedRosterId)];
-      saveJSON(STORAGE_KEYS.customLineups, customLineups);
-      renderMyTeam();
-      showToast(`Reset Roster #${selectedRosterId} lineup to Sleeper default.`, 'info');
-    }
-
-    function exportSelectedLineupJSON() {
+<!-- ... existing code ... -->
       const team = getTeam(selectedRosterId);
       const state = getRosterLineupState(selectedRosterId);
       const bench = getBenchIds(team, state);
-      const payload = {
-        league_id: '1312192672621936640',
-        roster_id: team.roster_id,
-        owner_id: team.user_id,
-        username: team.username,
-        team_name: team.team_name,
-        starter_slots: STARTER_SLOTS_TEMPLATE,
-        starters: state.starters,
-        bench: bench,
-        reserve: state.reserve,
-        taxi: state.taxi,
-        picks_2027: getPicksOwnedBy(team.roster_id)
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `roster_${team.roster_id}_${team.username}_lineup.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast(`Exported JSON for Roster #${team.roster_id} (${team.username}).`, 'success');
-    }
+      const extraRookies = addedRookies[String(team.roster_id)] || [];
 
-    // =========================================================================
-    // 3. COMPUTE DRAFT PICKS FOR ANY MANAGER (2027 LOCKED + TBD + 2028-2029)
-    // =========================================================================
-    function getPicksOwnedBy(targetRosterId) {
-      const confirmed2027 = [];
-      const tbd2027 = [];
-      const futureTraded = [];
-
-      for (let rd = 1; rd <= 3; rd++) {
-        for (let slot = 1; slot <= 12; slot++) {
-          const lockedObj = LOCKED_TOP6.find(x => x.slot === slot);
-          const origRosterId = lockedObj ? lockedObj.roster_id : tbdSlots[slot - 7];
-          const ownerId = pickOwners[`${rd}-${origRosterId}`];
-          if (ownerId === targetRosterId) {
-            const origLocked = LOCKED_TOP6.find(x => x.roster_id === origRosterId);
-            const origName = origLocked ? origLocked.short : getTeam(origRosterId).username;
-            const viaText = origRosterId !== targetRosterId ? ` (via ${origName})` : '';
-            if (lockedObj) {
-              confirmed2027.push({
-                label: `2027 ${rd}.${String(slot).padStart(2, '0')}${viaText}`,
-                locked: true
-              });
-            } else {
-              tbd2027.push({
-                label: `2027 ${rd}.07–${rd}.12 TBD${viaText}`,
-                locked: false
-              });
-            }
-          }
-        }
+      const rkSelect = document.getElementById('add-rookie-select');
+      if (rkSelect && rkSelect.options.length !== ROOKIE_RANKINGS_2027.length) {
+        rkSelect.innerHTML = ROOKIE_RANKINGS_2027.map(r =>
+          `<option value="${r.id}">#${r.rank} ${r.name} (${r.pos} — ${r.school})</option>`
+        ).join('');
       }
-
-      Object.keys(FUTURE_TRADED_PICKS).forEach(k => {
-        if (FUTURE_TRADED_PICKS[k] === targetRosterId) {
-          const [yr, rdStr, origStr] = k.split('-');
-          const origId = Number(origStr);
-          const origLocked = LOCKED_TOP6.find(x => x.roster_id === origId);
-          const origName = origLocked ? origLocked.short : getTeam(origId).username;
-          futureTraded.push(`${yr} Rd ${rdStr} (via ${origName})`);
-        }
-      });
-
-      return { confirmed2027, tbd2027, futureTraded };
-    }
-
-    function selectMyTeamRoster(rosterIdStr) {
-      selectedRosterId = Number(rosterIdStr) || 6;
-      saveJSON(STORAGE_KEYS.selectedRoster, selectedRosterId);
-      renderMyTeam();
-    }
-
-    function openTeamInMyTeam(rosterId) {
-      selectedRosterId = Number(rosterId);
-      saveJSON(STORAGE_KEYS.selectedRoster, selectedRosterId);
-      document.getElementById('myteam-selector').value = String(selectedRosterId);
-      renderMyTeam();
-      switchTab('portfolio');
-    }
-
-    // =========================================================================
-    // 4. RENDER SLEEPER 'MY TEAM' VIEW (STARTERS, BENCH, IR, TAXI, PICKS)
-    // =========================================================================
-    function renderMyTeam() {
-      const selector = document.getElementById('myteam-selector');
-      if (selector.options.length !== TEAMS.length) {
-        selector.innerHTML = TEAMS.map(t => {
-          const slotTag = t.locked_slot ? `Slot .0${t.locked_slot}` : 'TBD 7-12';
-          const labelName = t.team_name ? `${t.username} — "${t.team_name}"` : t.username;
-          return `<option value="${t.roster_id}">#${t.roster_id} ${labelName} (${slotTag})</option>`;
-        }).join('');
-      }
-      selector.value = String(selectedRosterId);
-
-      const team = getTeam(selectedRosterId);
-      const state = getRosterLineupState(selectedRosterId);
-      const bench = getBenchIds(team, state);
-
-      document.getElementById('myteam-modified-pill').classList.toggle('hidden', !state.isModified);
-      document.getElementById('mt-roster-tag').textContent = `Roster ID ${team.roster_id}${team.roster_id === 6 ? ' • YOU (mjlathrum17)' : ''}`;
-      document.getElementById('mt-title').innerHTML = `${team.team_name || team.username} <span class="text-sm font-medium text-slate-400">(${team.username})</span>`;
-      document.getElementById('mt-ids-line').textContent = `user_id: ${team.user_id} • league_id: 1312192672621936640`;
-      document.getElementById('mt-record-badge').textContent = `Record: ${team.record}`;
-      document.getElementById('mt-maxpf-badge').textContent = `Max PF: ${team.max_pf.toFixed(2)}`;
-
-      const curStarterKTC = computeLineupKTC(state.starters);
-      const origStarterKTC = computeLineupKTC(team.starters);
-      const delta = curStarterKTC - origStarterKTC;
-      document.getElementById('mt-starter-ktc').textContent = curStarterKTC.toLocaleString();
-      document.getElementById('mt-starter-delta').textContent = `Delta vs Sleeper: ${delta >= 0 ? '+' : ''}${delta.toLocaleString()}`;
-
-      if (team.locked_slot) {
-        document.getElementById('mt-slot-badge').textContent = `#${team.locked_slot} (.0${team.locked_slot})`;
-        document.getElementById('mt-slot-sub').textContent = 'Locked Top 6 Linear';
-      } else {
-        document.getElementById('mt-slot-badge').textContent = '1.07–1.12';
-        document.getElementById('mt-slot-sub').textContent = 'Playoff TBD Slot';
-      }
-
-      document.getElementById('mt-depth-count').textContent = `${team.players.length} IDs`;
+<!-- ... existing code ... -->
+      document.getElementById('mt-depth-count').textContent = `${team.players.length + extraRookies.length} IDs`;
       document.getElementById('mt-depth-sub').textContent = `${state.starters.length} St • ${bench.length} BN • ${state.reserve.length} IR • ${state.taxi.length} Tx`;
-      document.getElementById('mt-waiver-badge').textContent = `#${team.waiver} • $${team.faab}`;
-
-      // Picks badges & trade notes
-      const { confirmed2027, tbd2027, futureTraded } = getPicksOwnedBy(team.roster_id);
-      const badgesHtml = [
-        ...confirmed2027.map(p => `<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/35">${p.label}</span>`),
-        ...tbd2027.map(p => `<span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/35">${p.label}</span>`),
-        ...futureTraded.map(ft => `<span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-purple-500/15 text-purple-300 border border-purple-500/35">${ft}</span>`)
-      ].join('');
-      document.getElementById('mt-picks-badges').innerHTML = badgesHtml || '<span class="text-xs text-slate-500">No acquired/locked picks logged for this roster.</span>';
-
-      // Explicit traded-away callouts for this manager
-      const tradedAwayNotes = [];
-      for (let rd = 1; rd <= 3; rd++) {
-        const newOwner = pickOwners[`${rd}-${team.roster_id}`];
-        if (newOwner && newOwner !== team.roster_id) {
-          const slotLabel = team.locked_slot ? `2027 ${rd}.0${team.locked_slot}` : `2027 Rd ${rd} (1.07-1.12 TBD)`;
-          tradedAwayNotes.push(`<p class="text-rose-300">Traded away <strong>${slotLabel}</strong> → owned by <strong>${teamLabel(newOwner)}</strong>.</p>`);
-        }
-      }
-      if (team.roster_id === 6) {
-        tradedAwayNotes.unshift(`<p class="text-amber-200">Matt's <strong>2027 2.01</strong> is owned by <strong>${teamLabel(pickOwners['2-6'])}</strong> and <strong>2027 3.01</strong> is owned by <strong>${teamLabel(pickOwners['3-6'])}</strong>.</p>`);
-      }
-      if (!tradedAwayNotes.length) {
-        tradedAwayNotes.push('<p class="text-slate-400">No 2027 picks traded away from this roster slot.</p>');
-      }
-      document.getElementById('mt-picks-notes').innerHTML = tradedAwayNotes.join('');
-
-      // Locked Top 6 reference list
-      document.getElementById('locked-top6-list').innerHTML = LOCKED_TOP6.map(item => {
-        const t = getTeam(item.roster_id);
-        const r1Own = pickOwners[`1-${item.roster_id}`] === item.roster_id;
-        const r2Own = pickOwners[`2-${item.roster_id}`];
-        const r3Own = pickOwners[`3-${item.roster_id}`];
-        return `
-          <div class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5">
-              <span class="w-7 h-7 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30 font-extrabold text-xs flex items-center justify-center">.0${item.slot}</span>
-              <div>
-                <p class="text-xs font-bold text-white">${item.short} <span class="text-slate-400 font-normal">(${t.username})</span></p>
-                <p class="text-[10px] text-slate-400">${t.record} • Max PF ${t.max_pf.toFixed(2)}</p>
-              </div>
-            </div>
-            <div class="text-right text-[10px] leading-tight">
-              <p class="text-emerald-300 font-semibold">1.0${item.slot}: ${r1Own ? 'Own' : teamLabel(pickOwners[`1-${item.roster_id}`])}</p>
-              <p class="${r2Own === item.roster_id ? 'text-slate-300' : 'text-rose-300 font-semibold'}">2.0${item.slot}: ${r2Own === item.roster_id ? 'Own' : teamLabel(r2Own)}</p>
-              <p class="${r3Own === item.roster_id ? 'text-slate-300' : 'text-rose-300 font-semibold'}">3.0${item.slot}: ${r3Own === item.roster_id ? 'Own' : teamLabel(r3Own)}</p>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      // Render 10 Starting Slots
-      const candidatePool = [...new Set([...state.starters, ...bench])];
-      document.getElementById('starter-slots-container').innerHTML = STARTER_SLOTS_TEMPLATE.map((slotType, idx) => {
-        const curPid = state.starters[idx];
-        const curInfo = formatSleeperId(curPid);
-        const eligibleOptions = candidatePool.filter(pid => pid === curPid || isSlotEligible(slotType, pid));
-        const slotColor = slotType === 'FLEX'
-          ? 'bg-teal-500/15 text-teal-300 border-teal-500/30'
-          : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
-
-        return `
-          <div class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-2.5">
-            <div class="flex items-center gap-2.5 min-w-0 flex-1">
-              <span class="w-14 text-center py-1 rounded-lg text-[11px] font-extrabold border shrink-0 ${slotColor}">${slotType}</span>
-              <select onchange="setStarterSlot(${team.roster_id}, ${idx}, this.value)" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 truncate">
-                ${eligibleOptions.map(pid => {
-                  const pInfo = formatSleeperId(pid);
-                  const isStarterOther = state.starters.includes(pid) && pid !== curPid;
-                  return `<option value="${pid}" ${pid === curPid ? 'selected' : ''}>${pInfo.label}${isStarterOther ? ' [Starter]' : ''}</option>`;
-                }).join('')}
-              </select>
-            </div>
-            <div class="text-right shrink-0">
-              <span class="text-[11px] font-mono font-bold text-slate-300">${curInfo.ktc > 0 ? `${curInfo.ktc.toLocaleString()} KTC` : `ID #${curPid}`}</span>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      // Render Bench
-      document.getElementById('bn-count').textContent = bench.length;
-      document.getElementById('bench-container').innerHTML = bench.length
-        ? bench.map(pid => {
-            const pInfo = formatSleeperId(pid);
-            return `
-              <div class="p-2 rounded-lg bg-slate-950/90 border border-slate-800 flex items-center justify-between gap-2 text-xs">
-                <span class="font-mono font-semibold text-slate-200 truncate">${pInfo.label}</span>
-                <div class="flex items-center gap-1 shrink-0">
-                  <button onclick="promoteToFirstEligibleSlot(${team.roster_id}, '${pid}')" class="px-2 py-0.5 rounded bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 text-[10px] font-bold">Start</button>
-                  <button onclick="movePoolPlayer(${team.roster_id}, '${pid}', 'reserve')" class="px-2 py-0.5 rounded bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 text-[10px] font-semibold">IR</button>
-                  <button onclick="movePoolPlayer(${team.roster_id}, '${pid}', 'taxi')" class="px-2 py-0.5 rounded bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 text-[10px] font-semibold">Taxi</button>
-                </div>
-              </div>
-            `;
-          }).join('')
-        : '<p class="text-xs text-slate-500">No bench IDs.</p>';
-
-      // Render Reserve / IR
-      document.getElementById('ir-count').textContent = state.reserve.length;
-      document.getElementById('ir-cap').textContent = '2';
-      document.getElementById('reserve-container').innerHTML = state.reserve.length
-        ? state.reserve.map(pid => {
-            const pInfo = formatSleeperId(pid);
-            return `
-              <div class="p-2 rounded-lg bg-slate-950/90 border border-amber-500/25 flex items-center justify-between gap-2 text-xs">
-                <span class="font-mono font-semibold text-amber-200 truncate">${pInfo.label}</span>
-                <button onclick="movePoolPlayer(${team.roster_id}, '${pid}', 'bench')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-[10px] font-semibold">To Bench</button>
-              </div>
-            `;
-          }).join('')
-        : '<p class="text-xs text-slate-500">Empty (0 / 2 IR).</p>';
-
-      // Render Taxi
-      document.getElementById('taxi-count').textContent = state.taxi.length;
-      document.getElementById('taxi-cap').textContent = '3';
-      document.getElementById('taxi-container').innerHTML = state.taxi.length
-        ? state.taxi.map(pid => {
-            const pInfo = formatSleeperId(pid);
-            return `
-              <div class="p-2 rounded-lg bg-slate-950/90 border border-sky-500/25 flex items-center justify-between gap-2 text-xs">
-                <span class="font-mono font-semibold text-sky-200 truncate">${pInfo.label}</span>
-                <button onclick="movePoolPlayer(${team.roster_id}, '${pid}', 'bench')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-[10px] font-semibold">To Bench</button>
-              </div>
-            `;
-          }).join('')
-        : '<p class="text-xs text-slate-500">Empty (0 / 3 Taxi).</p>';
-    }
-
-    // =========================================================================
-    // 5. RENDER ALL 12 TEAMS (ROSTERS & PICKS)
-    // =========================================================================
-    function renderAllTeams() {
-      const sortBy = document.getElementById('roster-sort').value;
-      const sorted = [...TEAMS].sort((a, b) => {
-        if (sortBy === 'roster_id') return a.roster_id - b.roster_id;
-        if (sortBy === 'maxpf_desc') return b.max_pf - a.max_pf;
-        return a.max_pf - b.max_pf;
-      });
-
-      const grid = document.getElementById('all-teams-grid');
-      grid.innerHTML = sorted.map(t => {
-        const state = getRosterLineupState(t.roster_id);
-        const bench = getBenchIds(t, state);
-        const { confirmed2027, tbd2027, futureTraded } = getPicksOwnedBy(t.roster_id);
-        const isMatt = t.roster_id === 6;
-        const slotBadge = t.locked_slot
-          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">Locked Slot .0${t.locked_slot}</span>`
-          : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30">Slots 7–12 TBD</span>`;
-
-        const pickChips = [
-          ...confirmed2027.map(p => `<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">${p.label}</span>`),
-          ...tbd2027.map(p => `<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30">${p.label}</span>`),
-          ...futureTraded.map(ft => `<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-purple-500/15 text-purple-300 border border-purple-500/30">${ft}</span>`)
-        ].join('');
-
-        return `
-          <div class="panel rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3 border ${isMatt ? 'border-emerald-500/50' : 'border-slate-800'}">
-            <div class="space-y-2.5">
-              <div class="flex items-start justify-between gap-2">
-                <div>
-                  <h3 class="text-sm font-extrabold text-white flex items-center gap-1.5">
-                    <span>#${t.roster_id} ${t.username}</span>
-                    ${isMatt ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">YOU</span>' : ''}
-                  </h3>
-                  ${t.team_name ? `<p class="text-xs text-slate-400 italic">"${t.team_name}"</p>` : ''}
-                </div>
-                ${slotBadge}
-              </div>
-
-              <div class="flex flex-wrap gap-2 text-[11px] text-slate-300">
-                <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800">Rec: <strong>${t.record}</strong></span>
-                <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800">Max PF: <strong>${t.max_pf.toFixed(2)}</strong></span>
-                <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800">Waiver: <strong>#${t.waiver}</strong></span>
-              </div>
-
-              <div class="text-[11px] text-slate-400">
-                ${state.starters.length} Starters • ${bench.length} BN • ${state.reserve.length} IR • ${state.taxi.length} Taxi (${t.players.length} total)
-              </div>
-
-              <div class="space-y-1 text-[11px] font-mono">
-                <p class="text-slate-400"><span class="text-emerald-400 font-sans font-bold">Starters:</span> ${state.starters.map(id => formatSleeperId(id).label).join(', ')}</p>
-                <p class="text-slate-500"><span class="text-slate-300 font-sans font-semibold">BN:</span> ${bench.map(id => formatSleeperId(id).label).join(', ')}</p>
-              </div>
-            </div>
-
-            <div class="space-y-2.5 pt-1">
-              <div class="p-3 rounded-xl bg-slate-950/75 border border-slate-800/90">
-                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Draft Picks Owned</p>
-                <div class="flex flex-wrap gap-1.5">
-                  ${pickChips || '<span class="text-[11px] text-slate-500">No acquired/locked picks</span>'}
-                </div>
-              </div>
-              <button onclick="openTeamInMyTeam(${t.roster_id})" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-emerald-600 text-slate-200 hover:text-white text-xs font-bold transition">
-                Open in My Team & Edit Lineup →
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    // =========================================================================
-    // 6. 2027 3-ROUND LINEAR MOCK DRAFT SIMULATOR (36 PICKS)
-    // =========================================================================
-    function setMockRound(rd) {
-      mockRoundFilter = rd;
-      [0, 1, 2, 3].forEach(i => {
-        const b = document.getElementById(`mrd-${i}`);
-        b.className = i === rd
-          ? 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white transition'
-          : 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:text-white transition';
-      });
-      renderMockOutput();
-    }
-
+<!-- ... existing code ... -->
     function simulateLinearMock() {
-      const prospects = ktcAssets
-        .filter(a => a.pos !== 'PICK')
-        .sort((a, b) => b.ktc - a.ktc)
-        .map(p => ({ ...p }));
+      const prospects = ROOKIE_RANKINGS_2027.map(p => ({ ...p }));
 
       // Shuffle TBD slots 7..12 each simulation unless user set them
       const simTbdOrder = [...tbdSlots];
@@ -1221,18 +155,13 @@
       }
 
       currentMockPicks = [];
+      let idx = 0;
       for (let rd = 1; rd <= 3; rd++) {
         for (let slot = 1; slot <= 12; slot++) {
           const lockedObj = LOCKED_TOP6.find(x => x.slot === slot);
           const origRosterId = lockedObj ? lockedObj.roster_id : simTbdOrder[slot - 7];
           const currentOwnerId = pickOwners[`${rd}-${origRosterId}`];
-
-          // Slight variance around KTC board so re-simulations feel dynamic while respecting top prospects
-          const pool = prospects.slice(0, Math.min(4, prospects.length));
-          pool.sort((a, b) => (b.ktc + (Math.random() - 0.5) * 350) - (a.ktc + (Math.random() - 0.5) * 350));
-          const chosen = pool[0];
-          const remIdx = prospects.findIndex(x => x.id === chosen.id);
-          if (remIdx >= 0) prospects.splice(remIdx, 1);
+          const chosen = prospects[idx++] || prospects[prospects.length - 1];
 
           currentMockPicks.push({
             round: rd,
@@ -1247,7 +176,7 @@
         }
       }
       renderMockOutput();
-      showToast('Simulated 36-pick 2027 linear mock draft!', 'success');
+      showToast('Simulated 36-pick 2027 linear mock draft using your 1QB rankings!', 'success');
     }
 
     function renderMockOutput() {
@@ -1273,9 +202,12 @@
                       <span class="text-[11px] font-bold text-emerald-300 truncate max-w-[135px]">${ownerName}</span>
                     </div>
                     ${p.traded ? `<p class="text-[10px] text-rose-300 font-semibold">Traded from ${origName}</p>` : `<p class="text-[10px] text-slate-500">Orig Slot: ${origName}</p>`}
-                    <div class="pt-1.5 border-t border-slate-800/80 flex items-center justify-between">
-                      <span class="text-sm font-bold text-white truncate">${p.prospect.name}</span>
-                      <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-200">${p.prospect.pos} • ${p.prospect.ktc.toLocaleString()}</span>
+                    <div class="pt-1.5 border-t border-slate-800/80 flex items-center justify-between gap-2">
+                      <div class="truncate">
+                        <span class="text-sm font-bold text-white block truncate">${p.prospect.name}</span>
+                        <span class="text-[10px] text-slate-400">${p.prospect.school}</span>
+                      </div>
+                      <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-200 shrink-0">${p.prospect.pos} • #${p.prospect.rank}</span>
                     </div>
                   </div>
                 `;
@@ -1285,292 +217,8 @@
         `;
       }).join('');
     }
-
-    // =========================================================================
-    // 7. TRADE CALCULATOR & KTC RANKINGS TABLE
-    // =========================================================================
-    function searchAssets(side) {
-      const input = document.getElementById(`tc-search-${side.toLowerCase()}`);
-      const box = document.getElementById(`tc-results-${side.toLowerCase()}`);
-      const q = input.value.trim().toLowerCase();
-      if (!q) { box.classList.add('hidden'); return; }
-      const matches = ktcAssets.filter(a => a.name.toLowerCase().includes(q) || a.pos.toLowerCase().includes(q)).slice(0, 12);
-      box.innerHTML = matches.length
-        ? matches.map(m => `<button onclick='addAsset("${side}", "${m.id}")' class="w-full text-left px-3.5 py-2 hover:bg-slate-800 flex justify-between text-xs border-b border-slate-800/60 last:border-0"><span class="font-semibold text-white">${m.name} <span class="text-slate-400">(${m.pos})</span></span><span class="font-bold text-emerald-400">${m.ktc.toLocaleString()}</span></button>`).join('')
-        : '<div class="p-3 text-xs text-slate-500">No matches</div>';
-      box.classList.remove('hidden');
-    }
-
-    function addAsset(side, assetId) {
-      const asset = ktcAssets.find(a => a.id === assetId);
-      if (!asset) return;
-      if (side === 'A') sideA.push({ ...asset });
-      else sideB.push({ ...asset });
-      document.getElementById(`tc-search-${side.toLowerCase()}`).value = '';
-      document.getElementById(`tc-results-${side.toLowerCase()}`).classList.add('hidden');
-      renderTradeCalc();
-    }
-
-    function removeAsset(side, idx) {
-      if (side === 'A') sideA.splice(idx, 1);
-      else sideB.splice(idx, 1);
-      renderTradeCalc();
-    }
-
-    function clearSide(side) {
-      if (side === 'A') sideA = [];
-      else sideB = [];
-      renderTradeCalc();
-    }
-
-    function renderTradeCalc() {
-      ['A', 'B'].forEach(side => {
-        const arr = side === 'A' ? sideA : sideB;
-        const el = document.getElementById(`tc-list-${side.toLowerCase()}`);
-        el.innerHTML = arr.length
-          ? arr.map((item, idx) => `
-              <div class="flex items-center justify-between px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-xs">
-                <span class="font-semibold text-white">${item.name} <span class="text-slate-400">(${item.pos})</span></span>
-                <div class="flex items-center gap-2">
-                  <span class="font-bold text-emerald-400">${item.ktc.toLocaleString()}</span>
-                  <button onclick="removeAsset('${side}', ${idx})" class="text-slate-500 hover:text-rose-400 font-bold">✕</button>
-                </div>
-              </div>
-            `).join('')
-          : `<p class="text-xs text-slate-500 text-center py-6">No assets on Side ${side}</p>`;
-      });
-
-      const sumA = sideA.reduce((s, x) => s + x.ktc, 0);
-      const sumB = sideB.reduce((s, x) => s + x.ktc, 0);
-      document.getElementById('tc-a-val').textContent = sumA.toLocaleString();
-      document.getElementById('tc-b-val').textContent = sumB.toLocaleString();
-
-      const tot = sumA + sumB;
-      const pctA = tot === 0 ? 50 : Math.round((sumA / tot) * 100);
-      document.getElementById('tc-bar-a').style.width = `${pctA}%`;
-      document.getElementById('tc-bar-b').style.width = `${100 - pctA}%`;
-
-      const diff = Math.abs(sumA - sumB);
-      const verdict = document.getElementById('tc-verdict');
-      if (diff < 350) {
-        verdict.textContent = `Even (${diff.toLocaleString()} diff)`;
-        verdict.className = 'text-xs font-bold px-3 py-1 rounded-full bg-slate-800 text-emerald-300';
-      } else if (sumA > sumB) {
-        verdict.textContent = `Side A +${diff.toLocaleString()} KTC`;
-        verdict.className = 'text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300';
-      } else {
-        verdict.textContent = `Side B +${diff.toLocaleString()} KTC`;
-        verdict.className = 'text-xs font-bold px-3 py-1 rounded-full bg-teal-500/20 text-teal-300';
-      }
-    }
-
-    function renderKTCTable() {
-      const q = document.getElementById('ktc-table-filter').value.trim().toLowerCase();
-      const rows = [...ktcAssets]
-        .sort((a, b) => b.ktc - a.ktc)
-        .filter(a => !q || a.name.toLowerCase().includes(q) || a.pos.toLowerCase().includes(q));
-      document.getElementById('ktc-table-body').innerHTML = rows.map(r => `
-        <tr class="hover:bg-slate-800/40">
-          <td class="py-2 px-3 font-semibold text-white">${r.name}</td>
-          <td class="py-2 px-3 text-slate-400">${r.pos}</td>
-          <td class="py-2 px-3 text-right font-mono font-bold text-emerald-400">${r.ktc.toLocaleString()}</td>
-        </tr>
-      `).join('');
-    }
-
-    // =========================================================================
-    // 8. OWNERSHIP & TBD SLOTS MODAL
-    // =========================================================================
-    function openOwnershipModal() {
-      const playoffTeams = TEAMS.filter(t => !t.locked_slot);
-      const tbdEditor = document.getElementById('tbd-slots-editor');
-      tbdEditor.innerHTML = [0, 1, 2, 3, 4, 5].map(idx => {
-        const slotNum = idx + 7;
-        return `
-          <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900 border border-slate-800">
-            <span class="font-bold text-sky-300">Linear Slot #${slotNum} (.${String(slotNum).padStart(2, '0')})</span>
-            <select onchange="updateTbdSlot(${idx}, this.value)" class="bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white">
-              ${playoffTeams.map(pt => `<option value="${pt.roster_id}" ${tbdSlots[idx] === pt.roster_id ? 'selected' : ''}>#${pt.roster_id} ${pt.username}</option>`).join('')}
-            </select>
-          </div>
-        `;
-      }).join('');
-
-      const picksEditor = document.getElementById('all-picks-editor');
-      const items = [];
-      for (let rd = 1; rd <= 3; rd++) {
-        for (let slot = 1; slot <= 12; slot++) {
-          const lockedObj = LOCKED_TOP6.find(x => x.slot === slot);
-          const origId = lockedObj ? lockedObj.roster_id : tbdSlots[slot - 7];
-          const key = `${rd}-${origId}`;
-          const label = lockedObj
-            ? `${rd}.${String(slot).padStart(2, '0')} (Orig: ${lockedObj.short})`
-            : `${rd}.07–${rd}.12 TBD (Orig: ${getTeam(origId).username})`;
-          items.push(`
-            <div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-slate-900/90 border border-slate-800">
-              <span class="text-[11px] font-semibold text-slate-200 truncate">${label}</span>
-              <select onchange="updatePickOwnerKey('${key}', this.value)" class="bg-slate-800 border border-slate-700 rounded px-2 py-1 text-[11px] text-emerald-300">
-                ${TEAMS.map(tm => `<option value="${tm.roster_id}" ${pickOwners[key] === tm.roster_id ? 'selected' : ''}>${teamLabel(tm.roster_id)}</option>`).join('')}
-              </select>
-            </div>
-          `);
-        }
-      }
-      picksEditor.innerHTML = items.join('');
-      document.getElementById('ownership-modal').classList.remove('hidden');
-    }
-
-    function updateTbdSlot(idx, rosterIdStr) {
-      tbdSlots[idx] = Number(rosterIdStr);
-      saveJSON(STORAGE_KEYS.tbdSlots, tbdSlots);
-      renderMyTeam();
-      renderAllTeams();
-      openOwnershipModal();
-      showToast(`Updated TBD slot #${idx + 7} to ${getTeam(rosterIdStr).username}.`, 'success');
-    }
-
-    function updatePickOwnerKey(key, newOwnerIdStr) {
-      pickOwners[key] = Number(newOwnerIdStr);
-      saveJSON(STORAGE_KEYS.pickOwners, pickOwners);
-      renderMyTeam();
-      renderAllTeams();
-      showToast(`Updated pick ownership for ${key}.`, 'success');
-    }
-
-    function closeOwnershipModal() {
-      document.getElementById('ownership-modal').classList.add('hidden');
-    }
-
-    function saveSingleSleeperID() {
-      const id = document.getElementById('qid-id').value.trim();
-      const name = document.getElementById('qid-name').value.trim();
-      const pos = document.getElementById('qid-pos').value;
-      const ktcVal = parseInt(document.getElementById('qid-ktc').value, 10);
-      if (!id || !name) return showToast('Enter both Sleeper ID and verified player name.', 'warn');
-      sleeperPlayerMap[id] = { name, pos, team: '', ktc: isNaN(ktcVal) ? 0 : ktcVal };
-      if (!isNaN(ktcVal) && ktcVal > 0) upsertKTC(name, pos, ktcVal);
-      saveJSON(STORAGE_KEYS.playerMap, sleeperPlayerMap);
-      document.getElementById('qid-id').value = '';
-      document.getElementById('qid-name').value = '';
-      document.getElementById('qid-ktc').value = '';
-      renderMyTeam();
-      renderAllTeams();
-      renderKTCTable();
-      showToast(`Mapped Sleeper ID #${id} → ${name} (${pos}).`, 'success');
-    }
-
-    function applySleeperPlayerMap() {
-      const raw = document.getElementById('sleeper-map-input').value.trim();
-      if (!raw) return showToast('Paste Sleeper /v1/players/nfl JSON or CSV first.', 'warn');
-      let count = 0;
-      try {
-        if (raw.startsWith('{')) {
-          const obj = JSON.parse(raw);
-          Object.keys(obj).forEach(id => {
-            const p = obj[id];
-            const name = p.full_name || `${p.first_name || ''} ${p.last_name || ''}`.trim();
-            if (name) {
-              const ktcNum = Number(p.ktc) || 0;
-              sleeperPlayerMap[String(id)] = { name, pos: p.position || '', team: p.team || '', ktc: ktcNum };
-              if (ktcNum > 0) upsertKTC(name, p.position || 'NFL', ktcNum);
-              count++;
-            }
-          });
-        } else {
-          raw.split('\n').forEach(line => {
-            const parts = line.split(',').map(s => s.trim());
-            if (parts.length >= 2 && parts[0] && parts[1]) {
-              const ktcNum = parseInt(parts[4], 10) || 0;
-              sleeperPlayerMap[parts[0]] = { name: parts[1], pos: parts[2] || '', team: parts[3] || '', ktc: ktcNum };
-              if (ktcNum > 0) upsertKTC(parts[1], parts[2] || 'NFL', ktcNum);
-              count++;
-            }
-          });
-        }
-        saveJSON(STORAGE_KEYS.playerMap, sleeperPlayerMap);
-        renderMyTeam();
-        renderAllTeams();
-        renderKTCTable();
-        showToast(`Resolved ${count} Sleeper player IDs!`, 'success');
-      } catch (e) {
-        showToast('Could not parse Sleeper map input.', 'warn');
-      }
-    }
-
-    function clearSleeperPlayerMap() {
-      sleeperPlayerMap = {};
-      saveJSON(STORAGE_KEYS.playerMap, sleeperPlayerMap);
-      renderMyTeam();
-      renderAllTeams();
-      showToast('Cleared custom Sleeper ID mappings.', 'info');
-    }
-
-    function upsertKTC(name, pos, ktc) {
-      const existing = ktcAssets.find(a => a.name.toLowerCase() === name.toLowerCase());
-      if (existing) {
-        existing.ktc = ktc;
-      } else {
-        ktcAssets.push({ id: `c-${name.toLowerCase().replace(/[^a-z0-9]/g, '')}`, name, pos, ktc });
-      }
-    }
-
-    function applyKTCImport() {
-      const raw = document.getElementById('ktc-override-input').value.trim();
-      if (!raw) return showToast('Paste KTC CSV or JSON first.', 'warn');
-      let updated = 0;
-      try {
-        if (raw.startsWith('[')) {
-          JSON.parse(raw).forEach(item => {
-            const val = Number(item.ktc ?? item.value);
-            if (item.name && !isNaN(val)) {
-              upsertKTC(item.name, item.pos || 'KTC', val);
-              updated++;
-            }
-          });
-        } else {
-          raw.split('\n').forEach(line => {
-            const [name, valStr, posStr] = line.split(',').map(s => s.trim());
-            const val = Number(valStr);
-            if (name && !isNaN(val)) {
-              upsertKTC(name, posStr || 'KTC', val);
-              updated++;
-            }
-          });
-        }
-        saveJSON(STORAGE_KEYS.ktcAssets, ktcAssets);
-        renderMyTeam();
-        renderKTCTable();
-        simulateLinearMock();
-        showToast(`Updated ${updated} KTC values!`, 'success');
-      } catch (e) {
-        showToast('Invalid KTC import format.', 'warn');
-      }
-    }
-
-    function resetAllStorage() {
-      Object.values(STORAGE_KEYS).forEach(k => localStorage.removeItem(k));
-      pickOwners = JSON.parse(JSON.stringify(DEFAULT_PICK_OWNERS));
-      tbdSlots = JSON.parse(JSON.stringify(DEFAULT_TBD_SLOTS));
-      sleeperPlayerMap = {};
-      ktcAssets = JSON.parse(JSON.stringify(DEFAULT_KTC_ASSETS));
+<!-- ... existing code ... -->
       customLineups = {};
+      addedRookies = {};
       selectedRosterId = 6;
-      renderMyTeam();
-      renderAllTeams();
-      renderKTCTable();
-      renderTradeCalc();
-      simulateLinearMock();
-      showToast('Reset all FF Tool v1.7 data to defaults.', 'info');
-    }
-
-    // Boot
-    window.addEventListener('DOMContentLoaded', () => {
-      renderMyTeam();
-      renderAllTeams();
-      renderKTCTable();
-      renderTradeCalc();
-      simulateLinearMock();
-    });
-  </script>
-</body>
-</html>
+<!-- ... existing code ... -->
