@@ -151,56 +151,64 @@
 
       <!-- Two-Column Sleeper View -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Left: Starters (10 slots) -->
-        <div class="lg:col-span-7 panel rounded-2xl p-5 space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="text-sm font-extrabold uppercase tracking-wider text-white">Starting Lineup (10)</h3>
-            <span class="text-[11px] text-slate-400">QB • 2RB • 2WR • TE • 4FLEX</span>
+        <!-- Left: Starters, Bench, IR, Taxi -->
+        <div class="lg:col-span-8 space-y-5">
+          <!-- Starters (10 slots) -->
+          <div class="panel rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold uppercase tracking-wider text-white">Starting Lineup (10)</h3>
+              <span class="text-[11px] text-slate-400">QB • 2RB • 2WR • TE • 4FLEX</span>
+            </div>
+            <div id="starters-container" class="space-y-2"></div>
           </div>
-          <div id="starters-container" class="space-y-2"></div>
-        </div>
 
-        <!-- Right: Bench, Add 2027 Rookie, IR, Taxi, Picks -->
-        <div class="lg:col-span-5 space-y-5">
           <!-- Bench -->
           <div class="panel rounded-2xl p-5 space-y-3">
             <div class="flex items-center justify-between">
               <h3 class="text-sm font-extrabold uppercase tracking-wider text-white">Bench (<span id="bn-count">0</span>)</h3>
               <span class="text-[11px] text-slate-400">Click "Start" to promote</span>
             </div>
-            <div id="bench-container" class="space-y-1.5 max-h-64 overflow-y-auto pr-1"></div>
+            <div id="bench-container" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5"></div>
+          </div>
+
+          <!-- IR & Taxi Side-by-Side Below Bench -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <!-- Reserve / IR -->
+            <div class="panel rounded-2xl p-5 space-y-3">
+              <h3 class="text-sm font-extrabold uppercase tracking-wider text-rose-300">IR / Reserve (<span id="ir-count">0</span>)</h3>
+              <div id="ir-container" class="space-y-1.5"></div>
+            </div>
+
+            <!-- Taxi Squad -->
+            <div class="panel rounded-2xl p-5 space-y-3">
+              <h3 class="text-sm font-extrabold uppercase tracking-wider text-amber-300">Taxi Squad (<span id="taxi-count">0</span>)</h3>
+              <div id="taxi-container" class="space-y-1.5"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Draft Picks & Add 2027 Rookie -->
+        <div class="lg:col-span-4 space-y-5">
+          <!-- Draft Picks -->
+          <div class="panel rounded-2xl p-5 space-y-3 border border-sky-500/20">
+            <h3 class="text-sm font-extrabold uppercase tracking-wider text-sky-300">Draft Picks (2027–2029)</h3>
+            <div id="picks-container" class="flex flex-wrap gap-1.5"></div>
           </div>
 
           <!-- Add 2027 Rookie to Roster (Planning Ahead) -->
           <div class="panel rounded-2xl p-5 space-y-3 border border-emerald-500/25">
             <div class="flex items-center justify-between">
-              <h3 class="text-sm font-extrabold uppercase tracking-wider text-emerald-300">Add 2027 Rookie (Plan Ahead)</h3>
-              <span class="text-[10px] text-slate-400">Custom 1QB Board</span>
+              <h3 class="text-sm font-extrabold uppercase tracking-wider text-emerald-300">Add 2027 Rookie</h3>
+              <span class="text-[10px] text-slate-400">Plan Ahead</span>
             </div>
             <p class="text-[11px] text-slate-400">Insert any 2027 prospect from your mock draft board onto this roster's bench or starting lineup.</p>
-            <div class="flex flex-col sm:flex-row gap-2">
-              <select id="add-rookie-select" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
-              <button onclick="addRookieToSelectedRoster('bench')" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold whitespace-nowrap transition">+ Bench</button>
-              <button onclick="addRookieToSelectedRoster('start')" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold whitespace-nowrap transition">+ Start</button>
+            <div class="flex flex-col gap-2">
+              <select id="add-rookie-select" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+              <div class="flex gap-2">
+                <button onclick="addRookieToSelectedRoster('bench')" class="flex-1 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold whitespace-nowrap transition">+ Bench</button>
+                <button onclick="addRookieToSelectedRoster('start')" class="flex-1 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold whitespace-nowrap transition">+ Start</button>
+              </div>
             </div>
-          </div>
-
-          <!-- Reserve / IR -->
-          <div class="panel rounded-2xl p-5 space-y-3">
-            <h3 class="text-sm font-extrabold uppercase tracking-wider text-rose-300">IR / Reserve (<span id="ir-count">0</span>)</h3>
-            <div id="ir-container" class="space-y-1.5"></div>
-          </div>
-
-          <!-- Taxi Squad -->
-          <div class="panel rounded-2xl p-5 space-y-3">
-            <h3 class="text-sm font-extrabold uppercase tracking-wider text-amber-300">Taxi Squad (<span id="taxi-count">0</span>)</h3>
-            <div id="taxi-container" class="space-y-1.5"></div>
-          </div>
-
-          <!-- Draft Picks -->
-          <div class="panel rounded-2xl p-5 space-y-3">
-            <h3 class="text-sm font-extrabold uppercase tracking-wider text-sky-300">Draft Picks (2027–2029)</h3>
-            <div id="picks-container" class="flex flex-wrap gap-1.5"></div>
           </div>
         </div>
       </div>
@@ -522,16 +530,14 @@
               pickOwners[`${tp.round}-${tp.roster_id}`] = Number(tp.owner_id);
             }
           });
-          saveJSON(STORAGE_KEYS.pickOwners, pickOwners);
         }
 
         const liveTeams = rosters.map(r => {
-          const lockedObj = LOCKED_TOP6.find(lk => lk.roster_id === r.roster_id);
           const ownerName = userMap[r.owner_id] || `Roster ${r.roster_id}`;
           return {
             roster_id: r.roster_id,
             name: ownerName,
-            lockedSlot: lockedObj ? lockedObj.slot : null,
+            lockedSlot: null,
             starters: Array.isArray(r.starters) ? r.starters.filter(id => id && id !== '0') : [],
             players: Array.isArray(r.players) ? r.players : [],
             reserve: Array.isArray(r.reserve) ? r.reserve : [],
@@ -539,7 +545,81 @@
           };
         });
 
-        // Sort so Matt / mjlathrum17 or locked slots appear cleanly at top
+        // Match real Sleeper roster_ids to your exact 2027 linear draft order by name
+        const findRosterId = (keywords) => {
+          const match = liveTeams.find(t =>
+            keywords.some(k => t.name.toLowerCase().includes(k.toLowerCase()))
+          );
+          return match ? match.roster_id : null;
+        };
+
+        const rMatt     = findRosterId(['mjlathrum', 'matt']);
+        const rBrady    = findRosterId(['bnishida', 'brady']);
+        const rJeff     = findRosterId(['jchen', 'jeff']);
+        const rBcho     = findRosterId(['bcho']);
+        const rReyes    = findRosterId(['reyes', 'justinreyes']);
+        const rVu       = findRosterId(['vuwie', 'vu']);
+        const rMason    = findRosterId(['mnguyen', 'mason']);
+        const rTrevor   = findRosterId(['tmacgordon', 'trevor']);
+        const rHarrison = findRosterId(['airharry', 'harrison']);
+        const rCraze    = findRosterId(['craze']);
+        const rBudman   = findRosterId(['budman', 'nicolasbu']);
+        const rMirza    = findRosterId(['frosty', 'mirza']);
+
+        // Lock Slots 1–6 (Linear for Rounds 1, 2, and 3)
+        const mappedLocked = [
+          { slot: 1, roster_id: rMatt },
+          { slot: 2, roster_id: rBrady },
+          { slot: 3, roster_id: rJeff },
+          { slot: 4, roster_id: rBcho },
+          { slot: 5, roster_id: rReyes },
+          { slot: 6, roster_id: rVu }
+        ].filter(x => x.roster_id !== null);
+
+        if (mappedLocked.length === 6) {
+          LOCKED_TOP6.splice(0, LOCKED_TOP6.length, ...mappedLocked);
+          liveTeams.forEach(t => {
+            const lk = LOCKED_TOP6.find(x => x.roster_id === t.roster_id);
+            t.lockedSlot = lk ? lk.slot : null;
+          });
+        }
+
+        // Map Playoff Slots 7–12
+        const mappedTbd = [rMason, rTrevor, rHarrison, rCraze, rBudman, rMirza].filter(Boolean);
+        if (mappedTbd.length === 6) {
+          tbdSlots.splice(0, tbdSlots.length, ...mappedTbd);
+          saveJSON(STORAGE_KEYS.tbdSlots, tbdSlots);
+        }
+
+        // Apply your exact confirmed Round 1 pick ownership
+        const r1Confirm = [
+          [rMatt,     rMatt],   // 1.01 Matt
+          [rBrady,    rBrady],  // 1.02 Brady
+          [rJeff,     rMatt],   // 1.03 Jeff -> Matt
+          [rBcho,     rBrady],  // 1.04 Bcho -> Brady
+          [rReyes,    rReyes],  // 1.05 Reyes
+          [rVu,       rMatt],   // 1.06 Vu -> Matt
+          [rMason,    rMatt],   // 1.07 Mason -> Matt
+          [rTrevor,   rTrevor], // 1.08 Trevor
+          [rHarrison, rMatt],   // 1.09 Harrison -> Matt
+          [rCraze,    rJeff],   // 1.10 Craze -> Jeff
+          [rBudman,   rBrady],  // 1.11 Budman -> Brady
+          [rMirza,    rBrady]   // 1.12 Mirza -> Brady
+        ];
+        r1Confirm.forEach(([orig, owner]) => {
+          if (orig && owner) pickOwners[`1-${orig}`] = owner;
+        });
+
+        // Ensure every 2nd & 3rd round pick has a valid default owner if not traded
+        liveTeams.forEach(t => {
+          for (let rd = 2; rd <= 3; rd++) {
+            const k = `${rd}-${t.roster_id}`;
+            if (!pickOwners[k]) pickOwners[k] = t.roster_id;
+          }
+        });
+        saveJSON(STORAGE_KEYS.pickOwners, pickOwners);
+
+        // Sort so locked slots 1–6 appear first, then playoff teams 7–12
         liveTeams.sort((a, b) => (a.lockedSlot || 99) - (b.lockedSlot || 99) || a.roster_id - b.roster_id);
 
         TEAMS.splice(0, TEAMS.length, ...liveTeams);
@@ -825,19 +905,30 @@
       for (let rd = 1; rd <= 3; rd++) {
         LOCKED_TOP6.forEach(lk => {
           if (Number(pickOwners[`${rd}-${lk.roster_id}`]) === team.roster_id) {
-            owned2027Picks.push({ label: `2027 ${rd}.0${lk.slot}`, traded: lk.roster_id !== team.roster_id, orig: lk.roster_id });
+            owned2027Picks.push({
+              label: `2027 ${rd}.${String(lk.slot).padStart(2, '0')}`,
+              orig: lk.roster_id,
+              traded: lk.roster_id !== team.roster_id
+            });
           }
         });
       }
 
-      document.getElementById('mt-depth-count').textContent = `${team.players.length + extraRookies.length} IDs`;
+      document.getElementById('mt-depth-count').textContent = `${allRosterIds.length} IDs`;
       document.getElementById('mt-depth-sub').textContent = `${state.starters.length} St • ${bench.length} BN • ${state.reserve.length} IR • ${state.taxi.length} Tx`;
       document.getElementById('mt-ktc-total').textContent = ktcTotal.toLocaleString();
       document.getElementById('mt-ktc-delta').textContent = `vs default: ${delta >= 0 ? '+' : ''}${delta.toLocaleString()}`;
-      document.getElementById('mt-picks-count').textContent = `${owned2027Picks.length}${team.lockedSlot ? '' : '+ TBD'}`;
+      document.getElementById('mt-picks-count').textContent = owned2027Picks.length;
       document.getElementById('mt-resolved-count').textContent = `${resolvedCount} / ${allRosterIds.length}`;
 
-      // Render Starters
+      // Render Starters (with distinct position colors)
+      const posColors = {
+        QB: 'bg-rose-500/20 text-rose-300 border-rose-500/35',
+        RB: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/35',
+        WR: 'bg-sky-500/20 text-sky-300 border-sky-500/35',
+        TE: 'bg-amber-500/20 text-amber-300 border-amber-500/35',
+        FLEX: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/35'
+      };
       const startersEl = document.getElementById('starters-container');
       startersEl.innerHTML = STARTER_SLOTS.map((slot, idx) => {
         const pid = state.starters[idx];
@@ -846,13 +937,17 @@
           const ci = formatSleeperId(candId);
           return `<option value="${candId}" ${candId === pid ? 'selected' : ''}>${ci.label}</option>`;
         }).join('');
+        const slotCls = posColors[slot] || 'bg-slate-800 text-slate-300 border-slate-700';
+        const playerPosCls = posColors[info.pos] || 'text-slate-400';
         return `
           <div class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-slate-900/90 border border-slate-800">
             <div class="flex items-center gap-2.5 min-w-0">
-              <span class="w-11 text-center text-[10px] font-extrabold px-1.5 py-1 rounded-lg bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 shrink-0">${slot}</span>
+              <span class="w-11 text-center text-[10px] font-extrabold px-1.5 py-1 rounded-lg border shrink-0 ${slotCls}">${slot}</span>
               <div class="truncate">
                 <p class="text-xs font-bold text-white truncate">${info.name}</p>
-                <p class="text-[10px] text-slate-400">${info.pos || 'ID'}${info.team ? ` • ${info.team}` : ''}${info.ktc ? ` • ${info.ktc} KTC` : ''}</p>
+                <p class="text-[10px] text-slate-400">
+                  <span class="font-bold px-1 py-0.2 rounded ${info.pos ? playerPosCls.replace(/bg-[^ ]+/g, '').replace(/border-[^ ]+/g, '') : ''}">${info.pos || 'ID'}</span>${info.team ? ` • ${info.team}` : ''}${info.ktc ? ` • ${info.ktc} KTC` : ''}
+                </p>
               </div>
             </div>
             <select onchange="swapStarterSlot(${idx}, this.value)" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-slate-200 max-w-[165px]">
@@ -862,17 +957,18 @@
         `;
       }).join('');
 
-      // Render Bench
+      // Render Bench (with distinct position colors)
       document.getElementById('bn-count').textContent = bench.length;
       document.getElementById('bench-container').innerHTML = bench.length === 0
         ? `<p class="text-xs text-slate-500">Bench is empty.</p>`
         : bench.map(pid => {
             const info = formatSleeperId(pid);
+            const pBadge = posColors[info.pos] || 'bg-slate-800 text-slate-300 border-slate-700';
             return `
               <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-900/70 border border-slate-800/80">
-                <div class="truncate">
-                  <span class="text-xs font-semibold text-white">${info.name}</span>
-                  <span class="text-[10px] text-slate-400 ml-1">${info.pos ? `(${info.pos})` : ''}</span>
+                <div class="flex items-center gap-2 truncate">
+                  <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded border shrink-0 ${pBadge}">${info.pos || 'ID'}</span>
+                  <span class="text-xs font-semibold text-white truncate">${info.name}</span>
                 </div>
                 <button onclick="promoteToFirstEligibleSlot(${selectedRosterId}, '${pid}')" class="px-2 py-1 rounded-lg bg-indigo-600/25 hover:bg-indigo-600/40 text-indigo-300 text-[10px] font-bold shrink-0">Start</button>
               </div>
@@ -1091,12 +1187,16 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
               ${picks.map(p => {
                 const ownerName = teamLabel(p.currentOwnerId);
+                const origName = teamLabel(p.origRosterId);
                 const isMine = mockHighlightRosterId !== 0 && Number(p.currentOwnerId) === mockHighlightRosterId;
                 return `
                   <div class="panel rounded-xl p-3.5 space-y-1.5 ${isMine ? 'border-2 border-emerald-400 ring-1 ring-emerald-400/30 bg-emerald-950/20' : 'border border-slate-800'}">
                     <div class="flex items-center justify-between gap-2">
-                      <span class="text-xs font-extrabold ${p.isLocked ? 'text-amber-300' : 'text-sky-300'}">${p.pickLabel}</span>
-                      <span class="text-[11px] font-bold ${isMine ? 'text-emerald-300' : 'text-slate-200'} truncate max-w-[155px]">${ownerName}</span>
+                      <div class="flex items-center gap-1.5 min-w-0">
+                        <span class="text-xs font-extrabold ${p.isLocked ? 'text-amber-300' : 'text-sky-300'}">${p.pickLabel}</span>
+                        ${p.traded ? `<span class="text-[9px] font-semibold text-rose-300/90 truncate">(from: ${origName})</span>` : ''}
+                      </div>
+                      <span class="text-[11px] font-bold ${isMine ? 'text-emerald-300' : 'text-slate-200'} truncate max-w-[125px] shrink-0">${ownerName}</span>
                     </div>
                     <div class="pt-1.5 border-t border-slate-800/80 flex items-center justify-between gap-2">
                       <div class="truncate">
