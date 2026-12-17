@@ -459,7 +459,8 @@
       selectedRoster: 'ff17_selected_roster',
       addedRookies: 'ff17_added_rookies',
       liveTeams: 'ff17_live_teams',
-      mockHighlight: 'ff17_mock_highlight'
+      mockHighlight: 'ff17_mock_highlight',
+      futurePicks: 'ff17_future_picks'
     };
 
     function loadJSON(key, fallback) {
@@ -480,6 +481,7 @@
     }
 
     let pickOwners = loadJSON(STORAGE_KEYS.pickOwners, JSON.parse(JSON.stringify(DEFAULT_PICK_OWNERS)));
+    let futurePickOwners = loadJSON(STORAGE_KEYS.futurePicks, {});
     let tbdSlots = loadJSON(STORAGE_KEYS.tbdSlots, [...DEFAULT_TBD_SLOTS]);
     let sleeperPlayerMap = loadJSON(STORAGE_KEYS.playerMap, {});
     let ktcAssets = loadJSON(STORAGE_KEYS.ktcAssets, JSON.parse(JSON.stringify(DEFAULT_KTC_ASSETS)));
@@ -518,18 +520,24 @@
         const users = await usersRes.json();
         const rosters = await rostersRes.json();
         const tradedPicks = tradedRes.ok ? await tradedRes.json() : [];
+
         const userMap = {};
         users.forEach(u => {
-          userMap[u.user_id] = u.display_name || u.username || 'Manager';
+          userMap[u.user_id] = u.display_name || u.username || u.user_id;
         });
 
-        // Apply live 2027 traded picks from Sleeper
+        // Apply live 2027, 2028 & 2029 traded picks from Sleeper
         if (Array.isArray(tradedPicks) && tradedPicks.length > 0) {
           tradedPicks.forEach(tp => {
-            if (String(tp.season) === '2027' && tp.round >= 1 && tp.round <= 3) {
+            const season = String(tp.season);
+            if (season === '2027' && tp.round >= 1 && tp.round <= 3) {
               pickOwners[`${tp.round}-${tp.roster_id}`] = Number(tp.owner_id);
+            } else if ((season === '2028' || season === '2029') && tp.round >= 1 && tp.round <= 3) {
+              futurePickOwners[`${season}-${tp.round}-${tp.roster_id}`] = Number(tp.owner_id);
             }
           });
+          saveJSON(STORAGE_KEYS.pickOwners, pickOwners);
+          saveJSON(STORAGE_KEYS.futurePicks, futurePickOwners);
         }
 
         const liveTeams = rosters.map(r => {
@@ -943,254 +951,200 @@
 
       const owned2027Picks = [];
       for (let rd = 1; rd <= 3; rd++) {
+        // Locked slots 1–6
         LOCKED_TOP6.forEach(lk => {
           if (Number(pickOwners[`${rd}-${lk.roster_id}`]) === team.roster_id) {
             owned2027Picks.push({
               label: `2027 ${rd}.${String(lk.slot).padStart(2, '0')}`,
               orig: lk.roster_id,
-              traded: lk.roster_id !== team.roster_id
+              traded: lk.roster_id !== team.roster_id,
+              isLocked: true
+            });
+          }
+        });
+        // TBD playoff slots 7–12 (including traded ones)
+        tbdSlots.forEach(origRosterId => {
+          const curOwner = pickOwners[`${rd}-${origRosterId}`] !== undefined
+            ? Number(pickOwners[`${rd}-${origRosterId}`])
+            : Number(origRosterId);
+          if (curOwner === team.roster_id) {
+            owned2027Picks.push({
+              label: `2027 ${rd}.07–${rd}.12`,
+              orig: origRosterId,
+              traded: Number(origRosterId) !== team.roster_id,
+              isLocked: false
             });
           }
         });
       }
 
+      // Collect 2028 & 2029 future picks (Rounds 1–3)
+      const ownedFuturePicks = [];
+      ['2028', '2029'].forEach(yr => {
+        for (let rd = 1; rd <= 3; rd++) {
+          TEAMS.forEach(origTeam => {
+            const key = `${yr}-${rd}-${origTeam.roster_id}`;
+            const curOwner = futurePickOwners[key] !== undefined
+              ? Number(futurePickOwners[key])
+              : origTeam.roster_id;
+            if (curOwner === team.roster_id) {
+              ownedFuturePicks.push({
+                label: `${yr} Rd ${rd}`,
+                orig: origTeam.roster_id,
+                traded: origTeam.roster_id !== team.roster_id
+              });
+            }
+          });
+        }
+      });
+
       document.getElementById('mt-depth-count').textContent = `${allRosterIds.length} IDs`;
       document.getElementById('mt-depth-sub').textContent = `${state.starters.length} St • ${bench.length} BN • ${state.reserve.length} IR • ${state.taxi.length} Tx`;
       document.getElementById('mt-ktc-total').textContent = ktcTotal.toLocaleString();
       document.getElementById('mt-ktc-delta').textContent = `vs default: ${delta >= 0 ? '+' : ''}${delta.toLocaleString()}`;
-      document.getElementById('mt-picks-count').textContent = owned2027Picks.length;
+      document.getElementById('mt-picks-count').textContent = String(owned2027Picks.length);
       document.getElementById('mt-resolved-count').textContent = `${resolvedCount} / ${allRosterIds.length}`;
 
-      // Render Starters (with distinct position colors)
-      const posColors = {
-        QB: 'bg-rose-500/20 text-rose-300 border-rose-500/35',
-        RB: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/35',
-        WR: 'bg-sky-500/20 text-sky-300 border-sky-500/35',
-        TE: 'bg-amber-500/20 text-amber-300 border-amber-500/35',
-        FLEX: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/35'
+      const posStyles = {
+        QB: { badge: 'bg-rose-500/15 text-rose-300 border-rose-500/30', row: 'border-rose-500/20 hover:border-rose-500/40' },
+        RB: { badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30', row: 'border-emerald-500/20 hover:border-emerald-500/40' },
+        WR: { badge: 'bg-sky-500/15 text-sky-300 border-sky-500/30', row: 'border-sky-500/20 hover:border-sky-500/40' },
+        TE: { badge: 'bg-amber-500/15 text-amber-300 border-amber-500/30', row: 'border-amber-500/20 hover:border-amber-500/40' },
+        FLEX: { badge: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30', row: 'border-indigo-500/20 hover:border-indigo-500/40' }
       };
+
+      // Render Starters (10 slots with strict position eligibility)
       const startersEl = document.getElementById('starters-container');
       startersEl.innerHTML = STARTER_SLOTS.map((slot, idx) => {
-        const pid = state.starters[idx];
-        const info = formatSleeperId(pid);
-        const eligibleOptions = [...new Set([pid, ...bench])].filter(candId => {
-          if (candId === pid) return true;
-          return isEligibleForSlot(slot, formatSleeperId(candId).pos);
+        const curId = state.starters[idx] || '';
+        const info = formatSleeperId(curId);
+        const style = posStyles[slot] || posStyles.FLEX;
+        const poolIds = [...new Set([...state.starters, ...bench, ...team.players, ...extraRookies])].filter(Boolean);
+        const eligibleIds = poolIds.filter(pid => {
+          const pInfo = formatSleeperId(pid);
+          return pid === curId || isEligibleForSlot(slot, pInfo.pos);
         });
-        const options = eligibleOptions.map(candId => {
-          const ci = formatSleeperId(candId);
-          return `<option value="${candId}" ${candId === pid ? 'selected' : ''}>${ci.label}</option>`;
+
+        const optionsHtml = eligibleIds.map(pid => {
+          const pInfo = formatSleeperId(pid);
+          return `<option value="${pid}" ${pid === curId ? 'selected' : ''}>${pInfo.label}</option>`;
         }).join('');
-        const slotCls = posColors[slot] || 'bg-slate-800 text-slate-300 border-slate-700';
-        const playerPosCls = posColors[info.pos] || 'text-slate-400';
-        const removeBtn = info.isRookie
-          ? `<button onclick="removeAddedRookie('${pid}')" title="Remove 2027 Rookie" class="px-1.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 text-[10px] font-bold shrink-0">✕</button>`
-          : '';
+
         return `
-          <div class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-slate-900/90 border border-slate-800">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <span class="w-11 text-center text-[10px] font-extrabold px-1.5 py-1 rounded-lg border shrink-0 ${slotCls}">${slot}</span>
-              <div class="truncate">
-                <p class="text-xs font-bold text-white truncate">${info.name}</p>
-                <p class="text-[10px] text-slate-400">
-                  <span class="font-bold px-1 py-0.2 rounded ${info.pos ? playerPosCls.replace(/bg-[^ ]+/g, '').replace(/border-[^ ]+/g, '') : ''}">${info.pos || 'ID'}</span>${info.team ? ` • ${info.team}` : ''}${info.ktc ? ` • ${info.ktc} KTC` : ''}
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-950/70 border ${style.row} transition">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-12 text-center py-1 rounded-lg text-[11px] font-extrabold border ${style.badge} shrink-0">${slot}</span>
+              <div class="min-w-0">
+                <p class="text-xs font-bold ${info.resolved ? 'text-white' : 'text-amber-300'} truncate flex items-center gap-1.5">
+                  <span>${info.name}</span>
+                  ${info.isRookie ? `<button onclick="removeAddedRookie('${curId}')" class="text-[10px] px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 hover:bg-rose-500/30" title="Remove rookie">✕</button>` : ''}
                 </p>
+                <p class="text-[10px] text-slate-400 truncate">${info.pos ? `${info.pos}${info.team ? ` • ${info.team}` : ''}` : 'Unmapped ID'}</p>
               </div>
             </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <select onchange="swapStarterSlot(${idx}, this.value)" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-slate-200 max-w-[155px]">
-                ${options}
-              </select>
-              ${removeBtn}
-            </div>
+            <select onchange="swapStarterSlot(${idx}, this.value)" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 max-w-full sm:max-w-[220px]">
+              ${optionsHtml}
+            </select>
           </div>
         `;
       }).join('');
 
-      // Render Bench (with distinct position colors)
-      document.getElementById('bn-count').textContent = bench.length;
-      document.getElementById('bench-container').innerHTML = bench.length === 0
-        ? `<p class="text-xs text-slate-500">Bench is empty.</p>`
-        : bench.map(pid => {
-            const info = formatSleeperId(pid);
-            const pBadge = posColors[info.pos] || 'bg-slate-800 text-slate-300 border-slate-700';
-            const removeBtn = info.isRookie
-              ? `<button onclick="removeAddedRookie('${pid}')" title="Remove 2027 Rookie" class="px-1.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 text-[10px] font-bold shrink-0">✕</button>`
-              : '';
-            return `
-              <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-900/70 border border-slate-800/80">
-                <div class="flex items-center gap-2 truncate">
-                  <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded border shrink-0 ${pBadge}">${info.pos || 'ID'}</span>
-                  <span class="text-xs font-semibold text-white truncate">${info.name}</span>
-                </div>
-                <div class="flex items-center gap-1 shrink-0">
-                  <button onclick="promoteToFirstEligibleSlot(${selectedRosterId}, '${pid}')" class="px-2 py-1 rounded-lg bg-indigo-600/25 hover:bg-indigo-600/40 text-indigo-300 text-[10px] font-bold shrink-0">Start</button>
-                  ${removeBtn}
-                </div>
+      // Render Bench
+      document.getElementById('bn-count').textContent = String(bench.length);
+      const benchEl = document.getElementById('bench-container');
+      if (bench.length === 0) {
+        benchEl.innerHTML = `<p class="text-xs text-slate-500 col-span-full py-2">No bench players.</p>`;
+      } else {
+        benchEl.innerHTML = bench.map(pid => {
+          const info = formatSleeperId(pid);
+          const pBadge = posStyles[info.pos]?.badge || 'bg-slate-800 text-slate-300 border-slate-700';
+          return `
+            <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-950/60 border border-slate-800/90">
+              <div class="flex items-center gap-2 min-w-0">
+                ${info.pos ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold border ${pBadge} shrink-0">${info.pos}</span>` : ''}
+                <span class="text-xs font-semibold ${info.resolved ? 'text-slate-200' : 'text-amber-300'} truncate">${info.name}</span>
               </div>
-            `;
+              <div class="flex items-center gap-1 shrink-0">
+                <button onclick="promoteToFirstEligibleSlot(${team.roster_id}, '${pid}')" class="px-2 py-1 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 text-[10px] font-bold transition">Start</button>
+                ${info.isRookie ? `<button onclick="removeAddedRookie('${pid}')" class="px-1.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-[10px] font-bold transition" title="Remove rookie">✕</button>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Render IR / Reserve
+      const irList = state.reserve || [];
+      document.getElementById('ir-count').textContent = String(irList.length);
+      const irEl = document.getElementById('ir-container');
+      irEl.innerHTML = irList.length === 0
+        ? `<p class="text-xs text-slate-500">No IR / Reserve players.</p>`
+        : irList.map(pid => {
+            const info = formatSleeperId(pid);
+            return `<div class="p-2 rounded-lg bg-rose-950/25 border border-rose-500/20 text-xs text-rose-200 truncate">${info.name} <span class="text-[10px] text-rose-300/70">${info.pos || ''}</span></div>`;
           }).join('');
 
-      // Render IR & Taxi
-      document.getElementById('ir-count').textContent = state.reserve.length;
-      document.getElementById('ir-container').innerHTML = state.reserve.length === 0
-        ? `<p class="text-xs text-slate-500">No IR / Reserve players.</p>`
-        : state.reserve.map(pid => `<div class="p-2 rounded-lg bg-rose-950/30 border border-rose-500/20 text-xs text-rose-200">${formatSleeperId(pid).label}</div>`).join('');
-
-      document.getElementById('taxi-count').textContent = state.taxi.length;
-      document.getElementById('taxi-container').innerHTML = state.taxi.length === 0
+      // Render Taxi Squad
+      const taxiList = state.taxi || [];
+      document.getElementById('taxi-count').textContent = String(taxiList.length);
+      const taxiEl = document.getElementById('taxi-container');
+      taxiEl.innerHTML = taxiList.length === 0
         ? `<p class="text-xs text-slate-500">No Taxi squad players.</p>`
-        : state.taxi.map(pid => `<div class="p-2 rounded-lg bg-amber-950/30 border border-amber-500/20 text-xs text-amber-200">${formatSleeperId(pid).label}</div>`).join('');
+        : taxiList.map(pid => {
+            const info = formatSleeperId(pid);
+            return `<div class="p-2 rounded-lg bg-amber-950/25 border border-amber-500/20 text-xs text-amber-200 truncate">${info.name} <span class="text-[10px] text-amber-300/70">${info.pos || ''}</span></div>`;
+          }).join('');
 
-      // Render Picks
-      const pickBadges = owned2027Picks.map(p =>
-        `<span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">${p.label}${p.traded ? ` (via ${teamLabel(p.orig)})` : ''}</span>`
-      );
-      if (!team.lockedSlot) {
-        pickBadges.push(`<span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30">2027 1.07–1.12 (TBD)</span>`);
-        pickBadges.push(`<span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30">2027 2.07–2.12 (TBD)</span>`);
-        pickBadges.push(`<span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30">2027 3.07–3.12 (TBD)</span>`);
-      }
-      document.getElementById('picks-container').innerHTML = pickBadges.join('') || `<p class="text-xs text-slate-500">No 2027 picks.</p>`;
+      // Render Draft Picks (2027 Locked + 2027 TBD + 2028–2029 Future)
+      const picksEl = document.getElementById('picks-container');
+      const allOwnedPicks = [
+        ...owned2027Picks.map(pk => ({
+          text: `${pk.label}${pk.traded ? ` (via ${teamLabel(pk.orig)})` : ''}`,
+          cls: pk.traded
+            ? 'bg-rose-500/15 text-rose-300 border-rose-500/30'
+            : pk.isLocked
+              ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+              : 'bg-sky-500/15 text-sky-300 border-sky-500/30'
+        })),
+        ...ownedFuturePicks.map(pk => ({
+          text: `${pk.label}${pk.traded ? ` (via ${teamLabel(pk.orig)})` : ''}`,
+          cls: pk.traded
+            ? 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30'
+            : 'bg-slate-800/90 text-slate-300 border-slate-700'
+        }))
+      ];
+
+      picksEl.innerHTML = allOwnedPicks.length === 0
+        ? `<span class="text-xs text-slate-500">No picks listed for this manager.</span>`
+        : allOwnedPicks.map(p => `<span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border ${p.cls}">${p.text}</span>`).join('');
     }
 
     // =========================================================================
-    // 4. PLAYER ID RESOLUTION (AUTO-SYNC + JSON / CSV)
+    // 5. 2027 3-ROUND LINEAR MOCK DRAFT (STRICT 36-PROSPECT 1QB RANKINGS)
     // =========================================================================
-    async function autoSyncSleeperNames(force = false) {
-      // Collect every unique Sleeper ID used across all 12 rosters AND any saved custom lineups
-      const neededIds = new Set();
-      TEAMS.forEach(t => {
-        [...t.players, ...t.starters, ...t.reserve, ...t.taxi].forEach(id => neededIds.add(String(id)));
-      });
-      Object.values(customLineups).forEach(cl => {
-        [...(cl.starters || []), ...(cl.reserve || []), ...(cl.taxi || [])].forEach(id => neededIds.add(String(id)));
-      });
-
-      // Skip fetching if we already have all league players cached (unless forced)
-      const missingIds = [...neededIds].filter(id => !sleeperPlayerMap[id] || !sleeperPlayerMap[id].name);
-      if (!force && missingIds.length === 0) return;
-
-      const btn = document.getElementById('sync-names-btn');
-      if (btn) {
-        btn.disabled = true;
-        btn.textContent = 'Syncing...';
-      }
-
-      try {
-        const res = await fetch('https://api.sleeper.app/v1/players/nfl');
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const db = await res.json();
-
-        let resolvedCount = 0;
-        neededIds.forEach(id => {
-          const p = db[id];
-          if (p) {
-            const name = p.full_name || `${p.first_name || ''} ${p.last_name || ''}`.trim();
-            if (name) {
-              const existingKtc = sleeperPlayerMap[id]?.ktc || 0;
-              sleeperPlayerMap[id] = {
-                name,
-                pos: p.position || '',
-                team: p.team || '',
-                ktc: existingKtc
-              };
-              resolvedCount++;
-            }
-          }
-        });
-
-        saveJSON(STORAGE_KEYS.playerMap, sleeperPlayerMap);
-        renderMyTeam();
-        showToast(`Auto-synced ${resolvedCount} Sleeper player names!`, 'success');
-      } catch (e) {
-        console.warn('Auto-sync Sleeper names failed:', e);
-        if (force) {
-          showToast('Could not auto-fetch Sleeper API. Use the manual paste box below.', 'warning');
-        }
-      } finally {
-        if (btn) {
-          btn.disabled = false;
-          btn.textContent = 'Sync Sleeper Names';
-        }
-      }
-    }
-
-    function saveBulkPlayerMap() {
-      const raw = document.getElementById('bulk-id-input').value.trim();
-      if (!raw) return showToast('Paste Sleeper JSON or CSV first.', 'warning');
-      let count = 0;
-      try {
-        if (raw.startsWith('{')) {
-          const obj = JSON.parse(raw);
-          for (const [id, p] of Object.entries(obj)) {
-            const name = p.full_name || p.name || `${p.first_name || ''} ${p.last_name || ''}`.trim();
-            if (name) {
-              sleeperPlayerMap[String(id)] = { name, pos: p.position || p.pos || '', team: p.team || '', ktc: Number(p.ktc) || 0 };
-              count++;
-            }
-          }
-        } else {
-          raw.split('\n').forEach(line => {
-            const parts = line.split(',').map(s => s.trim().replace(/^"|"$/g, ''));
-            if (parts.length >= 2 && parts[0]) {
-              sleeperPlayerMap[parts[0]] = { name: parts[1], pos: parts[2] || '', team: parts[3] || '', ktc: Number(parts[4]) || 0 };
-              count++;
-            }
-          });
-        }
-        saveJSON(STORAGE_KEYS.playerMap, sleeperPlayerMap);
-        renderMyTeam();
-        showToast(`Resolved ${count} Sleeper player IDs!`, 'success');
-      } catch (e) {
-        showToast('Parse error: check JSON or CSV format.', 'error');
-      }
-    }
-
-    function saveSingleIdMapping() {
-      const id = document.getElementById('single-id').value.trim();
-      const name = document.getElementById('single-name').value.trim();
-      const pos = document.getElementById('single-pos').value;
-      const ktc = Number(document.getElementById('single-ktc').value) || 0;
-      if (!id || !name) return showToast('Enter both Sleeper ID and Player Name.', 'warning');
-      sleeperPlayerMap[id] = { name, pos, team: '', ktc };
-      saveJSON(STORAGE_KEYS.playerMap, sleeperPlayerMap);
-      document.getElementById('single-id').value = '';
-      document.getElementById('single-name').value = '';
-      renderMyTeam();
-      showToast(`Saved ${id} → ${name} (${pos})`, 'success');
-    }
-
-    function clearPlayerMap() {
-      sleeperPlayerMap = {};
-      saveJSON(STORAGE_KEYS.playerMap, sleeperPlayerMap);
-      renderMyTeam();
-      showToast('Cleared saved player ID map.', 'info');
-    }
-
-    // =========================================================================
-    // 5. 2027 3-ROUND LINEAR MOCK DRAFT (CUSTOM 1QB BOARD)
-    // =========================================================================
-    function setMockRound(rd) {
-      mockRoundFilter = rd;
-      [0, 1, 2, 3].forEach(i => {
-        document.getElementById(`mock-btn-${i}`).className = i === rd
-          ? 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition'
-          : 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:text-white transition';
-      });
-      renderMockOutput();
-    }
-
     function renderMockHighlightSelect() {
       const sel = document.getElementById('mock-highlight-select');
       if (!sel) return;
-      sel.innerHTML = `<option value="0" ${mockHighlightRosterId === 0 ? 'selected' : ''}>None</option>` +
-        TEAMS.map(t => `<option value="${t.roster_id}" ${t.roster_id === mockHighlightRosterId ? 'selected' : ''}>${t.name}</option>`).join('');
+      sel.innerHTML = `<option value="0">None</option>` + TEAMS.map(t =>
+        `<option value="${t.roster_id}" ${t.roster_id === mockHighlightRosterId ? 'selected' : ''}>${t.name}</option>`
+      ).join('');
     }
 
     function onMockHighlightChange(val) {
       mockHighlightRosterId = Number(val) || 0;
       saveJSON(STORAGE_KEYS.mockHighlight, mockHighlightRosterId);
+      renderMockOutput();
+    }
+
+    function setMockRound(rd) {
+      mockRoundFilter = rd;
+      [0, 1, 2, 3].forEach(i => {
+        const btn = document.getElementById(`mock-btn-${i}`);
+        if (!btn) return;
+        btn.className = i === rd
+          ? 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition'
+          : 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:text-white transition';
+      });
       renderMockOutput();
     }
 
@@ -1208,7 +1162,7 @@
         for (let slot = 1; slot <= 12; slot++) {
           const lockedObj = LOCKED_TOP6.find(x => x.slot === slot);
           const origRosterId = lockedObj ? lockedObj.roster_id : simTbdOrder[slot - 7];
-          const currentOwnerId = pickOwners[`${rd}-${origRosterId}`];
+          const currentOwnerId = Number(pickOwners[`${rd}-${origRosterId}`] ?? origRosterId);
           const chosen = prospects[idx++] || prospects[prospects.length - 1];
 
           currentMockPicks.push({
@@ -1218,7 +1172,7 @@
             isLocked: Boolean(lockedObj),
             origRosterId,
             currentOwnerId,
-            traded: Number(origRosterId) !== Number(currentOwnerId),
+            traded: origRosterId !== currentOwnerId,
             prospect: chosen
           });
         }
@@ -1228,8 +1182,9 @@
     }
 
     function renderMockOutput() {
-      renderMockHighlightSelect();
       const out = document.getElementById('mock-output');
+      if (!out) return;
+      renderMockHighlightSelect();
       const rounds = mockRoundFilter === 0 ? [1, 2, 3] : [mockRoundFilter];
 
       out.innerHTML = rounds.map(rd => {
@@ -1242,17 +1197,17 @@
             </h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
               ${picks.map(p => {
-                const ownerName = teamLabel(p.currentOwnerId);
                 const origName = teamLabel(p.origRosterId);
-                const isMine = mockHighlightRosterId !== 0 && Number(p.currentOwnerId) === mockHighlightRosterId;
+                const ownerName = teamLabel(p.currentOwnerId);
+                const isHighlighted = mockHighlightRosterId > 0 && p.currentOwnerId === mockHighlightRosterId;
                 return `
-                  <div class="panel rounded-xl p-3.5 space-y-1.5 ${isMine ? 'border-2 border-emerald-400 ring-1 ring-emerald-400/30 bg-emerald-950/20' : 'border border-slate-800'}">
+                  <div class="panel rounded-xl p-3.5 ${isHighlighted ? 'border-2 border-emerald-400 shadow-lg shadow-emerald-500/10' : 'border border-slate-800'} space-y-1.5 transition">
                     <div class="flex items-center justify-between gap-2">
-                      <div class="flex items-center gap-1.5 min-w-0">
-                        <span class="text-xs font-extrabold ${p.isLocked ? 'text-amber-300' : 'text-sky-300'}">${p.pickLabel}</span>
-                        ${p.traded ? `<span class="text-[9px] font-semibold text-rose-300/90 truncate">(from: ${origName})</span>` : ''}
-                      </div>
-                      <span class="text-[11px] font-bold ${isMine ? 'text-emerald-300' : 'text-slate-200'} truncate max-w-[125px] shrink-0">${ownerName}</span>
+                      <span class="text-xs font-extrabold text-amber-300">
+                        ${p.pickLabel}
+                        ${p.traded ? `<span class="text-[10px] font-semibold text-rose-300 ml-1">(from: ${origName})</span>` : ''}
+                      </span>
+                      <span class="text-xs font-bold text-white truncate max-w-[140px]">${ownerName}</span>
                     </div>
                     <div class="pt-1.5 border-t border-slate-800/80 flex items-center justify-between gap-2">
                       <div class="truncate">
@@ -1271,49 +1226,7 @@
     }
 
     // =========================================================================
-    // 6. TRADE CALCULATOR
-    // =========================================================================
-    function searchTrade(side) {
-      const q = document.getElementById(`tr-search-${side.toLowerCase()}`).value.trim().toLowerCase();
-      const box = document.getElementById(`tr-results-${side.toLowerCase()}`);
-      if (!q) { box.classList.add('hidden'); return; }
-      const matches = ktcAssets.filter(a => a.label.toLowerCase().includes(q));
-      box.innerHTML = matches.length === 0
-        ? `<div class="p-3 text-xs text-slate-500">No matches</div>`
-        : matches.map(m => `<button onclick='addTradeItem("${side}", ${JSON.stringify(m)})' class="w-full text-left px-3 py-2 hover:bg-slate-800 text-xs flex justify-between"><span class="text-white font-semibold">${m.label}</span><span class="text-indigo-300">${m.ktc}</span></button>`).join('');
-      box.classList.remove('hidden');
-    }
-    function addTradeItem(side, item) {
-      if (side === 'A') tradeA.push(item); else tradeB.push(item);
-      document.getElementById(`tr-search-${side.toLowerCase()}`).value = '';
-      document.getElementById(`tr-results-${side.toLowerCase()}`).classList.add('hidden');
-      renderTrade();
-    }
-    function clearTrade(side) {
-      if (side === 'A') tradeA = []; else tradeB = [];
-      renderTrade();
-    }
-    function renderTrade() {
-      ['A', 'B'].forEach(s => {
-        const list = s === 'A' ? tradeA : tradeB;
-        document.getElementById(`tr-list-${s.toLowerCase()}`).innerHTML = list.map((it, i) =>
-          `<div class="flex justify-between items-center p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs"><span class="text-white font-semibold">${it.label}</span><span class="text-indigo-300 font-bold">${it.ktc} KTC</span></div>`
-        ).join('');
-      });
-      const sa = tradeA.reduce((acc, x) => acc + x.ktc, 0);
-      const sb = tradeB.reduce((acc, x) => acc + x.ktc, 0);
-      document.getElementById('tr-sum-a').textContent = sa.toLocaleString();
-      document.getElementById('tr-sum-b').textContent = sb.toLocaleString();
-      const tot = sa + sb;
-      const pct = tot === 0 ? 50 : Math.round((sa / tot) * 100);
-      document.getElementById('tr-bar-a').style.width = `${pct}%`;
-      document.getElementById('tr-bar-b').style.width = `${100 - pct}%`;
-      const diff = Math.abs(sa - sb);
-      document.getElementById('tr-verdict').textContent = diff < 300 ? 'Fair Trade' : (sa > sb ? 'Favors Side B' : 'Favors Side A');
-    }
-
-    // =========================================================================
-    // 7. PICK OWNERSHIP MODAL & RESET
+    // 6. PICK OWNERSHIP MODAL, PLAYER ID MAPPING, TRADE CALC & RESET
     // =========================================================================
     function openOwnershipModal() {
       const body = document.getElementById('ownership-modal-body');
@@ -1321,12 +1234,16 @@
       for (let rd = 1; rd <= 3; rd++) {
         LOCKED_TOP6.forEach(lk => {
           const key = `${rd}-${lk.roster_id}`;
-          const cur = Number(pickOwners[key]);
+          const curOwner = Number(pickOwners[key] ?? lk.roster_id);
+          const pickLabel = `${rd}.${String(lk.slot).padStart(2, '0')}`;
           rows.push(`
-            <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-900 border border-slate-800">
-              <span class="text-xs font-bold text-amber-300">2027 ${rd}.${String(lk.slot).padStart(2, '0')} <span class="text-slate-400 font-normal">(Orig: ${teamLabel(lk.roster_id)})</span></span>
-              <select onchange="updatePickOwnerKey('${key}', this.value)" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white">
-                ${TEAMS.map(t => `<option value="${t.roster_id}" ${t.roster_id === cur ? 'selected' : ''}>${t.name}</option>`).join('')}
+            <div class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-slate-900 border border-slate-800">
+              <div>
+                <p class="text-xs font-extrabold text-amber-300">2027 ${pickLabel}</p>
+                <p class="text-[10px] text-slate-400">Original Slot: ${teamLabel(lk.roster_id)}</p>
+              </div>
+              <select onchange="updateLockedPickOwner('${key}', this.value)" class="bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                ${TEAMS.map(t => `<option value="${t.roster_id}" ${t.roster_id === curOwner ? 'selected' : ''}>${t.name}</option>`).join('')}
               </select>
             </div>
           `);
@@ -1335,19 +1252,169 @@
       body.innerHTML = rows.join('');
       document.getElementById('ownership-modal').classList.remove('hidden');
     }
-    function updatePickOwnerKey(key, val) {
-      pickOwners[key] = Number(val);
+
+    function updateLockedPickOwner(key, newOwnerId) {
+      pickOwners[key] = Number(newOwnerId);
       saveJSON(STORAGE_KEYS.pickOwners, pickOwners);
       renderMyTeam();
-      if (currentMockPicks.length > 0) simulateLinearMock();
+      simulateLinearMock();
     }
+
     function closeOwnershipModal() {
       document.getElementById('ownership-modal').classList.add('hidden');
+    }
+
+    function saveBulkPlayerMap() {
+      const raw = document.getElementById('bulk-id-input').value.trim();
+      if (!raw) return showToast('Paste JSON or CSV player mappings first.', 'warning');
+      let count = 0;
+      try {
+        if (raw.startsWith('{')) {
+          const obj = JSON.parse(raw);
+          Object.entries(obj).forEach(([pid, val]) => {
+            if (val && val.full_name) {
+              sleeperPlayerMap[String(pid)] = {
+                name: val.full_name,
+                pos: val.position || '',
+                team: val.team || '',
+                ktc: Number(val.ktc) || sleeperPlayerMap[String(pid)]?.ktc || 0
+              };
+              count++;
+            }
+          });
+        } else {
+          raw.split('\n').forEach(line => {
+            const parts = line.split(',').map(s => s.trim());
+            if (parts.length >= 2 && parts[0] && parts[1]) {
+              sleeperPlayerMap[String(parts[0])] = {
+                name: parts[1],
+                pos: parts[2] || '',
+                team: parts[3] || '',
+                ktc: Number(parts[4]) || sleeperPlayerMap[String(parts[0])]?.ktc || 0
+              };
+              count++;
+            }
+          });
+        }
+        saveJSON(STORAGE_KEYS.playerMap, sleeperPlayerMap);
+        renderMyTeam();
+        showToast(`Saved ${count} Sleeper player ID mappings!`, 'success');
+      } catch (e) {
+        showToast('Could not parse input. Check JSON/CSV formatting.', 'error');
+      }
+    }
+
+    function saveSingleIdMapping() {
+      const pid = document.getElementById('single-id').value.trim();
+      const name = document.getElementById('single-name').value.trim();
+      const pos = document.getElementById('single-pos').value;
+      const ktc = Number(document.getElementById('single-ktc').value) || 0;
+      if (!pid || !name) return showToast('Enter both Sleeper ID and Full Name.', 'warning');
+      sleeperPlayerMap[pid] = {
+        name,
+        pos,
+        team: sleeperPlayerMap[pid]?.team || '',
+        ktc: ktc || sleeperPlayerMap[pid]?.ktc || 0
+      };
+      saveJSON(STORAGE_KEYS.playerMap, sleeperPlayerMap);
+      renderMyTeam();
+      showToast(`Mapped ID #${pid} → ${name} (${pos})`, 'success');
+    }
+
+    function clearPlayerMap() {
+      sleeperPlayerMap = {};
+      saveJSON(STORAGE_KEYS.playerMap, sleeperPlayerMap);
+      renderMyTeam();
+      showToast('Cleared custom player map.', 'info');
+    }
+
+    function getTradePool() {
+      const pickPool = ktcAssets.map((a, i) => ({ id: `pk-${i}`, label: a.label, ktc: Number(a.ktc) || 0 }));
+      const playerPool = Object.entries(sleeperPlayerMap)
+        .filter(([, v]) => v && v.name && (Number(v.ktc) || 0) > 0)
+        .map(([id, v]) => ({ id: `pl-${id}`, label: `${v.name} (${v.pos || 'NFL'})`, ktc: Number(v.ktc) || 0 }));
+      return [...pickPool, ...playerPool];
+    }
+
+    function searchTrade(side) {
+      const inp = document.getElementById(`tr-search-${side.toLowerCase()}`);
+      const box = document.getElementById(`tr-results-${side.toLowerCase()}`);
+      const q = inp.value.trim().toLowerCase();
+      if (!q) { box.classList.add('hidden'); return; }
+      const matches = getTradePool().filter(x => x.label.toLowerCase().includes(q)).slice(0, 10);
+      box.innerHTML = matches.length === 0
+        ? `<div class="p-2.5 text-xs text-slate-500">No matches</div>`
+        : matches.map(m => `
+            <button onclick='addTradeItem("${side}", ${JSON.stringify(m).replace(/'/g, "&#39;")})' class="w-full text-left px-3 py-2 hover:bg-slate-800 flex items-center justify-between text-xs border-b border-slate-800/60 last:border-0">
+              <span class="text-white font-semibold">${m.label}</span>
+              <span class="text-indigo-300 font-bold">${m.ktc.toLocaleString()}</span>
+            </button>
+          `).join('');
+      box.classList.remove('hidden');
+    }
+
+    function addTradeItem(side, item) {
+      if (side === 'A') tradeA.push(item);
+      else tradeB.push(item);
+      document.getElementById(`tr-search-${side.toLowerCase()}`).value = '';
+      document.getElementById(`tr-results-${side.toLowerCase()}`).classList.add('hidden');
+      renderTrade();
+    }
+
+    function removeTradeItem(side, idx) {
+      if (side === 'A') tradeA.splice(idx, 1);
+      else tradeB.splice(idx, 1);
+      renderTrade();
+    }
+
+    function clearTrade(side) {
+      if (side === 'A') tradeA = [];
+      else tradeB = [];
+      renderTrade();
+    }
+
+    function renderTrade() {
+      ['A', 'B'].forEach(side => {
+        const list = side === 'A' ? tradeA : tradeB;
+        const el = document.getElementById(`tr-list-${side.toLowerCase()}`);
+        el.innerHTML = list.length === 0
+          ? `<p class="text-xs text-slate-500 text-center py-6">No assets added</p>`
+          : list.map((item, idx) => `
+              <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-950/80 border border-slate-800 text-xs">
+                <span class="font-semibold text-white">${item.label} <span class="text-indigo-300 ml-1">${item.ktc.toLocaleString()}</span></span>
+                <button onclick="removeTradeItem('${side}', ${idx})" class="text-slate-500 hover:text-rose-400 px-1.5">✕</button>
+              </div>
+            `).join('');
+      });
+
+      const sumA = tradeA.reduce((s, x) => s + x.ktc, 0);
+      const sumB = tradeB.reduce((s, x) => s + x.ktc, 0);
+      document.getElementById('tr-sum-a').textContent = sumA.toLocaleString();
+      document.getElementById('tr-sum-b').textContent = sumB.toLocaleString();
+
+      const tot = sumA + sumB;
+      const pctA = tot === 0 ? 50 : Math.round((sumA / tot) * 100);
+      document.getElementById('tr-bar-a').style.width = `${pctA}%`;
+      document.getElementById('tr-bar-b').style.width = `${100 - pctA}%`;
+
+      const diff = Math.abs(sumA - sumB);
+      const verdict = document.getElementById('tr-verdict');
+      if (diff < 350) {
+        verdict.textContent = 'Even';
+        verdict.className = 'text-xs px-3 py-0.5 rounded-full bg-slate-800 text-emerald-300';
+      } else if (sumA > sumB) {
+        verdict.textContent = 'Side B Wins Value';
+        verdict.className = 'text-xs px-3 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300';
+      } else {
+        verdict.textContent = 'Side A Wins Value';
+        verdict.className = 'text-xs px-3 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300';
+      }
     }
 
     function resetAllData() {
       Object.values(STORAGE_KEYS).forEach(k => localStorage.removeItem(k));
       pickOwners = JSON.parse(JSON.stringify(DEFAULT_PICK_OWNERS));
+      futurePickOwners = {};
       tbdSlots = [...DEFAULT_TBD_SLOTS];
       sleeperPlayerMap = {};
       ktcAssets = JSON.parse(JSON.stringify(DEFAULT_KTC_ASSETS));
@@ -1357,14 +1424,16 @@
       mockHighlightRosterId = 0;
       renderMyTeam();
       simulateLinearMock();
-      showToast('All saved data reset to defaults.', 'info');
+      renderTrade();
+      showToast('Reset all saved localStorage data.', 'info');
     }
 
-    // Boot
+    // Boot Application
     window.addEventListener('DOMContentLoaded', () => {
+      renderMockHighlightSelect();
       renderMyTeam();
       simulateLinearMock();
-      // Automatically pull real live rosters & player names from Sleeper on GitHub Pages
+      renderTrade();
       syncLiveLeagueFromSleeper(false);
     });
   </script>
