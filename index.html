@@ -805,15 +805,55 @@
     function swapStarterSlot(slotIdx, newPlayerId) {
       const state = getRosterLineupState(selectedRosterId);
       if (!newPlayerId) return;
+      const slot = STARTER_SLOTS[slotIdx];
+      const newInfo = formatSleeperId(newPlayerId);
+      if (!isEligibleForSlot(slot, newInfo.pos)) {
+        showToast(`${newInfo.name} (${newInfo.pos}) cannot play in ${slot}!`, 'warning');
+        renderMyTeam();
+        return;
+      }
+
       const existingIdx = state.starters.indexOf(newPlayerId);
       const oldPlayerId = state.starters[slotIdx];
-      state.starters[slotIdx] = newPlayerId;
+      const oldInfo = formatSleeperId(oldPlayerId);
       if (existingIdx !== -1 && existingIdx !== slotIdx) {
+        const otherSlot = STARTER_SLOTS[existingIdx];
+        if (!isEligibleForSlot(otherSlot, oldInfo.pos)) {
+          showToast(`Cannot swap: ${oldInfo.name} (${oldInfo.pos}) is not eligible for ${otherSlot}.`, 'warning');
+          renderMyTeam();
+          return;
+        }
         state.starters[existingIdx] = oldPlayerId;
       }
+      state.starters[slotIdx] = newPlayerId;
       saveRosterLineupState(selectedRosterId, state);
       renderMyTeam();
       showToast('Updated starting lineup!', 'success');
+    }
+
+    function removeAddedRookie(rkId) {
+      const rKey = String(selectedRosterId);
+      if (addedRookies[rKey]) {
+        addedRookies[rKey] = addedRookies[rKey].filter(id => id !== rkId);
+        saveJSON(STORAGE_KEYS.addedRookies, addedRookies);
+      }
+      const state = getRosterLineupState(selectedRosterId);
+      const team = getTeam(selectedRosterId);
+      let changed = false;
+      state.starters = state.starters.map((pid, idx) => {
+        if (pid === rkId) {
+          changed = true;
+          const slot = STARTER_SLOTS[idx];
+          const replacement = team.starters[idx] && team.starters[idx] !== rkId
+            ? team.starters[idx]
+            : (team.players.find(id => !state.starters.includes(id) && isEligibleForSlot(slot, formatSleeperId(id).pos)) || '');
+          return replacement;
+        }
+        return pid;
+      });
+      if (changed) saveRosterLineupState(selectedRosterId, state);
+      renderMyTeam();
+      showToast('Removed 2027 rookie from roster.', 'info');
     }
 
     function promoteToFirstEligibleSlot(rosterId, playerId) {
@@ -933,12 +973,19 @@
       startersEl.innerHTML = STARTER_SLOTS.map((slot, idx) => {
         const pid = state.starters[idx];
         const info = formatSleeperId(pid);
-        const options = [...new Set([pid, ...bench])].map(candId => {
+        const eligibleOptions = [...new Set([pid, ...bench])].filter(candId => {
+          if (candId === pid) return true;
+          return isEligibleForSlot(slot, formatSleeperId(candId).pos);
+        });
+        const options = eligibleOptions.map(candId => {
           const ci = formatSleeperId(candId);
           return `<option value="${candId}" ${candId === pid ? 'selected' : ''}>${ci.label}</option>`;
         }).join('');
         const slotCls = posColors[slot] || 'bg-slate-800 text-slate-300 border-slate-700';
         const playerPosCls = posColors[info.pos] || 'text-slate-400';
+        const removeBtn = info.isRookie
+          ? `<button onclick="removeAddedRookie('${pid}')" title="Remove 2027 Rookie" class="px-1.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 text-[10px] font-bold shrink-0">✕</button>`
+          : '';
         return `
           <div class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-slate-900/90 border border-slate-800">
             <div class="flex items-center gap-2.5 min-w-0">
@@ -950,9 +997,12 @@
                 </p>
               </div>
             </div>
-            <select onchange="swapStarterSlot(${idx}, this.value)" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-slate-200 max-w-[165px]">
-              ${options}
-            </select>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <select onchange="swapStarterSlot(${idx}, this.value)" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-slate-200 max-w-[155px]">
+                ${options}
+              </select>
+              ${removeBtn}
+            </div>
           </div>
         `;
       }).join('');
@@ -964,13 +1014,19 @@
         : bench.map(pid => {
             const info = formatSleeperId(pid);
             const pBadge = posColors[info.pos] || 'bg-slate-800 text-slate-300 border-slate-700';
+            const removeBtn = info.isRookie
+              ? `<button onclick="removeAddedRookie('${pid}')" title="Remove 2027 Rookie" class="px-1.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 text-[10px] font-bold shrink-0">✕</button>`
+              : '';
             return `
               <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-900/70 border border-slate-800/80">
                 <div class="flex items-center gap-2 truncate">
                   <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded border shrink-0 ${pBadge}">${info.pos || 'ID'}</span>
                   <span class="text-xs font-semibold text-white truncate">${info.name}</span>
                 </div>
-                <button onclick="promoteToFirstEligibleSlot(${selectedRosterId}, '${pid}')" class="px-2 py-1 rounded-lg bg-indigo-600/25 hover:bg-indigo-600/40 text-indigo-300 text-[10px] font-bold shrink-0">Start</button>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button onclick="promoteToFirstEligibleSlot(${selectedRosterId}, '${pid}')" class="px-2 py-1 rounded-lg bg-indigo-600/25 hover:bg-indigo-600/40 text-indigo-300 text-[10px] font-bold shrink-0">Start</button>
+                  ${removeBtn}
+                </div>
               </div>
             `;
           }).join('');
