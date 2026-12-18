@@ -361,7 +361,7 @@
             2027 Dynasty Prospect Model & Historical Database
             <span class="text-[11px] font-bold px-3 py-0.5 rounded-full bg-blue-100 text-[#0057B8] border border-blue-200">PFF-Linked • Editable Weights</span>
           </h2>
-          <p class="text-xs text-slate-600 mt-1">Auto-pulls 2020–2026 PFF stats into position-specific 0–100 models. Missing pillars on historical players are dynamically excluded from scoring so CSV row order never distorts ranks.</p>
+          <p class="text-xs text-slate-600 mt-1">Auto-pulls 2020–2026 PFF stats into position-specific 0–100 models. Includes SOS/conference adjustments and dynamic pillar normalization.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <div class="flex items-center gap-1 bg-blue-100/90 p-1 rounded-full border border-blue-200">
@@ -977,9 +977,9 @@
         notes: 'Uses your manual projected pick override if entered; historical players without real draft capital omit this pillar instead of using CSV row order.'
       },
       efficiency: {
-        summary: 'Role-specific PFF efficiency (YPRR, YCO/Att, or Pass Grade).',
-        formula: 'WR/TE: yprr/3.2 | RB: yco/4.2 | QB: (passGrade - 45) * 1.9',
-        notes: 'Blended with PFF offense/route/run grade when available.'
+        summary: 'SOS-adjusted PFF efficiency (YPRR, YCO/Att, or Pass Grade).',
+        formula: 'WR/TE: yprr/3.2 | RB: yco/4.2 | QB: (passGrade - 45) * 1.9 * sosMult',
+        notes: 'Blended with PFF offense/route/run grade when available, then multiplied by conference/SOS tier.'
       },
       breakout: {
         summary: 'Early-age college production bonus.',
@@ -987,8 +987,8 @@
         notes: 'Rewarding younger breakouts reduces cohort-age bias; omitted when missing on historical rows.'
       },
       volume: {
-        summary: 'Market share / workload durability across the season.',
-        formula: 'dominator% scaled or sqrt(sample) * 4.2',
+        summary: 'SOS-tempered market share / workload durability across the season.',
+        formula: 'dominator% scaled or sqrt(sample) * 4.2 * sqrt(sosMult)',
         notes: 'Helps filter out low-snap outliers.'
       },
       trend: {
@@ -996,6 +996,26 @@
         formula: 'clamp(60 + yoyDelta * 22, 20, 98)',
         notes: 'Requires at least two seasons of PFF data for the player.'
       }
+    };
+
+    const SOS_MULTIPLIERS = {
+      sec: 1.05,
+      bigten: 1.05,
+      'big ten': 1.05,
+      acc: 1.00,
+      big12: 1.00,
+      'big 12': 1.00,
+      notredame: 1.00,
+      'notre dame': 1.00,
+      aac: 0.90,
+      american: 0.90,
+      mwc: 0.90,
+      mountainwest: 0.90,
+      sunbelt: 0.90,
+      'sun belt': 0.90,
+      cusa: 0.84,
+      mac: 0.83,
+      fcs: 0.82
     };
 
     let modelWeights = loadJSON(STORAGE_KEYS.modelWeights, JSON.parse(JSON.stringify(DEFAULT_MODEL_WEIGHTS)));
@@ -1009,6 +1029,20 @@
         .trim();
     }
     function clamp(v, lo = 0, hi = 100) { return Math.max(lo, Math.min(hi, v)); }
+    function getSosMultiplier(entry) {
+      const rawConf = String(entry?.conference || entry?.pff?.conference || '').toLowerCase().trim();
+      if (rawConf && SOS_MULTIPLIERS[rawConf] != null) {
+        return clamp(SOS_MULTIPLIERS[rawConf], 0.80, 1.08);
+      }
+      const school = String(entry?.school || '').toLowerCase();
+      if (/(alabama|georgia|lsu|auburn|texas|oklahoma|tennessee|florida|ole miss|missouri|kentucky|arkansas|south carolina|vanderbilt|ohio state|michigan|penn state|oregon|usc|ucla|washington|indiana|iowa|wisconsin|nebraska|michigan state|maryland|rutgers|purdue|northwestern|illinois|minnesota)/.test(school)) {
+        return 1.05;
+      }
+      if (/(clemson|miami|florida state|louisville|nc state|unc|north carolina|duke|virginia|georgia tech|smu|pittsburgh|syracuse|boston college|tcu|kansas state|oklahoma state|texas tech|baylor|utah|arizona|arizona state|colorado|byu|iowa state|ucf|cincinnati|houston|west virginia|notre dame)/.test(school)) {
+        return 1.00;
+      }
+      return 0.90;
+    }
     function scoreToTier(s) {
       if (s >= 80) return 'S';
       if (s >= 70) return 'A';
@@ -1032,6 +1066,7 @@
       const pf = p.pff || {};
       const nw = getNormalizedWeights(p.pos);
       const isHist = Boolean(p.isHistorical);
+      const sosMult = getSosMultiplier(p);
 
       // 1. Draft Capital (omit on historical rows without real draftCap so CSV row order never pollutes scores)
       let capitalScore = null;
@@ -1088,6 +1123,10 @@
         volumeScore = clamp(Math.round(76 - (p.rank - 1) * 1.1), 30, 86);
       }
 
+      // Apply bounded SOS / opponent-quality multiplier
+      if (efficiencyScore !== null) efficiencyScore = clamp(Math.round(efficiencyScore * sosMult), 15, 99);
+      if (volumeScore !== null) volumeScore = clamp(Math.round(volumeScore * Math.sqrt(sosMult)), 20, 99);
+
       // 5. YoY Trend
       let trendScore = null;
       if (pf.yoyDelta !== null && pf.yoyDelta !== undefined && !isNaN(pf.yoyDelta)) {
@@ -1127,6 +1166,7 @@
         modelTier: scoreToTier(total),
         pillars: rawPillars,
         weights: effectiveWeights,
+        sosMult,
         yoyTrend: pf.yoyDelta ?? null,
         pffSummary: pf.summary || 'No PFF match yet'
       };
@@ -1220,7 +1260,7 @@
       if (!p) return;
       const m = p.pillars ? p : { ...p, ...computeProspectModel(p) };
       document.getElementById('bd-title').textContent = `${p.name} (${p.pos} • ${p.school})`;
-      document.getElementById('bd-sub').textContent = `Model Score: ${m.modelScore}/100 (Tier ${m.modelTier}) • PFF: ${m.pffSummary}`;
+      document.getElementById('bd-sub').textContent = `Model Score: ${m.modelScore}/100 (Tier ${m.modelTier}) • SOS ${Number(m.sosMult || 1).toFixed(2)}x • PFF: ${m.pffSummary}`;
 
       const rows = Object.keys(PILLAR_LABELS).map(k => {
         const raw = m.pillars[k];
@@ -1258,6 +1298,7 @@
           </div>
           <div class="text-right text-[11px] text-slate-600">
             <p>Rank: <strong>#${m.modelRank || p.rank || '—'}</strong></p>
+            <p>SOS Mult: <strong>${Number(m.sosMult || 1).toFixed(2)}x</strong></p>
             <p>YoY Trend: <strong>${m.yoyTrend !== null ? (m.yoyTrend >= 0 ? `+${m.yoyTrend.toFixed(2)}` : m.yoyTrend.toFixed(2)) : '—'}</strong></p>
           </div>
         </div>
