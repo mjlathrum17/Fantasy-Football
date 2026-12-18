@@ -361,7 +361,7 @@
             2027 Dynasty Prospect Model & Historical Database
             <span class="text-[11px] font-bold px-3 py-0.5 rounded-full bg-blue-100 text-[#0057B8] border border-blue-200">PFF-Linked • Editable Weights</span>
           </h2>
-          <p class="text-xs text-slate-600 mt-1">Auto-pulls 2020–2026 PFF stats into position-specific 0–100 models. Proj Pick & Breakout require external/DOB CSV overrides; Comps can auto-match PFF seasons.</p>
+          <p class="text-xs text-slate-600 mt-1">Auto-pulls 2020–2026 PFF stats into position-specific 0–100 models. Compare 2027 prospects or multi-year positional cohorts across the board and 2×2 grid.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <div class="flex items-center gap-1 bg-blue-100/90 p-1 rounded-full border border-blue-200">
@@ -410,40 +410,64 @@
 
       <div class="grid grid-cols-2 sm:grid-cols-5 gap-3" id="prospect-tier-summary"></div>
 
-      <!-- Filters -->
-      <div class="glass-panel rounded-3xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2">
-          <input id="prospect-search" oninput="renderProspectCurrentView()" type="text" placeholder="Search name, school, comp..." class="bg-white border border-blue-200 rounded-full px-4 py-1.5 text-xs text-[#002c5f] focus:outline-none focus:ring-2 focus:ring-[#0057B8] w-52" />
-          <div class="flex items-center gap-1 bg-blue-100/80 p-1 rounded-full border border-blue-200">
-            <button onclick="setProspectPosFilter('ALL')" id="ppos-ALL" class="px-3 py-1 rounded-full text-[11px] font-bold bg-[#0057B8] text-white transition">All</button>
-            <button onclick="setProspectPosFilter('QB')" id="ppos-QB" class="px-3 py-1 rounded-full text-[11px] font-bold text-[#003B71] hover:bg-white/70 transition">QB</button>
-            <button onclick="setProspectPosFilter('RB')" id="ppos-RB" class="px-3 py-1 rounded-full text-[11px] font-bold text-[#003B71] hover:bg-white/70 transition">RB</button>
-            <button onclick="setProspectPosFilter('WR')" id="ppos-WR" class="px-3 py-1 rounded-full text-[11px] font-bold text-[#003B71] hover:bg-white/70 transition">WR</button>
-            <button onclick="setProspectPosFilter('TE')" id="ppos-TE" class="px-3 py-1 rounded-full text-[11px] font-bold text-[#003B71] hover:bg-white/70 transition">TE</button>
+      <!-- Filters + Cross-Year Cohort Scope -->
+      <div class="glass-panel rounded-3xl p-4 flex flex-col gap-3">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="prospect-search" oninput="renderProspectCurrentView()" type="text" placeholder="Search name, school, comp..." class="bg-white border border-blue-200 rounded-full px-4 py-1.5 text-xs text-[#002c5f] focus:outline-none focus:ring-2 focus:ring-[#0057B8] w-52" />
+            <div class="flex items-center gap-1 bg-blue-100/80 p-1 rounded-full border border-blue-200">
+              <button onclick="setProspectPosFilter('ALL')" id="ppos-ALL" class="px-3 py-1 rounded-full text-[11px] font-bold bg-[#0057B8] text-white transition">All</button>
+              <button onclick="setProspectPosFilter('QB')" id="ppos-QB" class="px-3 py-1 rounded-full text-[11px] font-bold text-[#003B71] hover:bg-white/70 transition">QB</button>
+              <button onclick="setProspectPosFilter('RB')" id="ppos-RB" class="px-3 py-1 rounded-full text-[11px] font-bold text-[#003B71] hover:bg-white/70 transition">RB</button>
+              <button onclick="setProspectPosFilter('WR')" id="ppos-WR" class="px-3 py-1 rounded-full text-[11px] font-bold text-[#003B71] hover:bg-white/70 transition">WR</button>
+              <button onclick="setProspectPosFilter('TE')" id="ppos-TE" class="px-3 py-1 rounded-full text-[11px] font-bold text-[#003B71] hover:bg-white/70 transition">TE</button>
+            </div>
+            <select id="prospect-tier-filter" onchange="renderProspectCurrentView()" class="bg-white border border-blue-200 rounded-full px-3.5 py-1.5 text-xs font-bold text-[#003B71]">
+              <option value="ALL">All Tiers</option>
+              <option value="S">Tier S</option>
+              <option value="A">Tier A</option>
+              <option value="B">Tier B</option>
+              <option value="C">Tier C</option>
+              <option value="D">Tier D</option>
+            </select>
           </div>
-          <select id="prospect-tier-filter" onchange="renderProspectCurrentView()" class="bg-white border border-blue-200 rounded-full px-3.5 py-1.5 text-xs font-bold text-[#003B71]">
-            <option value="ALL">All Tiers</option>
-            <option value="S">Tier S</option>
-            <option value="A">Tier A</option>
-            <option value="B">Tier B</option>
-            <option value="C">Tier C</option>
-            <option value="D">Tier D</option>
-          </select>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="flex items-center gap-1.5 text-[11px] font-bold text-[#003B71] bg-white/85 px-3 py-1.5 rounded-full border border-blue-200 cursor-pointer">
+              <input id="prospect-auto-comps" type="checkbox" checked onchange="renderProspectCurrentView()" class="rounded border-blue-300" />
+              Auto PFF Comps
+            </label>
+            <label class="flex items-center gap-1.5 text-[11px] font-bold text-[#003B71] bg-white/85 px-3 py-1.5 rounded-full border border-blue-200 cursor-pointer">
+              <input id="prospect-auto-picks" type="checkbox" onchange="renderProspectCurrentView()" class="rounded border-blue-300" />
+              Est. Picks
+            </label>
+            <span class="text-xs font-semibold text-slate-600" id="compare-count-label">0 selected</span>
+            <button onclick="toggleCompareDrawer()" id="compare-btn" class="px-4 py-1.5 rounded-full bg-[#0057B8] hover:bg-[#003B71] disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold transition" disabled>
+              Compare Selected
+            </button>
+          </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
-          <label class="flex items-center gap-1.5 text-[11px] font-bold text-[#003B71] bg-white/85 px-3 py-1.5 rounded-full border border-blue-200 cursor-pointer">
-            <input id="prospect-auto-comps" type="checkbox" checked onchange="renderProspectCurrentView()" class="rounded border-blue-300" />
-            Auto PFF Comps
-          </label>
-          <label class="flex items-center gap-1.5 text-[11px] font-bold text-[#003B71] bg-white/85 px-3 py-1.5 rounded-full border border-blue-200 cursor-pointer">
-            <input id="prospect-auto-picks" type="checkbox" onchange="renderProspectCurrentView()" class="rounded border-blue-300" />
-            Est. Picks
-          </label>
-          <span class="text-xs font-semibold text-slate-600" id="compare-count-label">0 selected</span>
-          <button onclick="toggleCompareDrawer()" id="compare-btn" class="px-4 py-1.5 rounded-full bg-[#0057B8] hover:bg-[#003B71] disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold transition" disabled>
-            Compare Selected
-          </button>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-blue-100 text-xs">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-[11px] font-extrabold uppercase text-[#003B71]">Cohort Scope:</span>
+            <select id="prospect-cohort-mode" onchange="renderProspectCurrentView()" class="bg-white border border-blue-200 rounded-full px-3.5 py-1.5 text-xs font-bold text-[#002c5f]">
+              <option value="2027">2027 Class Board</option>
+              <option value="cohort_range">2020–2026 Pos Cohort (Merged)</option>
+              <option value="all_seasons_rows">All Season-Rows (2020–2026)</option>
+            </select>
+            <select id="prospect-year-from" onchange="renderProspectCurrentView()" class="bg-white border border-blue-200 rounded-full px-2.5 py-1.5 text-xs font-bold text-[#003B71]">
+              <option value="2020" selected>From 2020</option>
+              <option value="2021">From 2021</option><option value="2022">From 2022</option><option value="2023">From 2023</option>
+              <option value="2024">From 2024</option><option value="2025">From 2025</option><option value="2026">From 2026</option>
+            </select>
+            <select id="prospect-year-to" onchange="renderProspectCurrentView()" class="bg-white border border-blue-200 rounded-full px-2.5 py-1.5 text-xs font-bold text-[#003B71]">
+              <option value="2026" selected>To 2026</option>
+              <option value="2025">To 2025</option><option value="2024">To 2024</option><option value="2023">To 2023</option>
+              <option value="2022">To 2022</option><option value="2021">To 2021</option><option value="2020">To 2020</option>
+            </select>
+          </div>
+          <span id="prospect-cohort-summary" class="text-[11px] font-bold text-[#0057B8]">2027 Class Board (36 prospects)</span>
         </div>
       </div>
 
@@ -480,24 +504,12 @@
             </label>
             <button onclick="resetSeasonModes()" class="px-3 py-1 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 text-[11px] font-bold">Reset Year Modes</button>
           </div>
-          <span class="text-[11px] font-semibold text-slate-600">Click year chips: Neutral → <strong>Include (+)</strong> → <strong>Exclude (−)</strong></span>
+          <span class="text-[11px] font-semibold text-slate-600">Click headers to sort (Shift+Click tie-break) • Click year chips: Neutral → <strong>Include (+)</strong> → <strong>Exclude (−)</strong></span>
         </div>
         <div id="db-season-chips" class="flex flex-wrap gap-1.5"></div>
         <div class="overflow-x-auto max-h-[60vh]">
           <table class="w-full text-left border-collapse text-xs min-w-[820px]">
-            <thead class="sticky top-0 bg-blue-50/95 border-b border-blue-200 text-[10px] font-extrabold uppercase text-slate-600">
-              <tr>
-                <th class="py-2.5 px-3">Cmp</th>
-                <th class="py-2.5 px-3">Player</th>
-                <th class="py-2.5 px-3">Pos</th>
-                <th class="py-2.5 px-3">School</th>
-                <th class="py-2.5 px-3">Season</th>
-                <th class="py-2.5 px-3">Cohort</th>
-                <th class="py-2.5 px-3">Grade</th>
-                <th class="py-2.5 px-3">Eff / Rate</th>
-                <th class="py-2.5 px-3">Sample</th>
-              </tr>
-            </thead>
+            <thead id="db-hist-thead" class="sticky top-0 bg-blue-50/95 border-b border-blue-200 text-[10px] font-extrabold uppercase text-slate-600"></thead>
             <tbody id="db-hist-tbody" class="divide-y divide-blue-100"></tbody>
           </table>
         </div>
@@ -529,7 +541,7 @@
               </select>
             </div>
           </div>
-          <p class="text-[11px] font-medium text-slate-500">Top-Right = Elite Quadrant • Hover any dot to inspect breakdown.</p>
+          <p class="text-[11px] font-medium text-slate-500">Top-Right = Elite Quadrant • Labels shown on top 35 dots • Hover/click any dot.</p>
         </div>
 
         <div class="grid-2x2-safe">
@@ -898,6 +910,9 @@
     let currentMockPicks = [];
     let currentProspectView = 'table';
     let dbSeasonModes = {};
+    let histSortCol = 'season';
+    let histSortDir = 'desc';
+    let histSecondarySortCol = 'grade';
 
     function exportToolConfig() {
       if (window.ConfigPortability && typeof window.ConfigPortability.exportConfigJson === 'function') {
@@ -1154,9 +1169,9 @@
     }
 
     function openBreakdownModal(id) {
-      const p = prospectDb.find(x => x.id === id);
+      const p = getEnrichedProspects().find(x => x.id === id) || prospectDb.find(x => x.id === id);
       if (!p) return;
-      const m = computeProspectModel(p);
+      const m = p.pillars ? p : { ...p, ...computeProspectModel(p) };
       document.getElementById('bd-title').textContent = `${p.name} (${p.pos} • ${p.school})`;
       document.getElementById('bd-sub').textContent = `Model Score: ${m.modelScore}/100 (Tier ${m.modelTier}) • PFF: ${m.pffSummary}`;
 
@@ -1184,7 +1199,7 @@
             <p class="text-2xl font-black text-[#002c5f]">${m.modelScore} <span class="text-xs font-bold text-[#0057B8]">Tier ${m.modelTier}</span></p>
           </div>
           <div class="text-right text-[11px] text-slate-600">
-            <p>My Rank: <strong>#${p.rank}</strong></p>
+            <p>Rank: <strong>#${m.modelRank || p.rank}</strong></p>
             <p>YoY Trend: <strong>${m.yoyTrend !== null ? (m.yoyTrend >= 0 ? `+${m.yoyTrend.toFixed(2)}` : m.yoyTrend.toFixed(2)) : '—'}</strong></p>
           </div>
         </div>
@@ -1743,7 +1758,7 @@
       }).join('');
     }
 
-    // ==================== PROSPECT MODEL + HISTORICAL DB ====================
+    // ==================== PROSPECT MODEL + COHORT + HISTORICAL DB ====================
     const TIER_ORDER = { S: 1, A: 2, B: 3, C: 4, D: 5 };
     const TIER_STYLES = {
       S: 'bg-amber-100 text-amber-800 border-amber-300',
@@ -1785,10 +1800,114 @@
       renderProspectCurrentView();
     }
 
+    function buildPositionalCohortProspects(posFilter, yearFrom, yearTo, mode) {
+      const yMin = Math.min(Number(yearFrom), Number(yearTo));
+      const yMax = Math.max(Number(yearFrom), Number(yearTo));
+      const facets = posFilter === 'QB'
+        ? ['passing']
+        : posFilter === 'RB'
+          ? ['rushing', 'receiving']
+          : posFilter === 'ALL'
+            ? ['receiving', 'rushing', 'passing']
+            : ['receiving'];
+
+      const grouped = new Map();
+      facets.forEach(facet => {
+        (pffStore[facet] || []).forEach(r => {
+          const yr = Number(r.season || 0);
+          if (yr < yMin || yr > yMax) return;
+          const pos = r.position === 'HB' ? 'RB' : (r.position || (facet === 'passing' ? 'QB' : facet === 'rushing' ? 'RB' : 'WR'));
+          if (posFilter !== 'ALL' && pos !== posFilter) return;
+
+          const key = mode === 'all_seasons_rows' ? `${normName(r.player)}::${yr}::${pos}` : `${normName(r.player)}::${pos}`;
+          if (!grouped.has(key)) {
+            grouped.set(key, {
+              id: `hist-${key}`,
+              rank: 99,
+              name: r.player || 'Unknown',
+              pos,
+              school: r.team_name || '—',
+              season: yr,
+              draftCap: '',
+              breakoutAge: '',
+              dominator: '',
+              yprr: '',
+              comp: '',
+              notes: `${yMin}–${yMax} PFF Cohort`,
+              rows: []
+            });
+          }
+          grouped.get(key).rows.push({ ...r, _facet: facet });
+        });
+      });
+
+      const list = [...grouped.values()].map((entry, idx) => {
+        entry.rows.sort((a, b) => Number(b.season || 0) - Number(a.season || 0));
+        const latest = entry.rows[0] || {};
+        const prev = entry.rows[1] || null;
+        const peakYprr = Math.max(0, ...entry.rows.map(x => parseFloat(x.yprr) || 0));
+        const peakYco = Math.max(0, ...entry.rows.map(x => parseFloat(x.yco_attempt) || 0));
+        const peakGrade = Math.max(0, ...entry.rows.map(x => parseFloat(x.grades_offense) || 0));
+
+        const lMetric = entry.pos === 'QB'
+          ? parseFloat(latest.grades_pass || latest.grades_offense)
+          : entry.pos === 'RB'
+            ? parseFloat(latest.yco_attempt)
+            : parseFloat(latest.yprr);
+        const pMetric = prev
+          ? (entry.pos === 'QB'
+            ? parseFloat(prev.grades_pass || prev.grades_offense)
+            : entry.pos === 'RB'
+              ? parseFloat(prev.yco_attempt)
+              : parseFloat(prev.yprr))
+          : NaN;
+
+        entry.yprr = latest.yprr || '';
+        entry.pff = {
+          latestSeason: latest.season || entry.season,
+          latestYprr: latest.yprr || '',
+          peakYprr: peakYprr ? peakYprr.toFixed(2) : '',
+          latestYco: latest.yco_attempt || '',
+          peakYco: peakYco ? peakYco.toFixed(2) : '',
+          latestPassGrade: latest.grades_pass || '',
+          latestGrade: latest.grades_offense || '',
+          peakGrade: peakGrade ? peakGrade.toFixed(1) : '',
+          latestVolume: parseFloat(latest.targets || latest.routes || latest.attempts || 0),
+          yoyDelta: (!isNaN(lMetric) && !isNaN(pMetric)) ? (lMetric - pMetric) : null,
+          summary: `${latest.season || entry.season}: ${
+            entry.pos === 'QB' ? `${latest.grades_pass || latest.grades_offense || '—'} PASS`
+            : entry.pos === 'RB' ? `${latest.yco_attempt || '—'} yco/a`
+            : `${latest.yprr || '—'} yprr`
+          } • ${latest.grades_offense || '—'} OFF`
+        };
+        entry.rank = idx + 1;
+        const m = computeProspectModel(entry);
+        return { ...entry, ...m };
+      });
+
+      list.sort((a, b) => b.modelScore - a.modelScore);
+      list.forEach((p, i) => { p.modelRank = i + 1; });
+      return list;
+    }
+
     function getEnrichedProspects() {
+      const mode = document.getElementById('prospect-cohort-mode')?.value || '2027';
+      const yFrom = document.getElementById('prospect-year-from')?.value || '2020';
+      const yTo = document.getElementById('prospect-year-to')?.value || '2026';
+      const summaryEl = document.getElementById('prospect-cohort-summary');
+
+      if (mode === 'cohort_range' || mode === 'all_seasons_rows') {
+        const list = buildPositionalCohortProspects(prospectPosFilter, yFrom, yTo, mode);
+        if (summaryEl) {
+          summaryEl.textContent = `${mode === 'all_seasons_rows' ? 'Season-Rows' : 'Merged Cohort'} ${prospectPosFilter} (${yFrom}–${yTo}: ${list.length})`;
+        }
+        return list;
+      }
+
       const enriched = prospectDb.map(p => ({ ...p, ...computeProspectModel(p) }));
       enriched.sort((a, b) => b.modelScore - a.modelScore || a.rank - b.rank);
       enriched.forEach((p, idx) => { p.modelRank = idx + 1; });
+      if (summaryEl) summaryEl.textContent = `2027 Class Board (${enriched.length} prospects)`;
       return enriched;
     }
 
@@ -1896,8 +2015,21 @@
       renderHistoricalDatabase();
     }
 
+    function sortHistDb(col, shiftKey = false) {
+      if (shiftKey && col !== histSortCol) {
+        histSecondarySortCol = col;
+      } else if (histSortCol === col) {
+        histSortDir = histSortDir === 'desc' ? 'asc' : 'desc';
+      } else {
+        histSortCol = col;
+        histSortDir = 'desc';
+      }
+      renderHistoricalDatabase();
+    }
+
     function renderHistoricalDatabase() {
       const chipsEl = document.getElementById('db-season-chips');
+      const thead = document.getElementById('db-hist-thead');
       const tbody = document.getElementById('db-hist-tbody');
       if (!chipsEl || !tbody) return;
 
@@ -1906,6 +2038,25 @@
         const label = mode === 'include' ? `${yr} (+)` : mode === 'exclude' ? `${yr} (−)` : yr;
         return `<button type="button" onclick="cycleSeasonMode('${yr}')" class="season-chip ${mode}">${label}</button>`;
       }).join('');
+
+      if (thead) {
+        const cols = [
+          { key: null, label: 'Cmp' },
+          { key: 'name', label: 'Player' },
+          { key: 'pos', label: 'Pos' },
+          { key: 'school', label: 'School' },
+          { key: 'season', label: 'Season' },
+          { key: 'cohort', label: 'Cohort' },
+          { key: 'grade', label: 'Grade' },
+          { key: 'eff', label: 'Eff / Rate' },
+          { key: 'sample', label: 'Sample' }
+        ];
+        thead.innerHTML = `<tr>${cols.map(c => {
+          if (!c.key) return `<th class="py-2.5 px-3">${c.label}</th>`;
+          const arrow = histSortCol === c.key ? (histSortDir === 'asc' ? ' ▲' : ' ▼') : (histSecondarySortCol === c.key ? ' ·' : ' ↕');
+          return `<th class="py-2.5 px-3 sortable-th" onclick="sortHistDb('${c.key}', event.shiftKey)">${c.label}<span class="text-[#0057B8]">${arrow}</span></th>`;
+        }).join('')}</tr>`;
+      }
 
       const mergeHist = Boolean(document.getElementById('db-merge-historical')?.checked);
       const q = (document.getElementById('prospect-search')?.value || '').trim().toLowerCase();
@@ -1919,6 +2070,19 @@
         if (exc.has(r.season)) return false;
         if (q && !`${r.name} ${r.school}`.toLowerCase().includes(q)) return false;
         return true;
+      });
+
+      const cmpHist = (a, b, col, dir) => {
+        const av = col === 'cohort' ? (a.isHistorical ? 0 : 1) : a[col];
+        const bv = col === 'cohort' ? (b.isHistorical ? 0 : 1) : b[col];
+        const an = parseFloat(av), bn = parseFloat(bv);
+        if (!isNaN(an) && !isNaN(bn)) return dir === 'asc' ? an - bn : bn - an;
+        return dir === 'asc' ? String(av || '').localeCompare(String(bv || '')) : String(bv || '').localeCompare(String(av || ''));
+      };
+      rows.sort((a, b) => {
+        const d1 = cmpHist(a, b, histSortCol, histSortDir);
+        if (d1 !== 0 || !histSecondarySortCol) return d1;
+        return cmpHist(a, b, histSecondarySortCol, 'desc');
       });
 
       if (!rows.length) {
@@ -1998,6 +2162,7 @@
       let rows = getFilteredProspects();
       const autoComps = Boolean(document.getElementById('prospect-auto-comps')?.checked);
       const autoPicks = Boolean(document.getElementById('prospect-auto-picks')?.checked);
+      const isBoard = (document.getElementById('prospect-cohort-mode')?.value || '2027') === '2027';
 
       rows.sort((a, b) => {
         let av, bv;
@@ -2023,23 +2188,33 @@
         return;
       }
 
-      tbody.innerHTML = rows.map(p => {
+      tbody.innerHTML = rows.slice(0, 250).map(p => {
         const scoreColor = p.modelScore >= 80 ? 'bg-amber-500' : p.modelScore >= 70 ? 'bg-emerald-500' : p.modelScore >= 58 ? 'bg-[#0057B8]' : 'bg-indigo-500';
         const isChecked = compareIds.has(p.id);
         const trendHtml = p.yoyTrend === null
           ? '<span class="text-slate-400">—</span>'
           : `<span class="font-bold ${p.yoyTrend >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${p.yoyTrend >= 0 ? '+' : ''}${p.yoyTrend.toFixed(2)}</span>`;
         const rankDelta = p.rank - p.modelRank;
-        const deltaBadge = rankDelta === 0 ? '' : `<span class="text-[9px] font-bold ${rankDelta > 0 ? 'text-emerald-700' : 'text-rose-600'}">(${rankDelta > 0 ? `+${rankDelta}` : rankDelta})</span>`;
+        const deltaBadge = isBoard && rankDelta !== 0 ? `<span class="text-[9px] font-bold ${rankDelta > 0 ? 'text-emerald-700' : 'text-rose-600'}">(${rankDelta > 0 ? `+${rankDelta}` : rankDelta})</span>` : '';
         const estPick = autoPicks ? `~${Math.min(36, Math.round(4 + p.rank * 1.05))}` : 'Auto';
         const autoComp = autoComps ? computeStatisticalComp(p) : '';
         const compPlaceholder = autoComp || 'NFL comp...';
+
+        const capCell = isBoard
+          ? `<input type="number" min="1" max="262" value="${p.draftCap || ''}" placeholder="${estPick}" onchange="updateProspectField('${p.id}', 'draftCap', this.value)" class="w-16 bg-white border border-blue-200 rounded-full px-2.5 py-1 text-[11px] text-[#002c5f]" />`
+          : `<span class="font-mono text-[11px] text-slate-500">${p.draftCap || '—'}</span>`;
+        const boCell = isBoard
+          ? `<input type="number" step="0.1" value="${p.breakoutAge || ''}" placeholder="Age" onchange="updateProspectField('${p.id}', 'breakoutAge', this.value)" class="w-16 bg-white border border-blue-200 rounded-full px-2.5 py-1 text-[11px] text-[#002c5f]" />`
+          : `<span class="font-mono text-[11px] text-slate-500">${p.breakoutAge || '—'}</span>`;
+        const compCell = isBoard
+          ? `<input type="text" value="${(p.comp || '').replace(/"/g, '"')}" placeholder="${compPlaceholder.replace(/"/g, '"')}" onchange="updateProspectField('${p.id}', 'comp', this.value)" class="w-full bg-white border border-blue-200 rounded-full px-2.5 py-1 text-[11px] text-[#002c5f]" />`
+          : `<span class="text-[11px] text-slate-600">${autoComp || p.notes || '—'}</span>`;
 
         return `
           <tr class="hover:bg-blue-50/80 transition ${isChecked ? 'bg-blue-100/60' : ''}">
             <td class="py-2.5 px-3 text-center"><input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleCompareId('${p.id}')" class="rounded border-blue-300 text-[#0057B8]" /></td>
             <td class="py-2.5 px-3 font-mono font-extrabold text-[#0057B8]">#${p.modelRank} ${deltaBadge}</td>
-            <td class="py-2.5 px-3 font-mono font-semibold text-slate-500">#${p.rank}</td>
+            <td class="py-2.5 px-3 font-mono font-semibold text-slate-500">${isBoard ? `#${p.rank}` : (p.season || '—')}</td>
             <td class="py-2.5 px-3"><span class="rounded-full px-2.5 py-0.5 text-[11px] font-extrabold border ${TIER_STYLES[p.modelTier]}">${p.modelTier}</span></td>
             <td class="py-2.5 px-3"><p class="font-extrabold text-[#002c5f] whitespace-nowrap">${p.name}</p><p class="text-[10px] text-slate-500">${p.school}</p></td>
             <td class="py-2.5 px-3"><span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${POS_STYLES[p.pos] || 'bg-slate-600 text-white'}">${p.pos}</span></td>
@@ -2051,11 +2226,9 @@
             </td>
             <td class="py-2.5 px-3 font-mono text-[11px] text-[#003B71] whitespace-nowrap">${p.pffSummary}</td>
             <td class="py-2.5 px-3 font-mono whitespace-nowrap">${trendHtml}</td>
-            <td class="py-2.5 px-3"><input type="number" min="1" max="262" value="${p.draftCap || ''}" placeholder="${estPick}" onchange="updateProspectField('${p.id}', 'draftCap', this.value)" class="w-16 bg-white border border-blue-200 rounded-full px-2.5 py-1 text-[11px] text-[#002c5f]" /></td>
-            <td class="py-2.5 px-3"><input type="number" step="0.1" value="${p.breakoutAge || ''}" placeholder="Age" onchange="updateProspectField('${p.id}', 'breakoutAge', this.value)" class="w-16 bg-white border border-blue-200 rounded-full px-2.5 py-1 text-[11px] text-[#002c5f]" /></td>
-            <td class="py-2.5 px-3 min-w-[190px]">
-              <input type="text" value="${(p.comp || '').replace(/"/g, '"')}" placeholder="${compPlaceholder.replace(/"/g, '"')}" onchange="updateProspectField('${p.id}', 'comp', this.value)" class="w-full bg-white border border-blue-200 rounded-full px-2.5 py-1 text-[11px] text-[#002c5f]" />
-            </td>
+            <td class="py-2.5 px-3">${capCell}</td>
+            <td class="py-2.5 px-3">${boCell}</td>
+            <td class="py-2.5 px-3 min-w-[190px]">${compCell}</td>
           </tr>
         `;
       }).join('');
@@ -2083,13 +2256,16 @@
         dominator: 'Dominator Rating (%)',
         breakoutAge: 'Breakout Age (Lower = Better)',
         draftCap: 'Projected Pick # (Lower = Better)',
-        yprr: 'Yards Per Route Run (YPRR)',
+        yprr: 'YPRR',
         modelScore: 'Composite Model Score (0–100)'
       };
       const invertX = (xKey === 'breakoutAge' || xKey === 'draftCap');
       const invertY = (yKey === 'breakoutAge' || yKey === 'draftCap');
 
-      const items = getFilteredProspects().map(p => ({ ...p, xVal: getMetricValue(p, xKey), yVal: getMetricValue(p, yKey) }));
+      const items = getFilteredProspects()
+        .map(p => ({ ...p, xVal: getMetricValue(p, xKey), yVal: getMetricValue(p, yKey) }))
+        .sort((a, b) => b.modelScore - a.modelScore);
+
       if (items.length === 0) {
         container.innerHTML = `<p class="text-xs text-slate-500 text-center py-12">No prospects match your filters.</p>`;
         return;
@@ -2105,22 +2281,21 @@
 
       const W = 760, H = 440, PL = 68, PR = 32, PT = 30, PB = 54;
       const cw = W - PL - PR, ch = H - PT - PB;
-
       const scaleX = v => PL + (invertX ? (1 - (v - domMinX) / (domMaxX - domMinX)) : ((v - domMinX) / (domMaxX - domMinX))) * cw;
       const scaleY = v => PT + (invertY ? ((v - domMinY) / (domMaxY - domMinY)) : (1 - (v - domMinY) / (domMaxY - domMinY))) * ch;
-
       const midX = PL + cw / 2;
       const midY = PT + ch / 2;
 
-      const dotsSvg = items.map(p => {
+      const dotsSvg = items.map((p, idx) => {
         const cx = clamp(scaleX(p.xVal), PL + 12, W - PR - 12).toFixed(1);
         const cy = clamp(scaleY(p.yVal), PT + 14, H - PB - 12).toFixed(1);
         const color = TIER_HEX[p.modelTier] || '#0057B8';
         const last = p.name.split(' ').slice(-1)[0];
+        const showLabel = idx < 35;
         return `
           <g class="cursor-pointer" onmouseenter="showGridHover('${p.id}', '${xKey}', ${p.xVal}, '${yKey}', ${p.yVal})" onclick="openBreakdownModal('${p.id}')">
-            <circle cx="${cx}" cy="${cy}" r="8" fill="${color}" fill-opacity="0.92" stroke="#ffffff" stroke-width="2"></circle>
-            <text x="${cx}" y="${Number(cy) - 11}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#002c5f">${last}</text>
+            <circle cx="${cx}" cy="${cy}" r="${idx < 35 ? 7.5 : 5.5}" fill="${color}" fill-opacity="${idx < 35 ? '0.92' : '0.68'}" stroke="#ffffff" stroke-width="1.8"></circle>
+            ${showLabel ? `<text x="${cx}" y="${Number(cy) - 10}" text-anchor="middle" font-size="9" font-weight="700" fill="#002c5f">${last}</text>` : ''}
           </g>
         `;
       }).join('');
