@@ -176,6 +176,13 @@
         </nav>
 
         <div class="hidden md:flex items-center gap-2">
+          <button onclick="exportToolConfig()" class="px-3 py-1.5 rounded-full bg-white/90 hover:bg-white border border-blue-200 text-[#003B71] text-xs font-bold shadow-sm transition">
+            Export JSON
+          </button>
+          <label class="px-3 py-1.5 rounded-full bg-white/90 hover:bg-white border border-blue-200 text-[#003B71] text-xs font-bold shadow-sm transition cursor-pointer">
+            Import JSON
+            <input id="header-import-config-input" type="file" accept="application/json" class="hidden" />
+          </label>
           <button onclick="syncLiveLeagueFromSleeper(true)" id="sync-names-btn" class="px-3.5 py-1.5 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold shadow-sm transition">
             Sync Live Sleeper
           </button>
@@ -767,6 +774,8 @@
     </div>
   </div>
 
+  <script src="js/pff-loader.js"></script>
+  <script src="js/config-portability.js"></script>
   <script>
     const LEAGUE_ID = '1312192672621936640';
     const STARTER_SLOTS = ['QB', 'RB', 'RB', 'WR', 'WR', 'TE', 'FLEX', 'FLEX', 'FLEX', 'FLEX'];
@@ -864,6 +873,8 @@
       modelWeights: 'ff20_model_weights'
     };
 
+    const CONFIG_PREFIXES = ['ff17_', 'ff18_', 'ff20_', 'ff_tool_', 'dynasty_', 'pff_'];
+
     function loadJSON(key, fallback) {
       try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch (e) { return fallback; }
     }
@@ -887,6 +898,43 @@
     let currentMockPicks = [];
     let currentProspectView = 'table';
     let dbSeasonModes = {};
+
+    function exportToolConfig() {
+      if (window.ConfigPortability && typeof window.ConfigPortability.exportConfigJson === 'function') {
+        const snap = window.ConfigPortability.exportConfigJson(
+          `ff-tool-config-${new Date().toISOString().slice(0, 10)}.json`,
+          CONFIG_PREFIXES
+        );
+        showToast(`Exported ${Object.keys(snap.storage || {}).length} config keys!`, 'success');
+        return;
+      }
+      showToast('ConfigPortability module not loaded.', 'warning');
+    }
+
+    function reloadAllStoredStateFromLocalStorage() {
+      pickOwners = loadJSON(STORAGE_KEYS.pickOwners, JSON.parse(JSON.stringify(DEFAULT_PICK_OWNERS)));
+      futurePickOwners = loadJSON(STORAGE_KEYS.futurePicks, {});
+      tbdSlots = loadJSON(STORAGE_KEYS.tbdSlots, [...DEFAULT_TBD_SLOTS]);
+      sleeperPlayerMap = loadJSON(STORAGE_KEYS.playerMap, {});
+      customLineups = loadJSON(STORAGE_KEYS.customLineups, {});
+      addedRookies = loadJSON(STORAGE_KEYS.addedRookies, {});
+      selectedRosterId = Number(loadJSON(STORAGE_KEYS.selectedRoster, 6)) || 6;
+      mockHighlightRosterId = Number(loadJSON(STORAGE_KEYS.mockHighlight, 0)) || 0;
+      const savedTeams = loadJSON(STORAGE_KEYS.liveTeams, null);
+      if (Array.isArray(savedTeams) && savedTeams.length > 0) {
+        TEAMS.splice(0, TEAMS.length, ...savedTeams);
+      }
+      const savedDb = loadJSON(STORAGE_KEYS.prospectDb, null);
+      if (Array.isArray(savedDb) && savedDb.length > 0) {
+        prospectDb = savedDb;
+      }
+      modelWeights = loadJSON(STORAGE_KEYS.modelWeights, JSON.parse(JSON.stringify(DEFAULT_MODEL_WEIGHTS)));
+      renderMockHighlightSelect();
+      renderMyTeam();
+      simulateLinearMock();
+      renderProspectCurrentView();
+      renderModelLab();
+    }
 
     const DEFAULT_MODEL_WEIGHTS = {
       WR: { capital: 35, efficiency: 30, breakout: 15, volume: 10, trend: 10 },
@@ -2263,6 +2311,9 @@
     };
 
     function parseSimpleCsv(text) {
+      if (window.PffLoader && typeof window.PffLoader.parseSimpleCsv === 'function') {
+        return window.PffLoader.parseSimpleCsv(text);
+      }
       const lines = text.split(/\r?\n/).filter(l => l.trim());
       if (lines.length < 2) return [];
       const headers = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g, ''));
@@ -2316,11 +2367,31 @@
           const headers = Object.keys(parsed[0]);
           const facet = activePffFacet === 'yoy' ? detectFacetFromCsv(headers, file.name) : activePffFacet;
           const season = detectSeasonFromFilename(file.name, fallbackSeason);
+          const fn = file.name.toLowerCase();
+          const sourceTag = fn.includes('yprr') ? 'yprr' : fn.includes('drop') ? 'drop_rate' : 'summary';
 
-          const stamped = parsed.map(r => ({ ...r, season: r.season || season }));
-          pffStore[facet] = pffStore[facet]
-            .filter(existing => String(existing.season) !== String(season))
-            .concat(stamped);
+          const stamped = parsed.map(r => ({ ...r, season: r.season || season, _source: sourceTag }));
+          if (sourceTag === 'summary') {
+            pffStore[facet] = pffStore[facet]
+              .filter(existing => String(existing.season) !== String(season) || (existing._source && existing._source !== 'summary'))
+              .concat(stamped);
+          } else {
+            const byPlayer = new Map();
+            pffStore[facet]
+              .filter(existing => String(existing.season) === String(season))
+              .forEach(existing => byPlayer.set(normName(existing.player), existing));
+            stamped.forEach(row => {
+              const key = normName(row.player);
+              const existing = byPlayer.get(key) || { ...row };
+              Object.entries(row).forEach(([k, v]) => {
+                if (v !== '' && v !== null && v !== undefined) existing[k] = v;
+              });
+              byPlayer.set(key, existing);
+            });
+            pffStore[facet] = pffStore[facet]
+              .filter(existing => String(existing.season) !== String(season))
+              .concat([...byPlayer.values()]);
+          }
 
           const avail = Object.keys(stamped[0]);
           const preferred = PFF_FACET_COLS[facet].filter(c => avail.includes(c));
@@ -2331,7 +2402,7 @@
           renderPffFacetButtons();
           if (activePffFacet === 'yoy') renderPoyComparison();
           else { renderPffColToggles(); renderPffTab(); }
-          showToast(`Loaded ${stamped.length} ${season} ${facet} rows.`, 'success');
+          showToast(`Loaded ${stamped.length} ${season} ${facet} (${sourceTag}) rows.`, 'success');
         };
         reader.readAsText(file);
       });
@@ -2632,6 +2703,36 @@
 
     async function loadCommittedPffData() {
       try {
+        if (window.PffLoader && typeof window.PffLoader.loadCommittedPffData === 'function') {
+          const loaderRes = await window.PffLoader.loadCommittedPffData('./data/pff/manifest.json');
+          window.__FF_PFF_MERGED__ = loaderRes;
+          const grouped = { passing: new Map(), receiving: new Map(), rushing: new Map() };
+          (loaderRes.records || []).forEach(rec => {
+            const facet = pffStore[rec.facet] ? rec.facet : 'receiving';
+            const flat = Object.assign(
+              { player: rec.player, position: rec.position || '', season: String(rec.season || '') },
+              rec.metrics || {},
+              { _eraAdjusted: rec.eraAdjusted || null, _sources: rec.sources || [] }
+            );
+            grouped[facet].set(`${normName(rec.player)}::${rec.season}`, flat);
+          });
+          ['passing', 'receiving', 'rushing'].forEach(f => {
+            if (grouped[f].size > 0) {
+              pffStore[f] = [...grouped[f].values()];
+              const avail = Object.keys(pffStore[f][0]);
+              const preferred = PFF_FACET_COLS[f].filter(c => avail.includes(c));
+              if (preferred.length) pffActiveCols[f] = preferred;
+            }
+          });
+          populatePffConferenceSelect();
+          syncPffFeaturesToModel(false);
+          renderPffFacetButtons();
+          renderPffColToggles();
+          renderPffTab();
+          showToast(`Merged ${loaderRes.records.length} PFF rows across ${loaderRes.sourcesLoaded.length} file(s)!`, 'success');
+          return;
+        }
+
         const manifestRes = await fetch('./data/pff/manifest.json', { cache: 'no-store' });
         if (!manifestRes.ok) return;
         const manifest = await manifestRes.json();
@@ -2752,6 +2853,18 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      const headerImportInput = document.getElementById('header-import-config-input');
+      if (headerImportInput && window.ConfigPortability && typeof window.ConfigPortability.attachFileInputImporter === 'function') {
+        window.ConfigPortability.attachFileInputImporter(headerImportInput, (err, res) => {
+          if (err) {
+            showToast(`Import failed: ${err.message}`, 'error');
+            return;
+          }
+          reloadAllStoredStateFromLocalStorage();
+          showToast(`Restored ${res.restoredCount} config keys!`, 'success');
+        });
+      }
+
       renderMockHighlightSelect();
       renderMyTeam();
       simulateLinearMock();
