@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FF Tool v1.9 — All 3 No D Dynasty Edition</title>
+  <title>FF Tool v1.9.1 — All 3 No D Dynasty Edition</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -39,7 +39,6 @@
     ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.35); border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.55); }
 
-    /* Frosted Glass Panels */
     .glass-panel {
       background: rgba(255, 255, 255, 0.84);
       backdrop-filter: blur(18px);
@@ -98,13 +97,8 @@
       color: #334155;
     }
 
-    .nav-tab {
-      color: #334155;
-    }
-    .nav-tab:hover {
-      background: rgba(0, 87, 184, 0.08);
-      color: #003B71;
-    }
+    .nav-tab { color: #334155; }
+    .nav-tab:hover { background: rgba(0, 87, 184, 0.08); color: #003B71; }
     .nav-tab.active {
       background: linear-gradient(135deg, #0057B8 0%, #1d74d6 100%);
       color: #ffffff;
@@ -129,7 +123,6 @@
   <header class="sticky top-0 z-40 glass-header">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
-        <!-- Brand -->
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-3">
             <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#0057B8] to-[#00a3a6] flex items-center justify-center shadow-lg shadow-blue-900/25">
@@ -138,7 +131,7 @@
             <div>
               <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-[#002c5f] flex items-center gap-2">
                 All 3 No D Dynasty 🏈
-                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#0057B8]/12 text-[#0057B8] border border-[#0057B8]/25">v1.9</span>
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#0057B8]/12 text-[#0057B8] border border-[#0057B8]/25">v1.9.1</span>
               </h1>
               <p class="text-[11px] text-slate-500 font-medium">League ID: <span class="font-mono text-slate-700">1312192672621936640</span> • 12-Team 1QB • Linear 3-Rd</p>
             </div>
@@ -148,14 +141,13 @@
           </button>
         </div>
 
-        <!-- Tabs -->
         <nav class="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0">
           <button data-tab="myteam" onclick="switchTab('myteam')" class="nav-tab active px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition">1. My Team & Lineup</button>
           <button data-tab="mock" onclick="switchTab('mock')" class="nav-tab px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition">2. 2027 Mock Draft</button>
           <button data-tab="prospects" onclick="switchTab('prospects')" class="nav-tab px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition">3. Prospect Database</button>
+          <button data-tab="pff" onclick="switchTab('pff')" class="nav-tab px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition">4. PFF Analytics</button>
         </nav>
 
-        <!-- Actions -->
         <div class="hidden md:flex items-center gap-2">
           <button onclick="syncLiveLeagueFromSleeper(true)" id="sync-names-btn" class="px-3.5 py-1.5 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold shadow-sm transition">
             Sync Live Sleeper
@@ -173,7 +165,6 @@
 
     <!-- ==================== TAB 1: MY TEAM & LINEUP ==================== -->
     <section id="tab-myteam" class="tab-panel animate-fade space-y-6">
-      <!-- Manager Switcher Bar -->
       <div class="glass-panel rounded-3xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div class="space-y-1">
           <div class="flex flex-wrap items-center gap-2.5">
@@ -188,7 +179,6 @@
         </div>
       </div>
 
-      <!-- KPI Strip -->
       <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
         <div class="glass-panel rounded-3xl p-4">
           <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Roster Depth</p>
@@ -212,11 +202,8 @@
         </div>
       </div>
 
-      <!-- Two-Column Sleeper View -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Left: Starters, Bench, IR, Taxi -->
         <div class="lg:col-span-8 space-y-5">
-          <!-- Starters (10 slots — Click row to swap, name shown ONCE) -->
           <div class="glass-panel rounded-3xl p-5 space-y-3">
             <div class="flex items-center justify-between px-1">
               <h3 class="text-sm font-extrabold uppercase tracking-wider text-[#002c5f]">Starting Lineup (10)</h3>
@@ -225,7 +212,6 @@
             <div id="starters-container" class="space-y-2.5"></div>
           </div>
 
-          <!-- Bench -->
           <div class="glass-panel rounded-3xl p-5 space-y-3">
             <div class="flex items-center justify-between px-1">
               <h3 class="text-sm font-extrabold uppercase tracking-wider text-[#002c5f]">Bench (<span id="bn-count">0</span>)</h3>
@@ -234,7 +220,6 @@
             <div id="bench-container" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
           </div>
 
-          <!-- IR & Taxi Side-by-Side -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <div class="glass-panel rounded-3xl p-5 space-y-3">
               <h3 class="text-sm font-extrabold uppercase tracking-wider text-rose-700">IR / Reserve (<span id="ir-count">0</span>)</h3>
@@ -247,9 +232,7 @@
           </div>
         </div>
 
-        <!-- Right: Uniform Single-Column Draft Picks & Add 2027 Rookie -->
         <div class="lg:col-span-4 space-y-5">
-          <!-- Draft Picks (Single Column, Uniform Size, Left Aligned) -->
           <div class="glass-panel rounded-3xl p-5 space-y-3">
             <div class="flex items-center justify-between">
               <h3 class="text-sm font-extrabold uppercase tracking-wider text-[#002c5f]">Draft Picks (2027–2029)</h3>
@@ -258,7 +241,6 @@
             <div id="picks-container" class="flex flex-col gap-2 w-full"></div>
           </div>
 
-          <!-- Add 2027 Rookie -->
           <div class="glass-panel rounded-3xl p-5 space-y-3">
             <div class="flex items-center justify-between">
               <h3 class="text-sm font-extrabold uppercase tracking-wider text-emerald-700">Add 2027 Rookie</h3>
@@ -276,7 +258,6 @@
         </div>
       </div>
 
-      <!-- Resolve Sleeper Player IDs -->
       <div class="glass-panel rounded-3xl p-5 space-y-4">
         <div>
           <h3 class="text-sm font-extrabold text-[#002c5f]">Resolve Sleeper Player IDs (<code class="text-[#0057B8]">/v1/players/nfl</code> JSON or CSV)</h3>
@@ -341,7 +322,6 @@
 
     <!-- ==================== TAB 3: PROSPECT DATABASE & 2x2 GRIDS ==================== -->
     <section id="tab-prospects" class="tab-panel hidden animate-fade space-y-6">
-      <!-- Top Bar -->
       <div class="glass-panel rounded-3xl p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div>
           <h2 class="text-xl font-extrabold text-[#002c5f] flex items-center gap-2">
@@ -351,7 +331,6 @@
           <p class="text-xs text-slate-600 mt-1">Sort tiers (S–D), compare prospects side-by-side, and plot stats on interactive 2×2 positional grids.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <!-- View Toggle -->
           <div class="flex items-center gap-1 bg-blue-100/90 p-1 rounded-full border border-blue-200">
             <button onclick="setProspectView('table')" id="pview-table" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#0057B8] text-white transition">Database Table</button>
             <button onclick="setProspectView('grid')" id="pview-grid" class="px-3.5 py-1.5 rounded-full text-xs font-bold text-[#003B71] hover:bg-white/70 transition">2×2 Stat Grids</button>
@@ -362,10 +341,8 @@
         </div>
       </div>
 
-      <!-- KPI / Tier Summary Strip -->
       <div class="grid grid-cols-2 sm:grid-cols-5 gap-3" id="prospect-tier-summary"></div>
 
-      <!-- Filters -->
       <div class="glass-panel rounded-3xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2">
           <input id="prospect-search" oninput="renderProspectCurrentView()" type="text" placeholder="Search name, school, comp..." class="bg-white border border-blue-200 rounded-full px-4 py-1.5 text-xs text-[#002c5f] focus:outline-none focus:ring-2 focus:ring-[#0057B8] w-52" />
@@ -394,7 +371,6 @@
         </div>
       </div>
 
-      <!-- Side-by-Side Comparison Card -->
       <div id="compare-panel" class="hidden glass-panel rounded-3xl p-5 space-y-4">
         <div class="flex items-center justify-between">
           <h3 class="text-sm font-extrabold uppercase tracking-wider text-[#0057B8]">Side-by-Side Prospect Comparison</h3>
@@ -406,7 +382,6 @@
         <div id="compare-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
       </div>
 
-      <!-- 2x2 Positional Grids View -->
       <div id="prospect-grid-view" class="hidden space-y-5">
         <div class="glass-panel rounded-3xl p-4 flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap items-center gap-3">
@@ -431,7 +406,7 @@
               </select>
             </div>
           </div>
-          <p class="text-[11px] font-medium text-slate-500">Top-Right = Elite Quadrant (fill in stats via table or CSV import for exact plotting).</p>
+          <p class="text-[11px] font-medium text-slate-500">Top-Right = Elite Quadrant (fill in stats via table, CSV import, or PFF Analytics tab).</p>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
@@ -457,7 +432,6 @@
         </div>
       </div>
 
-      <!-- Main Database Table -->
       <div id="prospect-table-view" class="glass-panel rounded-3xl overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse min-w-[1050px]">
@@ -482,9 +456,58 @@
       </div>
     </section>
 
+    <!-- ==================== TAB 4: PFF ANALYTICS ==================== -->
+    <section id="tab-pff" class="tab-panel hidden animate-fade space-y-6">
+      <div class="glass-panel rounded-3xl p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-extrabold text-[#002c5f]">PFF Raw Data Explorer</h2>
+          <p class="text-xs text-slate-600 mt-1">Load full PFF exports in-memory, toggle columns, filter to your 2027 board, and push metrics to Tab 3.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="px-4 py-2 rounded-full bg-[#0057B8] hover:bg-[#003B71] text-white text-xs font-bold cursor-pointer transition">
+            Load PFF CSV
+            <input type="file" accept=".csv" class="hidden" onchange="handlePffFileUpload(event)" />
+          </label>
+          <button onclick="syncPffToProspectBoard()" class="px-4 py-2 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold transition">
+            Push YPRR & Notes to Board
+          </button>
+        </div>
+      </div>
+
+      <div class="glass-panel rounded-3xl p-4 flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="pff-search" oninput="renderPffTab()" type="text" placeholder="Filter player or school..." class="bg-white border border-blue-200 rounded-full px-4 py-1.5 text-xs text-[#002c5f] w-52" />
+            <select id="pff-pos" onchange="renderPffTab()" class="bg-white border border-blue-200 rounded-full px-3.5 py-1.5 text-xs font-bold text-[#003B71]">
+              <option value="ALL">All Positions</option>
+              <option value="WR">WR</option>
+              <option value="HB">HB (RB)</option>
+              <option value="TE">TE</option>
+              <option value="QB">QB</option>
+            </select>
+            <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-700 ml-1">
+              <input id="pff-board-only" type="checkbox" onchange="renderPffTab()" class="rounded border-blue-300" />
+              2027 Board Only
+            </label>
+          </div>
+          <span id="pff-row-count" class="text-xs font-bold text-[#0057B8]">0 rows loaded</span>
+        </div>
+        <div id="pff-col-toggles" class="flex flex-wrap items-center gap-1.5 text-[11px]"></div>
+      </div>
+
+      <div class="glass-panel rounded-3xl overflow-hidden">
+        <div class="overflow-x-auto max-h-[70vh]">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead id="pff-thead" class="sticky top-0 bg-blue-50/95 border-b border-blue-200 text-[10px] font-extrabold uppercase text-slate-600 z-20"></thead>
+            <tbody id="pff-tbody" class="divide-y divide-blue-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
   </main>
 
-  <!-- Click-to-Swap Starter Modal (No duplicate dropdown!) -->
+  <!-- Click-to-Swap Starter Modal -->
   <div id="swap-modal" class="hidden fixed inset-0 z-50 bg-[#001c3d]/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeSwapModal()">
     <div class="glass-panel rounded-3xl w-full max-w-md max-h-[82vh] flex flex-col overflow-hidden">
       <div class="p-5 border-b border-blue-200/80 flex items-center justify-between bg-blue-50/70">
@@ -520,13 +543,13 @@
     <div class="glass-panel rounded-3xl w-full max-w-2xl flex flex-col overflow-hidden">
       <div class="p-5 border-b border-blue-200 flex items-center justify-between bg-blue-50/70">
         <div>
-          <h3 class="text-base font-extrabold text-[#002c5f]">Import Prospect CSV (CFBD / Sports-Ref / PFF)</h3>
-          <p class="text-xs text-slate-600">Matches rows by player <strong>name</strong>. Format: <code class="text-[#0057B8]">name,tier,draftCap,breakoutAge,dominator,yprr,comp,notes</code></p>
+          <h3 class="text-base font-extrabold text-[#002c5f]">Import Prospect CSV</h3>
+          <p class="text-xs text-slate-600">Format: <code class="text-[#0057B8]">name,tier,draftCap,breakoutAge,dominator,yprr,comp,notes</code></p>
         </div>
         <button onclick="closeCsvImportModal()" class="w-8 h-8 rounded-full bg-white/80 hover:bg-white text-slate-600 font-bold">✕</button>
       </div>
       <div class="p-5 space-y-3">
-        <textarea id="csv-import-text" rows="8" placeholder="Jeremiah Smith,S,5,18.7,34.5,3.15,Julio Jones / Chase,Generational alpha WR1" class="w-full bg-white border border-blue-200 rounded-2xl p-3 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+        <textarea id="csv-import-text" rows="8" placeholder="Jeremiah Smith,S,5,18.7,34.5,3.98,Julio Jones / Chase,OHIO STATE • 93.5 OFF" class="w-full bg-white border border-blue-200 rounded-2xl p-3 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
         <p class="text-[11px] text-slate-600">Leave any column blank to keep the existing value. Header rows are skipped automatically.</p>
       </div>
       <div class="p-4 border-t border-blue-200 flex justify-end gap-2 bg-blue-50/50">
@@ -537,9 +560,6 @@
   </div>
 
   <script>
-    // =========================================================================
-    // 1. LEAGUE DATA & CONSTANTS (ALL 3 NO D DYNASTY — 1312192672621936640)
-    // =========================================================================
     const LEAGUE_ID = '1312192672621936640';
     const STARTER_SLOTS = ['QB', 'RB', 'RB', 'WR', 'WR', 'TE', 'FLEX', 'FLEX', 'FLEX', 'FLEX'];
 
@@ -552,12 +572,8 @@
     };
 
     const LOCKED_TOP6 = [
-      { slot: 1, roster_id: 6 },
-      { slot: 2, roster_id: 1 },
-      { slot: 3, roster_id: 2 },
-      { slot: 4, roster_id: 3 },
-      { slot: 5, roster_id: 4 },
-      { slot: 6, roster_id: 5 }
+      { slot: 1, roster_id: 6 }, { slot: 2, roster_id: 1 }, { slot: 3, roster_id: 2 },
+      { slot: 4, roster_id: 3 }, { slot: 5, roster_id: 4 }, { slot: 6, roster_id: 5 }
     ];
 
     const DEFAULT_TBD_SLOTS = [7, 8, 9, 10, 11, 12];
@@ -639,10 +655,7 @@
     };
 
     function loadJSON(key, fallback) {
-      try {
-        const raw = localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : fallback;
-      } catch (e) { return fallback; }
+      try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch (e) { return fallback; }
     }
     function saveJSON(key, val) {
       try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) { console.warn(e); }
@@ -664,9 +677,6 @@
     let currentMockPicks = [];
     let currentProspectView = 'table';
 
-    // =========================================================================
-    // 2. LIVE SLEEPER LEAGUE SYNC
-    // =========================================================================
     async function syncLiveLeagueFromSleeper(force = false) {
       const btn = document.getElementById('sync-names-btn');
       if (btn) { btn.disabled = true; btn.textContent = 'Syncing...'; }
@@ -775,12 +785,7 @@
             const p = db[id];
             if (p) {
               const name = p.full_name || `${p.first_name || ''} ${p.last_name || ''}`.trim();
-              if (name) {
-                sleeperPlayerMap[id] = {
-                  name, pos: p.position || '', team: p.team || '',
-                  ktc: sleeperPlayerMap[id]?.ktc || 0
-                };
-              }
+              if (name) sleeperPlayerMap[id] = { name, pos: p.position || '', team: p.team || '', ktc: sleeperPlayerMap[id]?.ktc || 0 };
             }
           });
           saveJSON(STORAGE_KEYS.playerMap, sleeperPlayerMap);
@@ -823,6 +828,7 @@
       document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
       if (tabId === 'mock' && currentMockPicks.length === 0) simulateLinearMock();
       if (tabId === 'prospects') renderProspectCurrentView();
+      if (tabId === 'pff') renderPffTab();
     }
 
     function getTeam(rosterId) { return TEAMS.find(t => t.roster_id === Number(rosterId)) || TEAMS[0]; }
@@ -837,9 +843,6 @@
       return { name: `Sleeper ID #${sId}`, pos: '', team: '', ktc: 0, label: `Sleeper ID #${sId}`, resolved: false, isRookie: false };
     }
 
-    // =========================================================================
-    // 3. MY TEAM & LINEUP (CLICK-TO-SWAP, UNIFORM DRAFT PICKS)
-    // =========================================================================
     function getRosterLineupState(rosterId) {
       const team = getTeam(rosterId);
       const saved = customLineups[String(rosterId)];
@@ -866,7 +869,6 @@
       renderMyTeam();
     }
 
-    // Click-to-Swap Modal
     function openSwapModal(slotIdx) {
       const team = getTeam(selectedRosterId);
       const state = getRosterLineupState(selectedRosterId);
@@ -906,10 +908,7 @@
       }
       document.getElementById('swap-modal').classList.remove('hidden');
     }
-
-    function closeSwapModal() {
-      document.getElementById('swap-modal').classList.add('hidden');
-    }
+    function closeSwapModal() { document.getElementById('swap-modal').classList.add('hidden'); }
 
     function executeSwap(slotIdx, newPlayerId) {
       const state = getRosterLineupState(selectedRosterId);
@@ -1063,7 +1062,6 @@
       document.getElementById('mt-picks-count').textContent = String(owned2027Picks.length);
       document.getElementById('mt-resolved-count').textContent = `${resolvedCount} / ${allRosterIds.length}`;
 
-      // Render Click-to-Swap Starters (name listed ONCE!)
       document.getElementById('starters-container').innerHTML = STARTER_SLOTS.map((slot, idx) => {
         const curId = state.starters[idx] || '';
         const info = formatSleeperId(curId);
@@ -1085,7 +1083,6 @@
         `;
       }).join('');
 
-      // Render Bench
       document.getElementById('bn-count').textContent = String(bench.length);
       const benchEl = document.getElementById('bench-container');
       if (bench.length === 0) {
@@ -1109,7 +1106,6 @@
         }).join('');
       }
 
-      // IR & Taxi
       const irList = state.reserve || [];
       document.getElementById('ir-count').textContent = String(irList.length);
       document.getElementById('ir-container').innerHTML = irList.length === 0
@@ -1128,7 +1124,6 @@
             return `<div class="px-3.5 py-2 rounded-full bg-amber-50 border border-amber-200 text-xs font-bold text-amber-800 truncate">${info.name} <span class="text-[10px] text-amber-600">${info.pos || ''}</span></div>`;
           }).join('');
 
-      // Uniform Single-Column Left-Aligned Draft Picks
       const allOwnedPicks = [
         ...owned2027Picks.map(pk => ({
           text: `${pk.label}${pk.traded ? ` (via ${teamLabel(pk.orig)})` : ''}`,
@@ -1144,9 +1139,6 @@
         : allOwnedPicks.map(p => `<div class="pick-pill ${p.cls}"><span class="truncate">${p.text}</span></div>`).join('');
     }
 
-    // =========================================================================
-    // 4. 2027 3-ROUND LINEAR MOCK DRAFT
-    // =========================================================================
     function renderMockHighlightSelect() {
       const sel = document.getElementById('mock-highlight-select');
       if (!sel) return;
@@ -1232,9 +1224,6 @@
       }).join('');
     }
 
-    // =========================================================================
-    // 5. PROSPECT DATABASE + MODERN 2x2 POSITIONAL SCATTER GRIDS
-    // =========================================================================
     const TIER_ORDER = { S: 1, A: 2, B: 3, C: 4, D: 5 };
     const TIER_STYLES = {
       S: 'bg-amber-100 text-amber-800 border-amber-300',
@@ -1410,12 +1399,10 @@
       }).join('');
     }
 
-    // Modern Interactive SVG 2x2 Quadrant Grid
     function getMetricValue(p, key) {
       if (key === 'hitRate') return p._hit;
       const v = parseFloat(p[key]);
       if (!isNaN(v)) return v;
-      // Clean fallback projection values until user imports real CFBD/PFF data
       if (key === 'dominator') return Number((36 - p.rank * 0.52).toFixed(1));
       if (key === 'yprr') return Number((3.2 - p.rank * 0.048).toFixed(2));
       if (key === 'breakoutAge') return Number((18.6 + p.rank * 0.095).toFixed(1));
@@ -1482,29 +1469,19 @@
 
       container.innerHTML = `
         <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto">
-          <!-- Quadrant Tints -->
           <rect x="${midX}" y="${PT}" width="${cw/2}" height="${ch/2}" rx="12" fill="rgba(16,185,129,0.10)" />
           <rect x="${PL}" y="${PT}" width="${cw/2}" height="${ch/2}" rx="12" fill="rgba(0,87,184,0.06)" />
           <rect x="${midX}" y="${midY}" width="${cw/2}" height="${ch/2}" rx="12" fill="rgba(245,158,11,0.06)" />
           <rect x="${PL}" y="${midY}" width="${cw/2}" height="${ch/2}" rx="12" fill="rgba(100,116,139,0.05)" />
-
-          <!-- Quadrant Labels -->
           <text x="${W - PR - 12}" y="${PT + 20}" text-anchor="end" font-size="10" font-weight="800" fill="#047857">ELITE QUADRANT</text>
           <text x="${PL + 12}" y="${PT + 20}" text-anchor="start" font-size="10" font-weight="700" fill="#0057B8">HIGH CEILING</text>
           <text x="${W - PR - 12}" y="${H - PB - 10}" text-anchor="end" font-size="10" font-weight="700" fill="#b45309">HIGH VOLUME / VALUE</text>
           <text x="${PL + 12}" y="${H - PB - 10}" text-anchor="start" font-size="10" font-weight="700" fill="#64748b">DEVELOPMENTAL</text>
-
-          <!-- Center Median Lines -->
           <line x1="${midX}" y1="${PT}" x2="${midX}" y2="${H - PB}" stroke="#0057B8" stroke-dasharray="5,5" stroke-opacity="0.35" stroke-width="1.5" />
           <line x1="${PL}" y1="${midY}" x2="${W - PR}" y2="${midY}" stroke="#0057B8" stroke-dasharray="5,5" stroke-opacity="0.35" stroke-width="1.5" />
-
-          <!-- Outer Border -->
           <rect x="${PL}" y="${PT}" width="${cw}" height="${ch}" rx="12" fill="none" stroke="rgba(0,87,184,0.22)" stroke-width="1.5" />
-
-          <!-- Axis Titles -->
           <text x="${PL + cw/2}" y="${H - 14}" text-anchor="middle" font-size="12" font-weight="800" fill="#002c5f">${labelMap[xKey]}</text>
           <text x="18" y="${PT + ch/2}" text-anchor="middle" font-size="12" font-weight="800" fill="#002c5f" transform="rotate(-90 18 ${PT + ch/2})">${labelMap[yKey]}</text>
-
           ${dotsSvg}
         </svg>
       `;
@@ -1615,9 +1592,111 @@
       showToast('Reset Prospect Database.', 'info');
     }
 
-    // =========================================================================
-    // 6. PICK OWNERSHIP MODAL & PLAYER ID MAPPING
-    // =========================================================================
+    // PFF Analytics Tab (in-memory only to avoid localStorage bloat)
+    const PFF_DEFAULT_COLS = [
+      'player', 'position', 'team_name', 'routes', 'targets', 'receptions',
+      'yards', 'touchdowns', 'yprr', 'avg_depth_of_target', 'grades_offense',
+      'grades_pass_route', 'contested_catch_rate', 'drop_rate', 'avoided_tackles', 'epa'
+    ];
+    let pffRows = [];
+    let pffActiveCols = [...PFF_DEFAULT_COLS];
+
+    function parseSimpleCsv(text) {
+      const lines = text.split(/\r?\n/).filter(l => l.trim());
+      if (lines.length < 2) return [];
+      const headers = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g, ''));
+      return lines.slice(1).map(line => {
+        const vals = line.split(',').map(v => v.trim().replace(/^"|"$/g, ''));
+        const obj = {};
+        headers.forEach((h, i) => { obj[h] = vals[i] ?? ''; });
+        return obj;
+      });
+    }
+
+    function handlePffFileUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        pffRows = parseSimpleCsv(String(reader.result || ''));
+        const avail = Object.keys(pffRows[0] || {});
+        pffActiveCols = PFF_DEFAULT_COLS.filter(c => avail.includes(c));
+        if (!pffActiveCols.length) pffActiveCols = avail.slice(0, 12);
+        renderPffColToggles();
+        renderPffTab();
+        showToast(`Loaded ${pffRows.length} PFF rows into PFF Analytics.`, 'success');
+      };
+      reader.readAsText(file);
+    }
+
+    function renderPffColToggles() {
+      const el = document.getElementById('pff-col-toggles');
+      if (!el || !pffRows.length) return;
+      const candidates = PFF_DEFAULT_COLS.filter(c => c in pffRows[0]);
+      el.innerHTML = candidates.map(col => {
+        const active = pffActiveCols.includes(col);
+        return `<button onclick="togglePffCol('${col}')" class="px-2.5 py-1 rounded-full font-bold border transition ${active ? 'bg-[#0057B8] text-white border-[#0057B8]' : 'bg-white text-slate-600 border-blue-200'}">${col}</button>`;
+      }).join('');
+    }
+
+    function togglePffCol(col) {
+      if (pffActiveCols.includes(col)) {
+        if (pffActiveCols.length > 2) pffActiveCols = pffActiveCols.filter(c => c !== col);
+      } else {
+        pffActiveCols.push(col);
+      }
+      renderPffColToggles();
+      renderPffTab();
+    }
+
+    function renderPffTab() {
+      const thead = document.getElementById('pff-thead');
+      const tbody = document.getElementById('pff-tbody');
+      const countEl = document.getElementById('pff-row-count');
+      if (!thead || !tbody) return;
+      if (!pffRows.length) {
+        if (countEl) countEl.textContent = '0 rows loaded';
+        tbody.innerHTML = `<tr><td class="py-10 text-center text-slate-500">Upload a PFF CSV (like <code>receiving_summary.csv</code>) to explore all columns.</td></tr>`;
+        return;
+      }
+      const q = (document.getElementById('pff-search')?.value || '').trim().toLowerCase();
+      const pos = document.getElementById('pff-pos')?.value || 'ALL';
+      const boardOnly = Boolean(document.getElementById('pff-board-only')?.checked);
+      const boardNames = new Set(ROOKIE_RANKINGS_2027.map(r => r.name.toLowerCase()));
+
+      const filtered = pffRows.filter(r => {
+        if (pos !== 'ALL' && r.position !== pos) return false;
+        if (boardOnly && !boardNames.has(String(r.player || '').toLowerCase())) return false;
+        if (q && !`${r.player || ''} ${r.team_name || ''}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      if (countEl) countEl.textContent = `${filtered.length} rows shown (${pffRows.length} total)`;
+
+      thead.innerHTML = `<tr>${pffActiveCols.map((c, i) => `<th class="py-3 px-3 whitespace-nowrap ${i < 2 ? 'sticky left-0 bg-blue-50 z-20' : ''}">${c}</th>`).join('')}</tr>`;
+      tbody.innerHTML = filtered.slice(0, 250).map(r => {
+        const onBoard = boardNames.has(String(r.player || '').toLowerCase());
+        return `<tr class="${onBoard ? 'bg-blue-50/80 font-semibold' : 'hover:bg-blue-50/40'}">${pffActiveCols.map((c, i) => `<td class="py-2 px-3 whitespace-nowrap ${i === 0 ? 'sticky left-0 bg-white/95 font-bold text-[#002c5f]' : ''}">${r[c] ?? ''}</td>`).join('')}</tr>`;
+      }).join('');
+    }
+
+    function syncPffToProspectBoard() {
+      if (!pffRows.length) return showToast('Load a PFF CSV first.', 'warning');
+      let updated = 0;
+      prospectDb.forEach(p => {
+        const nameLower = p.name.toLowerCase();
+        const matches = pffRows.filter(r => String(r.player || '').toLowerCase() === nameLower);
+        if (!matches.length) return;
+        const pffPosTarget = p.pos === 'RB' ? 'HB' : p.pos;
+        const r = matches.find(m => m.position === pffPosTarget) || matches[0];
+        if (r.yprr && !(p.pos === 'QB' && r.position === 'WR')) p.yprr = r.yprr;
+        p.notes = `${r.team_name || p.school} (${r.position || p.pos}) • ${r.grades_offense || '—'} OFF • ${r.yards || 0} yds / ${r.touchdowns || 0} TD`;
+        updated++;
+      });
+      saveProspectDb();
+      renderProspectCurrentView();
+      showToast(`Synced PFF metrics to ${updated} prospects.`, 'success');
+    }
+
     function openOwnershipModal() {
       const rows = [];
       for (let rd = 1; rd <= 3; rd++) {
@@ -1689,12 +1768,12 @@
       sleeperPlayerMap = {}; saveJSON(STORAGE_KEYS.playerMap, sleeperPlayerMap); renderMyTeam(); showToast('Cleared player map.', 'info');
     }
 
-    // Boot
     window.addEventListener('DOMContentLoaded', () => {
       renderMockHighlightSelect();
       renderMyTeam();
       simulateLinearMock();
       renderProspectCurrentView();
+      renderPffTab();
       syncLiveLeagueFromSleeper(false);
     });
   </script>
