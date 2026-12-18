@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FF Tool v1.9.1 — All 3 No D Dynasty Edition</title>
+  <title>FF Tool v1.9.2 — All 3 No D Dynasty Edition</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -131,7 +131,7 @@
             <div>
               <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-[#002c5f] flex items-center gap-2">
                 All 3 No D Dynasty 🏈
-                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#0057B8]/12 text-[#0057B8] border border-[#0057B8]/25">v1.9.1</span>
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#0057B8]/12 text-[#0057B8] border border-[#0057B8]/25">v1.9.2</span>
               </h1>
               <p class="text-[11px] text-slate-500 font-medium">League ID: <span class="font-mono text-slate-700">1312192672621936640</span> • 12-Team 1QB • Linear 3-Rd</p>
             </div>
@@ -456,27 +456,58 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 4: PFF ANALYTICS ==================== -->
+    <!-- ==================== TAB 4: PFF ANALYTICS (SEPARATE TABLES + YoY) ==================== -->
     <section id="tab-pff" class="tab-panel hidden animate-fade space-y-6">
       <div class="glass-panel rounded-3xl p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div>
-          <h2 class="text-xl font-extrabold text-[#002c5f]">PFF Raw Data Explorer</h2>
-          <p class="text-xs text-slate-600 mt-1">Load full PFF exports in-memory, toggle columns, filter to your 2027 board, and push metrics to Tab 3.</p>
+          <h2 class="text-xl font-extrabold text-[#002c5f]">PFF Historical & 2026 Analytics (2020–2026+)</h2>
+          <p class="text-xs text-slate-600 mt-1">Keep Passing, Receiving, and Rushing exports separated by season, then compare prospects YoY by position.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
+          <select id="pff-upload-season" class="bg-white border border-blue-200 rounded-full px-3.5 py-2 text-xs font-bold text-[#003B71]">
+            <option value="2026" selected>Season: 2026</option>
+            <option value="2025">Season: 2025</option>
+            <option value="2024">Season: 2024</option>
+            <option value="2023">Season: 2023</option>
+            <option value="2022">Season: 2022</option>
+            <option value="2021">Season: 2021</option>
+            <option value="2020">Season: 2020</option>
+          </select>
           <label class="px-4 py-2 rounded-full bg-[#0057B8] hover:bg-[#003B71] text-white text-xs font-bold cursor-pointer transition">
-            Load PFF CSV
-            <input type="file" accept=".csv" class="hidden" onchange="handlePffFileUpload(event)" />
+            Load CSV to Active Facet
+            <input type="file" accept=".csv" multiple class="hidden" onchange="handlePffFileUpload(event)" />
           </label>
           <button onclick="syncPffToProspectBoard()" class="px-4 py-2 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold transition">
-            Push YPRR & Notes to Board
+            Push Season to Board
           </button>
         </div>
       </div>
 
-      <div class="glass-panel rounded-3xl p-4 flex flex-col gap-3">
+      <!-- Separate Facet Sub-Tabs + Mode Switch -->
+      <div class="glass-panel rounded-3xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button onclick="setPffFacet('passing')" id="pff-facet-passing" class="px-4 py-2 rounded-full text-xs font-bold bg-white/85 text-[#003B71] hover:bg-white transition">Passing Grades</button>
+          <button onclick="setPffFacet('receiving')" id="pff-facet-receiving" class="px-4 py-2 rounded-full text-xs font-bold bg-[#0057B8] text-white transition">Receiving Grades</button>
+          <button onclick="setPffFacet('rushing')" id="pff-facet-rushing" class="px-4 py-2 rounded-full text-xs font-bold bg-white/85 text-[#003B71] hover:bg-white transition">Rushing Grades</button>
+          <button onclick="setPffFacet('yoy')" id="pff-facet-yoy" class="px-4 py-2 rounded-full text-xs font-bold bg-white/85 text-[#003B71] hover:bg-white transition">YoY Position Compare</button>
+        </div>
+        <div id="pff-dataset-counts" class="flex flex-wrap items-center gap-2 text-[11px] font-bold text-[#003B71]"></div>
+      </div>
+
+      <!-- Facet Table Filters -->
+      <div id="pff-table-controls" class="glass-panel rounded-3xl p-4 flex flex-col gap-3">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap items-center gap-2">
+            <select id="pff-season-filter" onchange="renderPffTab()" class="bg-white border border-blue-200 rounded-full px-3.5 py-1.5 text-xs font-bold text-[#003B71]">
+              <option value="ALL">All Seasons</option>
+              <option value="2026">2026</option>
+              <option value="2025">2025</option>
+              <option value="2024">2024</option>
+              <option value="2023">2023</option>
+              <option value="2022">2022</option>
+              <option value="2021">2021</option>
+              <option value="2020">2020</option>
+            </select>
             <input id="pff-search" oninput="renderPffTab()" type="text" placeholder="Filter player or school..." class="bg-white border border-blue-200 rounded-full px-4 py-1.5 text-xs text-[#002c5f] w-52" />
             <select id="pff-pos" onchange="renderPffTab()" class="bg-white border border-blue-200 rounded-full px-3.5 py-1.5 text-xs font-bold text-[#003B71]">
               <option value="ALL">All Positions</option>
@@ -495,12 +526,48 @@
         <div id="pff-col-toggles" class="flex flex-wrap items-center gap-1.5 text-[11px]"></div>
       </div>
 
-      <div class="glass-panel rounded-3xl overflow-hidden">
+      <!-- Facet Data Table -->
+      <div id="pff-table-panel" class="glass-panel rounded-3xl overflow-hidden">
         <div class="overflow-x-auto max-h-[70vh]">
           <table class="w-full text-left border-collapse text-xs">
             <thead id="pff-thead" class="sticky top-0 bg-blue-50/95 border-b border-blue-200 text-[10px] font-extrabold uppercase text-slate-600 z-20"></thead>
             <tbody id="pff-tbody" class="divide-y divide-blue-100"></tbody>
           </table>
+        </div>
+      </div>
+
+      <!-- YoY Position Comparison Panel -->
+      <div id="pff-yoy-panel" class="hidden space-y-5">
+        <div class="glass-panel rounded-3xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="yoy-pos" onchange="renderPoyComparison()" class="bg-white border border-blue-200 rounded-full px-3.5 py-1.5 text-xs font-bold text-[#003B71]">
+              <option value="WR">WR (Receiving)</option>
+              <option value="TE">TE (Receiving)</option>
+              <option value="RB">RB / HB (Rushing + Receiving)</option>
+              <option value="QB">QB (Passing)</option>
+            </select>
+            <select id="yoy-metric" onchange="renderPoyComparison()" class="bg-white border border-blue-200 rounded-full px-3.5 py-1.5 text-xs font-bold text-[#003B71]">
+              <option value="auto">Primary Facet Metric (YPRR / YCO/Att / Pass Grade)</option>
+              <option value="grades_offense">Offense Grade</option>
+              <option value="yprr">YPRR (Rec)</option>
+              <option value="avg_depth_of_target">aDOT (Rec)</option>
+              <option value="avoided_tackles">Avoided Tackles</option>
+            </select>
+            <input id="yoy-search" oninput="renderPoyComparison()" type="text" placeholder="Filter prospect name..." class="bg-white border border-blue-200 rounded-full px-4 py-1.5 text-xs text-[#002c5f] w-52" />
+          </div>
+          <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+            <input id="yoy-board-only" type="checkbox" checked onchange="renderPoyComparison()" class="rounded border-blue-300" />
+            2027 Board Only
+          </label>
+        </div>
+
+        <div class="glass-panel rounded-3xl overflow-hidden">
+          <div class="overflow-x-auto max-h-[70vh]">
+            <table class="w-full text-left border-collapse text-xs min-w-[960px]">
+              <thead id="yoy-thead" class="sticky top-0 bg-blue-50/95 border-b border-blue-200 text-[10px] font-extrabold uppercase text-slate-600 z-20"></thead>
+              <tbody id="yoy-tbody" class="divide-y divide-blue-100"></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </section>
@@ -562,6 +629,7 @@
   <script>
     const LEAGUE_ID = '1312192672621936640';
     const STARTER_SLOTS = ['QB', 'RB', 'RB', 'WR', 'WR', 'TE', 'FLEX', 'FLEX', 'FLEX', 'FLEX'];
+    const SEASONS = ['2026', '2025', '2024', '2023', '2022', '2021', '2020'];
 
     const POS_STYLES = {
       QB:   'bg-[#ff5c72] text-white',
@@ -1592,14 +1660,20 @@
       showToast('Reset Prospect Database.', 'info');
     }
 
-    // PFF Analytics Tab (in-memory only to avoid localStorage bloat)
-    const PFF_DEFAULT_COLS = [
-      'player', 'position', 'team_name', 'routes', 'targets', 'receptions',
-      'yards', 'touchdowns', 'yprr', 'avg_depth_of_target', 'grades_offense',
-      'grades_pass_route', 'contested_catch_rate', 'drop_rate', 'avoided_tackles', 'epa'
-    ];
-    let pffRows = [];
-    let pffActiveCols = [...PFF_DEFAULT_COLS];
+    // ==================== PFF ANALYTICS (SEPARATE FACETS + YoY) ====================
+    const PFF_FACET_COLS = {
+      passing: ['season', 'player', 'position', 'team_name', 'player_game_count', 'attempts', 'yards', 'touchdowns', 'grades_offense', 'grades_pass', 'big_time_throws', 'turnover_worthy_plays', 'avg_depth_of_target'],
+      receiving: ['season', 'player', 'position', 'team_name', 'player_game_count', 'routes', 'targets', 'receptions', 'yards', 'touchdowns', 'yprr', 'avg_depth_of_target', 'grades_offense', 'grades_pass_route', 'contested_catch_rate', 'drop_rate', 'avoided_tackles', 'epa'],
+      rushing: ['season', 'player', 'position', 'team_name', 'player_game_count', 'attempts', 'yards', 'touchdowns', 'yco_attempt', 'avoided_tackles', 'elusive_rating', 'breakaway_percent', 'grades_offense', 'grades_run']
+    };
+
+    const pffStore = { passing: [], receiving: [], rushing: [] };
+    let activePffFacet = 'receiving';
+    let pffActiveCols = {
+      passing: [...PFF_FACET_COLS.passing],
+      receiving: [...PFF_FACET_COLS.receiving],
+      rushing: [...PFF_FACET_COLS.rushing]
+    };
 
     function parseSimpleCsv(text) {
       const lines = text.split(/\r?\n/).filter(l => l.trim());
@@ -1613,88 +1687,257 @@
       });
     }
 
+    function detectFacetFromCsv(headers, filename) {
+      const hSet = new Set(headers.map(h => h.toLowerCase()));
+      const fn = (filename || '').toLowerCase();
+      if (fn.includes('pass') || hSet.has('grades_pass') || hSet.has('attempts') && hSet.has('big_time_throws')) return 'passing';
+      if (fn.includes('rush') || hSet.has('grades_run') || hSet.has('yco_attempt')) return 'rushing';
+      return 'receiving';
+    }
+
+    function detectSeasonFromFilename(filename, fallback) {
+      const m = (filename || '').match(/\b(202[0-9])\b/);
+      return m ? m[1] : fallback;
+    }
+
     function handlePffFileUpload(e) {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        pffRows = parseSimpleCsv(String(reader.result || ''));
-        const avail = Object.keys(pffRows[0] || {});
-        pffActiveCols = PFF_DEFAULT_COLS.filter(c => avail.includes(c));
-        if (!pffActiveCols.length) pffActiveCols = avail.slice(0, 12);
+      const files = [...(e.target.files || [])];
+      if (!files.length) return;
+      const fallbackSeason = document.getElementById('pff-upload-season')?.value || '2026';
+
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const text = String(reader.result || '');
+          const parsed = parseSimpleCsv(text);
+          if (!parsed.length) return;
+          const headers = Object.keys(parsed[0]);
+          const facet = activePffFacet === 'yoy' ? detectFacetFromCsv(headers, file.name) : (headers.includes('yprr') && activePffFacet === 'passing' ? 'receiving' : activePffFacet);
+          const season = detectSeasonFromFilename(file.name, fallbackSeason);
+
+          const stamped = parsed.map(r => ({ ...r, season: r.season || season }));
+          pffStore[facet] = pffStore[facet]
+            .filter(existing => String(existing.season) !== String(season))
+            .concat(stamped);
+
+          const avail = Object.keys(stamped[0]);
+          const preferred = PFF_FACET_COLS[facet].filter(c => avail.includes(c));
+          pffActiveCols[facet] = preferred.length ? preferred : avail.slice(0, 12);
+
+          renderPffFacetButtons();
+          if (activePffFacet === 'yoy') renderPoyComparison();
+          else {
+            renderPffColToggles();
+            renderPffTab();
+          }
+          showToast(`Loaded ${stamped.length} ${season} ${facet} rows from ${file.name}.`, 'success');
+        };
+        reader.readAsText(file);
+      });
+      e.target.value = '';
+    }
+
+    function setPffFacet(facet) {
+      activePffFacet = facet;
+      renderPffFacetButtons();
+      const isYoy = facet === 'yoy';
+      document.getElementById('pff-table-controls').classList.toggle('hidden', isYoy);
+      document.getElementById('pff-table-panel').classList.toggle('hidden', isYoy);
+      document.getElementById('pff-yoy-panel').classList.toggle('hidden', !isYoy);
+      if (isYoy) renderPoyComparison();
+      else {
         renderPffColToggles();
         renderPffTab();
-        showToast(`Loaded ${pffRows.length} PFF rows into PFF Analytics.`, 'success');
-      };
-      reader.readAsText(file);
+      }
+    }
+
+    function renderPffFacetButtons() {
+      ['passing', 'receiving', 'rushing', 'yoy'].forEach(f => {
+        const btn = document.getElementById(`pff-facet-${f}`);
+        if (!btn) return;
+        btn.className = f === activePffFacet
+          ? 'px-4 py-2 rounded-full text-xs font-bold bg-[#0057B8] text-white transition'
+          : 'px-4 py-2 rounded-full text-xs font-bold bg-white/85 text-[#003B71] hover:bg-white transition';
+      });
+      const counts = document.getElementById('pff-dataset-counts');
+      if (counts) {
+        counts.innerHTML = `
+          <span class="px-2.5 py-1 rounded-full bg-blue-100">Pass: ${pffStore.passing.length}</span>
+          <span class="px-2.5 py-1 rounded-full bg-blue-100">Rec: ${pffStore.receiving.length}</span>
+          <span class="px-2.5 py-1 rounded-full bg-blue-100">Rush: ${pffStore.rushing.length}</span>
+        `;
+      }
     }
 
     function renderPffColToggles() {
       const el = document.getElementById('pff-col-toggles');
-      if (!el || !pffRows.length) return;
-      const candidates = PFF_DEFAULT_COLS.filter(c => c in pffRows[0]);
+      if (!el) return;
+      const rows = pffStore[activePffFacet] || [];
+      if (!rows.length) { el.innerHTML = ''; return; }
+      const candidates = PFF_FACET_COLS[activePffFacet].filter(c => c === 'season' || c in rows[0]);
+      const cols = pffActiveCols[activePffFacet];
       el.innerHTML = candidates.map(col => {
-        const active = pffActiveCols.includes(col);
+        const active = cols.includes(col);
         return `<button onclick="togglePffCol('${col}')" class="px-2.5 py-1 rounded-full font-bold border transition ${active ? 'bg-[#0057B8] text-white border-[#0057B8]' : 'bg-white text-slate-600 border-blue-200'}">${col}</button>`;
       }).join('');
     }
 
     function togglePffCol(col) {
-      if (pffActiveCols.includes(col)) {
-        if (pffActiveCols.length > 2) pffActiveCols = pffActiveCols.filter(c => c !== col);
-      } else {
-        pffActiveCols.push(col);
-      }
+      const cols = pffActiveCols[activePffFacet];
+      if (cols.includes(col)) {
+        if (cols.length > 2) pffActiveCols[activePffFacet] = cols.filter(c => c !== col);
+      } else cols.push(col);
       renderPffColToggles();
       renderPffTab();
     }
 
     function renderPffTab() {
+      renderPffFacetButtons();
+      if (activePffFacet === 'yoy') { renderPoyComparison(); return; }
       const thead = document.getElementById('pff-thead');
       const tbody = document.getElementById('pff-tbody');
       const countEl = document.getElementById('pff-row-count');
-      if (!thead || !tbody) return;
-      if (!pffRows.length) {
+      const rows = pffStore[activePffFacet] || [];
+      if (!rows.length) {
         if (countEl) countEl.textContent = '0 rows loaded';
-        tbody.innerHTML = `<tr><td class="py-10 text-center text-slate-500">Upload a PFF CSV (like <code>receiving_summary.csv</code>) to explore all columns.</td></tr>`;
+        tbody.innerHTML = `<tr><td class="py-10 text-center text-slate-500">Upload a PFF <strong>${activePffFacet}</strong> CSV (2020–2026+) to view it separately.</td></tr>`;
+        thead.innerHTML = '';
         return;
       }
+
+      const seasonFilter = document.getElementById('pff-season-filter')?.value || 'ALL';
       const q = (document.getElementById('pff-search')?.value || '').trim().toLowerCase();
       const pos = document.getElementById('pff-pos')?.value || 'ALL';
       const boardOnly = Boolean(document.getElementById('pff-board-only')?.checked);
       const boardNames = new Set(ROOKIE_RANKINGS_2027.map(r => r.name.toLowerCase()));
 
-      const filtered = pffRows.filter(r => {
+      const filtered = rows.filter(r => {
+        if (seasonFilter !== 'ALL' && String(r.season) !== seasonFilter) return false;
         if (pos !== 'ALL' && r.position !== pos) return false;
         if (boardOnly && !boardNames.has(String(r.player || '').toLowerCase())) return false;
         if (q && !`${r.player || ''} ${r.team_name || ''}`.toLowerCase().includes(q)) return false;
         return true;
       });
-      if (countEl) countEl.textContent = `${filtered.length} rows shown (${pffRows.length} total)`;
+      if (countEl) countEl.textContent = `${filtered.length} rows shown (${rows.length} in ${activePffFacet})`;
 
-      thead.innerHTML = `<tr>${pffActiveCols.map((c, i) => `<th class="py-3 px-3 whitespace-nowrap ${i < 2 ? 'sticky left-0 bg-blue-50 z-20' : ''}">${c}</th>`).join('')}</tr>`;
+      const cols = pffActiveCols[activePffFacet];
+      thead.innerHTML = `<tr>${cols.map((c, i) => `<th class="py-3 px-3 whitespace-nowrap ${i < 2 ? 'sticky left-0 bg-blue-50 z-20' : ''}">${c}</th>`).join('')}</tr>`;
       tbody.innerHTML = filtered.slice(0, 250).map(r => {
         const onBoard = boardNames.has(String(r.player || '').toLowerCase());
-        return `<tr class="${onBoard ? 'bg-blue-50/80 font-semibold' : 'hover:bg-blue-50/40'}">${pffActiveCols.map((c, i) => `<td class="py-2 px-3 whitespace-nowrap ${i === 0 ? 'sticky left-0 bg-white/95 font-bold text-[#002c5f]' : ''}">${r[c] ?? ''}</td>`).join('')}</tr>`;
+        return `<tr class="${onBoard ? 'bg-blue-50/80 font-semibold' : 'hover:bg-blue-50/40'}">${cols.map((c, i) => `<td class="py-2 px-3 whitespace-nowrap ${i === 0 ? 'sticky left-0 bg-white/95 font-bold text-[#002c5f]' : ''}">${r[c] ?? ''}</td>`).join('')}</tr>`;
+      }).join('');
+    }
+
+    function renderPoyComparison() {
+      const thead = document.getElementById('yoy-thead');
+      const tbody = document.getElementById('yoy-tbody');
+      if (!thead || !tbody) return;
+      const pos = document.getElementById('yoy-pos')?.value || 'WR';
+      const metric = document.getElementById('yoy-metric')?.value || 'auto';
+      const q = (document.getElementById('yoy-search')?.value || '').trim().toLowerCase();
+      const boardOnly = Boolean(document.getElementById('yoy-board-only')?.checked);
+
+      const facet = pos === 'QB' ? 'passing' : pos === 'RB' ? 'rushing' : 'receiving';
+      const sourceRows = pffStore[facet] || [];
+      const recRows = pos === 'RB' ? (pffStore.receiving || []) : [];
+
+      const pickField = (r) => {
+        if (metric !== 'auto') return r[metric];
+        if (facet === 'receiving') return r.yprr ?? r.grades_offense;
+        if (facet === 'rushing') return r.yco_attempt ?? r.avoided_tackles ?? r.grades_offense;
+        return r.grades_pass ?? r.grades_offense;
+      };
+
+      const byPlayer = new Map();
+      const boardMap = new Map(ROOKIE_RANKINGS_2027.map(r => [r.name.toLowerCase(), r]));
+
+      sourceRows.forEach(r => {
+        const name = String(r.player || '').trim();
+        if (!name) return;
+        const pPos = r.position === 'HB' ? 'RB' : r.position;
+        if (pos !== 'ALL' && pPos !== pos) return;
+        const key = name.toLowerCase();
+        if (boardOnly && !boardMap.has(key)) return;
+        if (q && !key.includes(q)) return;
+        if (!byPlayer.has(key)) byPlayer.set(key, { name, pos: pPos, team: r.team_name || '', seasons: {} });
+        const entry = byPlayer.get(key);
+        entry.team = r.team_name || entry.team;
+        entry.seasons[String(r.season)] = pickField(r);
+      });
+
+      if (pos === 'RB' && recRows.length) {
+        recRows.forEach(r => {
+          const key = String(r.player || '').trim().toLowerCase();
+          if (byPlayer.has(key) && metric === 'auto') {
+            const s = String(r.season);
+            const cur = byPlayer.get(key).seasons[s];
+            if (r.yprr) byPlayer.get(key).seasons[s] = `${cur || '—'} / ${r.yprr}yprr`;
+          }
+        });
+      }
+
+      const orderedSeasons = [...SEASONS].reverse(); // 2020 -> 2026
+      thead.innerHTML = `
+        <tr>
+          <th class="py-3 px-3 sticky left-0 bg-blue-50 z-20">Player</th>
+          <th class="py-3 px-3">Pos</th>
+          <th class="py-3 px-3">Team</th>
+          ${orderedSeasons.map(yr => `<th class="py-3 px-3">${yr}</th>`).join('')}
+          <th class="py-3 px-3">Latest Δ</th>
+        </tr>
+      `;
+
+      const players = [...byPlayer.values()].sort((a, b) => {
+        const ra = boardMap.get(a.name.toLowerCase())?.rank ?? 999;
+        const rb = boardMap.get(b.name.toLowerCase())?.rank ?? 999;
+        return ra - rb || a.name.localeCompare(b.name);
+      });
+
+      if (!players.length) {
+        tbody.innerHTML = `<tr><td colspan="${orderedSeasons.length + 4}" class="py-10 text-center text-slate-500">No matching ${pos} rows loaded across 2020–2026 yet. Upload CSVs in the Passing, Receiving, or Rushing tabs above.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = players.map(p => {
+        const nums = orderedSeasons.map(yr => parseFloat(String(p.seasons[yr] || '').split('/')[0]));
+        const valid = nums.map((v, i) => ({ v, i })).filter(x => !isNaN(x.v));
+        let deltaHtml = '<span class="text-slate-400">—</span>';
+        if (valid.length >= 2) {
+          const prev = valid[valid.length - 2].v;
+          const last = valid[valid.length - 1].v;
+          const diff = last - prev;
+          deltaHtml = `<span class="font-bold ${diff >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${diff >= 0 ? '+' : ''}${diff.toFixed(2)}</span>`;
+        }
+        return `
+          <tr class="hover:bg-blue-50/70">
+            <td class="py-2.5 px-3 sticky left-0 bg-white/95 font-bold text-[#002c5f] whitespace-nowrap">${p.name}</td>
+            <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${POS_STYLES[p.pos] || 'bg-slate-600 text-white'}">${p.pos}</span></td>
+            <td class="py-2.5 px-3 text-slate-600 whitespace-nowrap">${p.team}</td>
+            ${orderedSeasons.map(yr => `<td class="py-2.5 px-3 font-mono font-semibold text-[#003B71] whitespace-nowrap">${p.seasons[yr] ?? '—'}</td>`).join('')}
+            <td class="py-2.5 px-3 whitespace-nowrap">${deltaHtml}</td>
+          </tr>
+        `;
       }).join('');
     }
 
     function syncPffToProspectBoard() {
-      if (!pffRows.length) return showToast('Load a PFF CSV first.', 'warning');
+      const rec = pffStore.receiving || [];
+      if (!rec.length) return showToast('Load a Receiving CSV first.', 'warning');
       let updated = 0;
       prospectDb.forEach(p => {
         const nameLower = p.name.toLowerCase();
-        const matches = pffRows.filter(r => String(r.player || '').toLowerCase() === nameLower);
+        const matches = rec.filter(r => String(r.player || '').toLowerCase() === nameLower);
         if (!matches.length) return;
+        matches.sort((a, b) => Number(b.season || 0) - Number(a.season || 0));
         const pffPosTarget = p.pos === 'RB' ? 'HB' : p.pos;
         const r = matches.find(m => m.position === pffPosTarget) || matches[0];
         if (r.yprr && !(p.pos === 'QB' && r.position === 'WR')) p.yprr = r.yprr;
-        p.notes = `${r.team_name || p.school} (${r.position || p.pos}) • ${r.grades_offense || '—'} OFF • ${r.yards || 0} yds / ${r.touchdowns || 0} TD`;
+        p.notes = `${r.season || ''} ${r.team_name || p.school} (${r.position || p.pos}) • ${r.grades_offense || '—'} OFF • ${r.yards || 0} yds / ${r.touchdowns || 0} TD`;
         updated++;
       });
       saveProspectDb();
       renderProspectCurrentView();
-      showToast(`Synced PFF metrics to ${updated} prospects.`, 'success');
+      showToast(`Synced latest PFF receiving metrics to ${updated} prospects.`, 'success');
     }
 
     function openOwnershipModal() {
@@ -1773,6 +2016,7 @@
       renderMyTeam();
       simulateLinearMock();
       renderProspectCurrentView();
+      renderPffFacetButtons();
       renderPffTab();
       syncLiveLeagueFromSleeper(false);
     });
