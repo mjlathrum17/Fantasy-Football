@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FF Tool v1.9.2 — All 3 No D Dynasty Edition</title>
+  <title>FF Tool v1.9.3 — All 3 No D Dynasty Edition</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -131,7 +131,7 @@
             <div>
               <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-[#002c5f] flex items-center gap-2">
                 All 3 No D Dynasty 🏈
-                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#0057B8]/12 text-[#0057B8] border border-[#0057B8]/25">v1.9.2</span>
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#0057B8]/12 text-[#0057B8] border border-[#0057B8]/25">v1.9.3</span>
               </h1>
               <p class="text-[11px] text-slate-500 font-medium">League ID: <span class="font-mono text-slate-700">1312192672621936640</span> • 12-Team 1QB • Linear 3-Rd</p>
             </div>
@@ -1690,7 +1690,7 @@
     function detectFacetFromCsv(headers, filename) {
       const hSet = new Set(headers.map(h => h.toLowerCase()));
       const fn = (filename || '').toLowerCase();
-      if (fn.includes('pass') || hSet.has('grades_pass') || hSet.has('attempts') && hSet.has('big_time_throws')) return 'passing';
+      if (fn.includes('pass') || hSet.has('grades_pass') || (hSet.has('attempts') && hSet.has('big_time_throws'))) return 'passing';
       if (fn.includes('rush') || hSet.has('grades_run') || hSet.has('yco_attempt')) return 'rushing';
       return 'receiving';
     }
@@ -1876,7 +1876,7 @@
         });
       }
 
-      const orderedSeasons = [...SEASONS].reverse(); // 2020 -> 2026
+      const orderedSeasons = [...SEASONS].reverse();
       thead.innerHTML = `
         <tr>
           <th class="py-3 px-3 sticky left-0 bg-blue-50 z-20">Player</th>
@@ -1938,6 +1938,45 @@
       saveProspectDb();
       renderProspectCurrentView();
       showToast(`Synced latest PFF receiving metrics to ${updated} prospects.`, 'success');
+    }
+
+    async function loadCommittedPffData() {
+      try {
+        const manifestRes = await fetch('data/pff/manifest.json', { cache: 'no-store' });
+        if (!manifestRes.ok) return;
+        const files = await manifestRes.json();
+        if (!Array.isArray(files) || files.length === 0) return;
+
+        let loadedFiles = 0;
+        await Promise.all(files.map(async (entry) => {
+          const { facet, season, path } = entry;
+          if (!facet || !path || !pffStore[facet]) return;
+          const res = await fetch(path);
+          if (!res.ok) return;
+          const text = await res.text();
+          const parsed = parseSimpleCsv(text);
+          if (!parsed.length) return;
+
+          const stamped = parsed.map(r => ({ ...r, season: r.season || String(season) }));
+          pffStore[facet] = pffStore[facet]
+            .filter(existing => String(existing.season) !== String(season))
+            .concat(stamped);
+
+          const avail = Object.keys(stamped[0]);
+          const preferred = PFF_FACET_COLS[facet].filter(c => avail.includes(c));
+          if (preferred.length) pffActiveCols[facet] = preferred;
+          loadedFiles++;
+        }));
+
+        if (loadedFiles > 0) {
+          renderPffFacetButtons();
+          renderPffColToggles();
+          renderPffTab();
+          showToast(`Auto-loaded ${loadedFiles} PFF CSV file(s) from GitHub.`, 'success');
+        }
+      } catch (e) {
+        console.warn('No manifest auto-load:', e);
+      }
     }
 
     function openOwnershipModal() {
@@ -2018,6 +2057,7 @@
       renderProspectCurrentView();
       renderPffFacetButtons();
       renderPffTab();
+      loadCommittedPffData();
       syncLiveLeagueFromSleeper(false);
     });
   </script>
