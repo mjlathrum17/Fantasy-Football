@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FF Tool v1.7 — All 3 No D Dynasty Edition</title>
+  <title>FF Tool v1.8 — All 3 No D Dynasty Edition</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter -->
@@ -54,6 +54,8 @@
       to { opacity: 1; transform: translateY(0); }
     }
     .animate-fade { animation: fadeIn 0.2s ease-out; }
+    .sortable-th { cursor: pointer; user-select: none; }
+    .sortable-th:hover { color: #e2e8f0; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
@@ -74,7 +76,7 @@
             <div>
               <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white flex items-center gap-2">
                 All 3 No D Dynasty 🏈
-                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">v1.7</span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">v1.8</span>
               </h1>
               <p class="text-[11px] text-slate-400">League ID: <span class="font-mono text-slate-300">1312192672621936640</span> • 12-Team 1QB • Linear 3-Rd</p>
             </div>
@@ -88,8 +90,7 @@
         <nav class="flex items-center gap-1 overflow-x-auto pb-1 md:pb-0">
           <button data-tab="myteam" onclick="switchTab('myteam')" class="nav-tab active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white whitespace-nowrap transition">1. My Team & Lineup</button>
           <button data-tab="mock" onclick="switchTab('mock')" class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white whitespace-nowrap transition">2. 2027 Mock Draft</button>
-          <button data-tab="trade" onclick="switchTab('trade')" class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white whitespace-nowrap transition">3. Trade Calc</button>
-          <button data-tab="settings" onclick="switchTab('settings')" class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white whitespace-nowrap transition">4. Data & Reset</button>
+          <button data-tab="prospects" onclick="switchTab('prospects')" class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white whitespace-nowrap transition">3. Prospect Database</button>
         </nav>
 
         <!-- Actions -->
@@ -276,56 +277,89 @@
       <div id="mock-output" class="space-y-6"></div>
     </section>
 
-    <!-- ==================== TAB 3: TRADE CALCULATOR ==================== -->
-    <section id="tab-trade" class="tab-panel hidden animate-fade space-y-6">
-      <div class="panel rounded-2xl p-5 space-y-4">
+    <!-- ==================== TAB 3: PROSPECT DATABASE ==================== -->
+    <section id="tab-prospects" class="tab-panel hidden animate-fade space-y-6">
+      <!-- Top Bar -->
+      <div class="panel rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div>
-          <h2 class="text-xl font-extrabold text-white">KTC Trade Calculator</h2>
-          <p class="text-xs text-slate-400">Evaluate trades using KTC pick & custom values. Supports exact locked 2027 picks and TBD playoff ranges.</p>
+          <h2 class="text-xl font-extrabold text-white flex items-center gap-2">
+            2027 Prospect Database
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">36 Prospects</span>
+          </h2>
+          <p class="text-xs text-slate-400 mt-1">Compare prospects side-by-side, assign custom tiers (S–D), track PFF/CFBD metrics, and model NFL hit probability. Edits auto-save to your browser.</p>
         </div>
-        <div class="p-4 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2">
-          <div class="flex items-center justify-between text-sm font-bold">
-            <span class="text-indigo-300">Side A: <span id="tr-sum-a">0</span> KTC</span>
-            <span id="tr-verdict" class="text-xs px-3 py-0.5 rounded-full bg-slate-800 text-slate-300">Even</span>
-            <span class="text-emerald-300">Side B: <span id="tr-sum-b">0</span> KTC</span>
-          </div>
-          <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden flex">
-            <div id="tr-bar-a" class="h-full bg-indigo-500 transition-all duration-300" style="width:50%"></div>
-            <div id="tr-bar-b" class="h-full bg-emerald-500 transition-all duration-300" style="width:50%"></div>
-          </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="openCsvImportModal()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold whitespace-nowrap transition">+ Import CSV</button>
+          <button onclick="exportProspectsCsv()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold whitespace-nowrap transition">Export CSV</button>
+          <button onclick="resetProspectDb()" class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-bold whitespace-nowrap transition">Reset DB</button>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="panel rounded-2xl p-5 space-y-3 border-t-4 border-indigo-500">
-          <div class="flex items-center justify-between">
-            <h3 class="font-bold text-white">Side A Gives</h3>
-            <button onclick="clearTrade('A')" class="text-xs text-slate-400 hover:text-rose-400">Clear</button>
+      <!-- KPI / Tier Summary Strip -->
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-3" id="prospect-tier-summary"></div>
+
+      <!-- Filters & Comparison Trigger -->
+      <div class="panel rounded-2xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="prospect-search" oninput="renderProspectDb()" type="text" placeholder="Search name, school, comp..." class="bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-1.5 text-xs text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 w-52" />
+          <div class="flex items-center gap-1 bg-slate-950/70 p-1 rounded-xl border border-slate-800">
+            <button onclick="setProspectPosFilter('ALL')" id="ppos-ALL" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-600 text-white transition">All</button>
+            <button onclick="setProspectPosFilter('QB')" id="ppos-QB" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition">QB</button>
+            <button onclick="setProspectPosFilter('RB')" id="ppos-RB" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition">RB</button>
+            <button onclick="setProspectPosFilter('WR')" id="ppos-WR" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition">WR</button>
+            <button onclick="setProspectPosFilter('TE')" id="ppos-TE" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition">TE</button>
           </div>
-          <input id="tr-search-a" oninput="searchTrade('A')" placeholder="Search pick or player..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white" />
-          <div id="tr-results-a" class="hidden bg-slate-900 border border-slate-700 rounded-xl max-h-48 overflow-y-auto"></div>
-          <div id="tr-list-a" class="space-y-1.5 min-h-[80px]"></div>
+          <select id="prospect-tier-filter" onchange="renderProspectDb()" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="ALL">All Tiers</option>
+            <option value="S">Tier S</option>
+            <option value="A">Tier A</option>
+            <option value="B">Tier B</option>
+            <option value="C">Tier C</option>
+            <option value="D">Tier D</option>
+          </select>
         </div>
 
-        <div class="panel rounded-2xl p-5 space-y-3 border-t-4 border-emerald-500">
-          <div class="flex items-center justify-between">
-            <h3 class="font-bold text-white">Side B Gives</h3>
-            <button onclick="clearTrade('B')" class="text-xs text-slate-400 hover:text-rose-400">Clear</button>
-          </div>
-          <input id="tr-search-b" oninput="searchTrade('B')" placeholder="Search pick or player..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white" />
-          <div id="tr-results-b" class="hidden bg-slate-900 border border-slate-700 rounded-xl max-h-48 overflow-y-auto"></div>
-          <div id="tr-list-b" class="space-y-1.5 min-h-[80px]"></div>
+        <div class="flex items-center gap-2">
+          <span class="text-xs text-slate-400" id="compare-count-label">0 selected</span>
+          <button onclick="toggleCompareDrawer()" id="compare-btn" class="px-3.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold transition" disabled>
+            Compare Selected
+          </button>
         </div>
       </div>
-    </section>
 
-    <!-- ==================== TAB 4: DATA & RESET ==================== -->
-    <section id="tab-settings" class="tab-panel hidden animate-fade space-y-6">
-      <div class="panel rounded-2xl p-6 space-y-4">
-        <h2 class="text-xl font-extrabold text-white">Saved Data & Reset</h2>
-        <p class="text-xs text-slate-400">All custom lineups, added 2027 rookies, Sleeper player ID mappings, and pick ownership edits are persisted locally in your browser via <code class="text-slate-300">localStorage</code> under <code class="text-slate-300">ff17_*</code> keys.</p>
-        <div class="flex flex-wrap gap-3">
-          <button onclick="resetAllData()" class="px-4 py-2.5 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/40 text-rose-300 text-xs font-bold transition">Reset All Saved Data</button>
+      <!-- Side-by-Side Comparison Card (Hidden until toggled) -->
+      <div id="compare-panel" class="hidden panel rounded-2xl p-5 border border-sky-500/30 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-extrabold uppercase tracking-wider text-sky-300">Side-by-Side Prospect Comparison</h3>
+          <div class="flex items-center gap-2">
+            <button onclick="clearCompareSelection()" class="text-xs text-slate-400 hover:text-rose-400">Clear Selection</button>
+            <button onclick="document.getElementById('compare-panel').classList.add('hidden')" class="text-slate-400 hover:text-white px-2">✕</button>
+          </div>
+        </div>
+        <div id="compare-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      </div>
+
+      <!-- Main Database Table -->
+      <div class="panel rounded-2xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[1050px]">
+            <thead>
+              <tr class="bg-slate-950/80 border-b border-slate-800 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                <th class="py-3 px-3 w-10 text-center">Cmp</th>
+                <th class="py-3 px-3 sortable-th" onclick="sortProspects('rank')"># ↕</th>
+                <th class="py-3 px-3 sortable-th" onclick="sortProspects('tier')">Tier ↕</th>
+                <th class="py-3 px-3 sortable-th" onclick="sortProspects('name')">Prospect / School ↕</th>
+                <th class="py-3 px-3 sortable-th" onclick="sortProspects('pos')">Pos ↕</th>
+                <th class="py-3 px-3 sortable-th" onclick="sortProspects('hitRate')">Hit Prob % ↕</th>
+                <th class="py-3 px-3 sortable-th" onclick="sortProspects('draftCap')">Proj Pick ↕</th>
+                <th class="py-3 px-3 sortable-th" onclick="sortProspects('breakoutAge')">Breakout ↕</th>
+                <th class="py-3 px-3 sortable-th" onclick="sortProspects('dominator')">Dom % ↕</th>
+                <th class="py-3 px-3 sortable-th" onclick="sortProspects('yprr')">YPRR ↕</th>
+                <th class="py-3 px-3">Comp / Notes</th>
+              </tr>
+            </thead>
+            <tbody id="prospect-tbody" class="divide-y divide-slate-800/70 text-xs"></tbody>
+          </table>
         </div>
       </div>
     </section>
@@ -349,12 +383,32 @@
     </div>
   </div>
 
+  <!-- CSV Import Modal -->
+  <div id="csv-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="panel rounded-2xl w-full max-w-2xl flex flex-col border border-slate-700 shadow-2xl">
+      <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold text-white">Import Prospect CSV (PFF / CFBD / Custom)</h3>
+          <p class="text-xs text-slate-400">Matches rows by player <strong>name</strong>. Columns: <code class="text-slate-300">name,tier,draftCap,breakoutAge,dominator,yprr,comp,notes</code></p>
+        </div>
+        <button onclick="closeCsvImportModal()" class="text-slate-400 hover:text-white px-2 py-1">✕</button>
+      </div>
+      <div class="p-5 space-y-3">
+        <textarea id="csv-import-text" rows="8" placeholder="Jeremiah Smith,S,5,18.7,34.5,3.15,Julio Jones / Chase,Generational alpha WR1" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-xs font-mono text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+        <p class="text-[11px] text-slate-400">Tip: Leave any column blank to keep the existing value. Include a header row or omit it—both work.</p>
+      </div>
+      <div class="p-4 border-t border-slate-800 flex justify-end gap-2">
+        <button onclick="closeCsvImportModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">Cancel</button>
+        <button onclick="applyCsvImport()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Import Rows</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     // =========================================================================
     // 1. LEAGUE DATA & CONSTANTS (ALL 3 NO D DYNASTY — 1312192672621936640)
     // =========================================================================
     const LEAGUE_ID = '1312192672621936640';
-
     const STARTER_SLOTS = ['QB', 'RB', 'RB', 'WR', 'WR', 'TE', 'FLEX', 'FLEX', 'FLEX', 'FLEX'];
 
     const LOCKED_TOP6 = [
@@ -369,13 +423,9 @@
     const DEFAULT_TBD_SLOTS = [7, 8, 9, 10, 11, 12];
 
     const DEFAULT_PICK_OWNERS = {
-      // Round 1 (Locked 1–6)
       '1-6': 6, '1-1': 1, '1-2': 2, '1-3': 3, '1-4': 4, '1-5': 5,
-      // Round 2 (Matt's 2.01 traded to Roster 7 by default — editable in modal)
       '2-6': 7, '2-1': 1, '2-2': 4, '2-3': 3, '2-4': 4, '2-5': 5,
-      // Round 3
       '3-6': 6, '3-1': 5, '3-2': 2, '3-3': 3, '3-4': 4, '3-5': 5,
-      // Playoff TBD Slots 7–12
       '1-7': 7, '1-8': 8, '1-9': 9, '1-10': 10, '1-11': 11, '1-12': 12,
       '2-7': 7, '2-8': 8, '2-9': 9, '2-10': 10, '2-11': 11, '2-12': 12,
       '3-7': 7, '3-8': 8, '3-9': 9, '3-10': 10, '3-11': 11, '3-12': 12
@@ -435,32 +485,17 @@
       { rank: 36, id: 'rk-36', name: 'Darian Mensah',         pos: 'QB', school: 'Miami (FL)' }
     ];
 
-    const DEFAULT_KTC_ASSETS = [
-      { label: '2027 1.01 (Locked)', ktc: 6850 },
-      { label: '2027 1.02 (Locked)', ktc: 6420 },
-      { label: '2027 1.03 (Locked)', ktc: 6010 },
-      { label: '2027 1.04 (Locked)', ktc: 5650 },
-      { label: '2027 1.05 (Locked)', ktc: 5300 },
-      { label: '2027 1.06 (Locked)', ktc: 4980 },
-      { label: '2027 1.07–1.12 (TBD Playoff)', ktc: 4120 },
-      { label: '2027 2.01 (Locked)', ktc: 3820 },
-      { label: '2027 2.02–2.06 (Locked)', ktc: 3250 },
-      { label: '2027 2.07–2.12 (TBD Playoff)', ktc: 2490 },
-      { label: '2027 3.01–3.06 (Locked)', ktc: 1950 },
-      { label: '2027 3.07–3.12 (TBD Playoff)', ktc: 1420 }
-    ];
-
     const STORAGE_KEYS = {
       pickOwners: 'ff17_pick_owners',
       tbdSlots: 'ff17_tbd_slots',
       playerMap: 'ff17_player_map',
-      ktcAssets: 'ff17_ktc_assets',
       customLineups: 'ff17_custom_lineups',
       selectedRoster: 'ff17_selected_roster',
       addedRookies: 'ff17_added_rookies',
       liveTeams: 'ff17_live_teams',
       mockHighlight: 'ff17_mock_highlight',
-      futurePicks: 'ff17_future_picks'
+      futurePicks: 'ff17_future_picks',
+      prospectDb: 'ff18_prospect_db'
     };
 
     function loadJSON(key, fallback) {
@@ -484,7 +519,6 @@
     let futurePickOwners = loadJSON(STORAGE_KEYS.futurePicks, {});
     let tbdSlots = loadJSON(STORAGE_KEYS.tbdSlots, [...DEFAULT_TBD_SLOTS]);
     let sleeperPlayerMap = loadJSON(STORAGE_KEYS.playerMap, {});
-    let ktcAssets = loadJSON(STORAGE_KEYS.ktcAssets, JSON.parse(JSON.stringify(DEFAULT_KTC_ASSETS)));
     let customLineups = loadJSON(STORAGE_KEYS.customLineups, {});
     let addedRookies = loadJSON(STORAGE_KEYS.addedRookies, {});
     let selectedRosterId = Number(loadJSON(STORAGE_KEYS.selectedRoster, 6)) || 6;
@@ -495,11 +529,9 @@
     }
     let mockRoundFilter = 0;
     let currentMockPicks = [];
-    let tradeA = [];
-    let tradeB = [];
 
     // =========================================================================
-    // 4. LIVE SLEEPER LEAGUE + PLAYER ID SYNC
+    // 2. LIVE SLEEPER LEAGUE + PLAYER ID SYNC
     // =========================================================================
     async function syncLiveLeagueFromSleeper(force = false) {
       const btn = document.getElementById('sync-names-btn');
@@ -509,7 +541,6 @@
       }
 
       try {
-        // 1. Fetch real league users, rosters & traded picks
         const [usersRes, rostersRes, tradedRes] = await Promise.all([
           fetch(`https://api.sleeper.app/v1/league/${LEAGUE_ID}/users`),
           fetch(`https://api.sleeper.app/v1/league/${LEAGUE_ID}/rosters`),
@@ -526,7 +557,6 @@
           userMap[u.user_id] = u.display_name || u.username || u.user_id;
         });
 
-        // Apply live 2027, 2028 & 2029 traded picks from Sleeper
         if (Array.isArray(tradedPicks) && tradedPicks.length > 0) {
           tradedPicks.forEach(tp => {
             const season = String(tp.season);
@@ -553,7 +583,6 @@
           };
         });
 
-        // Match real Sleeper roster_ids to your exact 2027 linear draft order by name
         const findRosterId = (keywords) => {
           const match = liveTeams.find(t =>
             keywords.some(k => t.name.toLowerCase().includes(k.toLowerCase()))
@@ -574,7 +603,6 @@
         const rBudman   = findRosterId(['budman', 'nicolasbu']);
         const rMirza    = findRosterId(['frosty', 'mirza']);
 
-        // Lock Slots 1–6 (Linear for Rounds 1, 2, and 3)
         const mappedLocked = [
           { slot: 1, roster_id: rMatt },
           { slot: 2, roster_id: rBrady },
@@ -592,33 +620,30 @@
           });
         }
 
-        // Map Playoff Slots 7–12
         const mappedTbd = [rMason, rTrevor, rHarrison, rCraze, rBudman, rMirza].filter(Boolean);
         if (mappedTbd.length === 6) {
           tbdSlots.splice(0, tbdSlots.length, ...mappedTbd);
           saveJSON(STORAGE_KEYS.tbdSlots, tbdSlots);
         }
 
-        // Apply your exact confirmed Round 1 pick ownership
         const r1Confirm = [
-          [rMatt,     rMatt],   // 1.01 Matt
-          [rBrady,    rBrady],  // 1.02 Brady
-          [rJeff,     rMatt],   // 1.03 Jeff -> Matt
-          [rBcho,     rBrady],  // 1.04 Bcho -> Brady
-          [rReyes,    rReyes],  // 1.05 Reyes
-          [rVu,       rMatt],   // 1.06 Vu -> Matt
-          [rMason,    rMatt],   // 1.07 Mason -> Matt
-          [rTrevor,   rTrevor], // 1.08 Trevor
-          [rHarrison, rMatt],   // 1.09 Harrison -> Matt
-          [rCraze,    rJeff],   // 1.10 Craze -> Jeff
-          [rBudman,   rBrady],  // 1.11 Budman -> Brady
-          [rMirza,    rBrady]   // 1.12 Mirza -> Brady
+          [rMatt,     rMatt],
+          [rBrady,    rBrady],
+          [rJeff,     rMatt],
+          [rBcho,     rBrady],
+          [rReyes,    rReyes],
+          [rVu,       rMatt],
+          [rMason,    rMatt],
+          [rTrevor,   rTrevor],
+          [rHarrison, rMatt],
+          [rCraze,    rJeff],
+          [rBudman,   rBrady],
+          [rMirza,    rBrady]
         ];
         r1Confirm.forEach(([orig, owner]) => {
           if (orig && owner) pickOwners[`1-${orig}`] = owner;
         });
 
-        // Ensure every 2nd & 3rd round pick has a valid default owner if not traded
         liveTeams.forEach(t => {
           for (let rd = 2; rd <= 3; rd++) {
             const k = `${rd}-${t.roster_id}`;
@@ -627,19 +652,16 @@
         });
         saveJSON(STORAGE_KEYS.pickOwners, pickOwners);
 
-        // Sort so locked slots 1–6 appear first, then playoff teams 7–12
         liveTeams.sort((a, b) => (a.lockedSlot || 99) - (b.lockedSlot || 99) || a.roster_id - b.roster_id);
 
         TEAMS.splice(0, TEAMS.length, ...liveTeams);
         saveJSON(STORAGE_KEYS.liveTeams, liveTeams);
 
-        // If forcing a refresh, clear stale custom lineups so real Sleeper starters show
         if (force) {
           customLineups = {};
           saveJSON(STORAGE_KEYS.customLineups, customLineups);
         }
 
-        // 2. Collect every real player ID across all live rosters
         const neededIds = new Set();
         TEAMS.forEach(t => {
           [...t.players, ...t.starters, ...t.reserve, ...t.taxi].forEach(id => neededIds.add(String(id)));
@@ -669,7 +691,6 @@
           saveJSON(STORAGE_KEYS.playerMap, sleeperPlayerMap);
         }
 
-        // Rebuild manager dropdown with real Sleeper names
         const mgrSelect = document.getElementById('manager-select');
         if (mgrSelect) {
           mgrSelect.innerHTML = TEAMS.map(t =>
@@ -677,7 +698,6 @@
           ).join('');
         }
         renderMockHighlightSelect();
-
         renderMyTeam();
         simulateLinearMock();
         showToast('Synced live rosters, traded picks & player names from Sleeper!', 'success');
@@ -692,10 +712,6 @@
           btn.textContent = 'Sync Live Sleeper';
         }
       }
-    }
-
-    async function autoSyncSleeperNames(force = false) {
-      return syncLiveLeagueFromSleeper(force);
     }
 
     function showToast(msg, type = 'info') {
@@ -725,6 +741,7 @@
         b.classList.toggle('active', b.dataset.tab === tabId);
       });
       if (tabId === 'mock' && currentMockPicks.length === 0) simulateLinearMock();
+      if (tabId === 'prospects') renderProspectDb();
     }
 
     function getTeam(rosterId) {
@@ -951,7 +968,6 @@
 
       const owned2027Picks = [];
       for (let rd = 1; rd <= 3; rd++) {
-        // Locked slots 1–6
         LOCKED_TOP6.forEach(lk => {
           if (Number(pickOwners[`${rd}-${lk.roster_id}`]) === team.roster_id) {
             owned2027Picks.push({
@@ -962,7 +978,6 @@
             });
           }
         });
-        // TBD playoff slots 7–12 (including traded ones)
         tbdSlots.forEach(origRosterId => {
           const curOwner = pickOwners[`${rd}-${origRosterId}`] !== undefined
             ? Number(pickOwners[`${rd}-${origRosterId}`])
@@ -978,7 +993,6 @@
         });
       }
 
-      // Collect 2028 & 2029 future picks (Rounds 1–3)
       const ownedFuturePicks = [];
       ['2028', '2029'].forEach(yr => {
         for (let rd = 1; rd <= 3; rd++) {
@@ -1013,7 +1027,6 @@
         FLEX: { badge: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30', row: 'border-indigo-500/20 hover:border-indigo-500/40' }
       };
 
-      // Render Starters (10 slots with strict position eligibility)
       const startersEl = document.getElementById('starters-container');
       startersEl.innerHTML = STARTER_SLOTS.map((slot, idx) => {
         const curId = state.starters[idx] || '';
@@ -1049,7 +1062,6 @@
         `;
       }).join('');
 
-      // Render Bench
       document.getElementById('bn-count').textContent = String(bench.length);
       const benchEl = document.getElementById('bench-container');
       if (bench.length === 0) {
@@ -1073,30 +1085,24 @@
         }).join('');
       }
 
-      // Render IR / Reserve
       const irList = state.reserve || [];
       document.getElementById('ir-count').textContent = String(irList.length);
-      const irEl = document.getElementById('ir-container');
-      irEl.innerHTML = irList.length === 0
+      document.getElementById('ir-container').innerHTML = irList.length === 0
         ? `<p class="text-xs text-slate-500">No IR / Reserve players.</p>`
         : irList.map(pid => {
             const info = formatSleeperId(pid);
             return `<div class="p-2 rounded-lg bg-rose-950/25 border border-rose-500/20 text-xs text-rose-200 truncate">${info.name} <span class="text-[10px] text-rose-300/70">${info.pos || ''}</span></div>`;
           }).join('');
 
-      // Render Taxi Squad
       const taxiList = state.taxi || [];
       document.getElementById('taxi-count').textContent = String(taxiList.length);
-      const taxiEl = document.getElementById('taxi-container');
-      taxiEl.innerHTML = taxiList.length === 0
+      document.getElementById('taxi-container').innerHTML = taxiList.length === 0
         ? `<p class="text-xs text-slate-500">No Taxi squad players.</p>`
         : taxiList.map(pid => {
             const info = formatSleeperId(pid);
             return `<div class="p-2 rounded-lg bg-amber-950/25 border border-amber-500/20 text-xs text-amber-200 truncate">${info.name} <span class="text-[10px] text-amber-300/70">${info.pos || ''}</span></div>`;
           }).join('');
 
-      // Render Draft Picks (2027 Locked + 2027 TBD + 2028–2029 Future)
-      const picksEl = document.getElementById('picks-container');
       const allOwnedPicks = [
         ...owned2027Picks.map(pk => ({
           text: `${pk.label}${pk.traded ? ` (via ${teamLabel(pk.orig)})` : ''}`,
@@ -1114,13 +1120,13 @@
         }))
       ];
 
-      picksEl.innerHTML = allOwnedPicks.length === 0
+      document.getElementById('picks-container').innerHTML = allOwnedPicks.length === 0
         ? `<span class="text-xs text-slate-500">No picks listed for this manager.</span>`
         : allOwnedPicks.map(p => `<span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border ${p.cls}">${p.text}</span>`).join('');
     }
 
     // =========================================================================
-    // 5. 2027 3-ROUND LINEAR MOCK DRAFT (STRICT 36-PROSPECT 1QB RANKINGS)
+    // 4. 2027 3-ROUND LINEAR MOCK DRAFT
     // =========================================================================
     function renderMockHighlightSelect() {
       const sel = document.getElementById('mock-highlight-select');
@@ -1226,7 +1232,378 @@
     }
 
     // =========================================================================
-    // 6. PICK OWNERSHIP MODAL, PLAYER ID MAPPING, TRADE CALC & RESET
+    // 5. PROSPECT DATABASE (TIERS, HIT RATE MODEL, COMPARE, CSV IMPORT/EXPORT)
+    // =========================================================================
+    const TIER_ORDER = { S: 1, A: 2, B: 3, C: 4, D: 5 };
+    const TIER_STYLES = {
+      S: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
+      A: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
+      B: 'bg-sky-500/20 text-sky-300 border-sky-500/40',
+      C: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40',
+      D: 'bg-slate-700/40 text-slate-300 border-slate-600/40'
+    };
+
+    function buildDefaultProspectDb() {
+      return ROOKIE_RANKINGS_2027.map(r => {
+        const tier = r.rank <= 2 ? 'S' : r.rank <= 7 ? 'A' : r.rank <= 15 ? 'B' : r.rank <= 25 ? 'C' : 'D';
+        return {
+          id: r.id,
+          rank: r.rank,
+          name: r.name,
+          pos: r.pos,
+          school: r.school,
+          tier,
+          draftCap: '',
+          breakoutAge: '',
+          dominator: '',
+          yprr: '',
+          comp: '',
+          notes: ''
+        };
+      });
+    }
+
+    let prospectDb = loadJSON(STORAGE_KEYS.prospectDb, null);
+    if (!Array.isArray(prospectDb) || prospectDb.length === 0) {
+      prospectDb = buildDefaultProspectDb();
+    }
+
+    let prospectPosFilter = 'ALL';
+    let prospectSortCol = 'rank';
+    let prospectSortDir = 'asc';
+    let compareIds = new Set();
+
+    function computeHitRate(p) {
+      // Base probability derived from overall rank (1 -> ~82%, 36 -> ~16%)
+      let score = Math.max(12, Math.min(88, Math.round(84 - (p.rank - 1) * 1.9)));
+
+      // Adjust using optional Draft Capital (pick #)
+      const cap = parseFloat(p.draftCap);
+      if (!isNaN(cap) && cap > 0) {
+        if (cap <= 15) score = Math.round(score * 0.45 + 78 * 0.55);
+        else if (cap <= 32) score = Math.round(score * 0.5 + 62 * 0.5);
+        else if (cap <= 64) score = Math.round(score * 0.55 + 46 * 0.45);
+        else if (cap <= 100) score = Math.round(score * 0.6 + 32 * 0.4);
+        else score = Math.round(score * 0.65 + 18 * 0.35);
+      }
+
+      // Bonus / penalty for Breakout Age
+      const bo = parseFloat(p.breakoutAge);
+      if (!isNaN(bo) && bo > 0) {
+        if (bo <= 19.5) score += 7;
+        else if (bo <= 20.5) score += 3;
+        else if (bo >= 22.0) score -= 5;
+      }
+
+      // Bonus / penalty for Dominator Rating %
+      const dom = parseFloat(p.dominator);
+      if (!isNaN(dom) && dom > 0) {
+        if (dom >= 30) score += 6;
+        else if (dom >= 24) score += 2;
+        else if (dom < 16) score -= 4;
+      }
+
+      // Bonus / penalty for YPRR (WR/TE primary)
+      const yprr = parseFloat(p.yprr);
+      if (!isNaN(yprr) && yprr > 0) {
+        if (yprr >= 2.75) score += 7;
+        else if (yprr >= 2.25) score += 3;
+        else if (yprr < 1.6) score -= 5;
+      }
+
+      return Math.max(5, Math.min(95, score));
+    }
+
+    function saveProspectDb() {
+      saveJSON(STORAGE_KEYS.prospectDb, prospectDb);
+    }
+
+    function updateProspectField(id, field, val) {
+      const p = prospectDb.find(x => x.id === id);
+      if (!p) return;
+      p[field] = val;
+      saveProspectDb();
+      renderProspectTierSummary();
+      if (field === 'tier' || field === 'draftCap' || field === 'breakoutAge' || field === 'dominator' || field === 'yprr') {
+        renderProspectDb();
+      }
+      if (compareIds.has(id) && !document.getElementById('compare-panel').classList.contains('hidden')) {
+        renderCompareGrid();
+      }
+    }
+
+    function setProspectPosFilter(pos) {
+      prospectPosFilter = pos;
+      ['ALL', 'QB', 'RB', 'WR', 'TE'].forEach(k => {
+        const btn = document.getElementById(`ppos-${k}`);
+        if (!btn) return;
+        btn.className = k === pos
+          ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-600 text-white transition'
+          : 'px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition';
+      });
+      renderProspectDb();
+    }
+
+    function sortProspects(col) {
+      if (prospectSortCol === col) {
+        prospectSortDir = prospectSortDir === 'asc' ? 'desc' : 'asc';
+      } else {
+        prospectSortCol = col;
+        prospectSortDir = (col === 'hitRate' || col === 'dominator' || col === 'yprr') ? 'desc' : 'asc';
+      }
+      renderProspectDb();
+    }
+
+    function renderProspectTierSummary() {
+      const counts = { S: 0, A: 0, B: 0, C: 0, D: 0 };
+      prospectDb.forEach(p => { if (counts[p.tier] !== undefined) counts[p.tier]++; });
+      const labels = { S: 'Elite / Blue-Chip', A: 'Round 1 Targets', B: 'High Upside', C: 'Mid-Round Fliers', D: 'Depth Stashes' };
+      const el = document.getElementById('prospect-tier-summary');
+      if (!el) return;
+      el.innerHTML = ['S', 'A', 'B', 'C', 'D'].map(t => `
+        <div class="panel rounded-2xl p-3.5 border ${TIER_STYLES[t].split(' ').pop()}">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold px-2 py-0.5 rounded border ${TIER_STYLES[t]}">Tier ${t}</span>
+            <span class="text-lg font-extrabold text-white">${counts[t]}</span>
+          </div>
+          <p class="text-[10px] text-slate-400 mt-1.5">${labels[t]}</p>
+        </div>
+      `).join('');
+    }
+
+    function renderProspectDb() {
+      renderProspectTierSummary();
+      const q = (document.getElementById('prospect-search')?.value || '').trim().toLowerCase();
+      const tierFilter = document.getElementById('prospect-tier-filter')?.value || 'ALL';
+
+      let rows = prospectDb.filter(p => {
+        if (prospectPosFilter !== 'ALL' && p.pos !== prospectPosFilter) return false;
+        if (tierFilter !== 'ALL' && p.tier !== tierFilter) return false;
+        if (q) {
+          const hay = `${p.name} ${p.school} ${p.comp || ''} ${p.notes || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      rows = rows.map(p => ({ ...p, _hit: computeHitRate(p) }));
+
+      rows.sort((a, b) => {
+        let av, bv;
+        if (prospectSortCol === 'tier') {
+          av = TIER_ORDER[a.tier] || 99;
+          bv = TIER_ORDER[b.tier] || 99;
+        } else if (prospectSortCol === 'hitRate') {
+          av = a._hit; bv = b._hit;
+        } else if (prospectSortCol === 'rank') {
+          av = a.rank; bv = b.rank;
+        } else if (['draftCap', 'breakoutAge', 'dominator', 'yprr'].includes(prospectSortCol)) {
+          av = parseFloat(a[prospectSortCol]);
+          bv = parseFloat(b[prospectSortCol]);
+          if (isNaN(av)) av = prospectSortDir === 'asc' ? 9999 : -9999;
+          if (isNaN(bv)) bv = prospectSortDir === 'asc' ? 9999 : -9999;
+        } else {
+          av = String(a[prospectSortCol] || '').toLowerCase();
+          bv = String(b[prospectSortCol] || '').toLowerCase();
+        }
+        if (av < bv) return prospectSortDir === 'asc' ? -1 : 1;
+        if (av > bv) return prospectSortDir === 'asc' ? 1 : -1;
+        return a.rank - b.rank;
+      });
+
+      const posColors = {
+        QB: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+        RB: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+        WR: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+        TE: 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+      };
+
+      const tbody = document.getElementById('prospect-tbody');
+      if (!tbody) return;
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="11" class="py-8 text-center text-slate-500 text-xs">No prospects match your current filters.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(p => {
+        const hitColor = p._hit >= 65 ? 'bg-emerald-500' : p._hit >= 45 ? 'bg-sky-500' : p._hit >= 30 ? 'bg-amber-500' : 'bg-rose-500';
+        const isChecked = compareIds.has(p.id);
+        return `
+          <tr class="hover:bg-slate-800/40 transition ${isChecked ? 'bg-sky-500/5' : ''}">
+            <td class="py-2.5 px-3 text-center">
+              <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleCompareProspect('${p.id}')" class="rounded border-slate-600 bg-slate-900 text-sky-500 focus:ring-sky-500" />
+            </td>
+            <td class="py-2.5 px-3 font-mono font-bold text-slate-300">${p.rank}</td>
+            <td class="py-2.5 px-3">
+              <select onchange="updateProspectField('${p.id}', 'tier', this.value)" class="rounded-lg px-2 py-1 text-[11px] font-extrabold border bg-slate-950 focus:outline-none ${TIER_STYLES[p.tier] || TIER_STYLES.D}">
+                ${['S', 'A', 'B', 'C', 'D'].map(t => `<option value="${t}" ${p.tier === t ? 'selected' : ''}>${t}</option>`).join('')}
+              </select>
+            </td>
+            <td class="py-2.5 px-3">
+              <p class="font-bold text-white whitespace-nowrap">${p.name}</p>
+              <p class="text-[10px] text-slate-400">${p.school}</p>
+            </td>
+            <td class="py-2.5 px-3">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold border ${posColors[p.pos] || 'bg-slate-800 text-slate-300 border-slate-700'}">${p.pos}</span>
+            </td>
+            <td class="py-2.5 px-3 w-32">
+              <div class="flex items-center gap-2">
+                <div class="w-16 h-1.5 rounded-full bg-slate-800 overflow-hidden shrink-0">
+                  <div class="h-full ${hitColor}" style="width:${p._hit}%"></div>
+                </div>
+                <span class="font-bold text-white text-[11px]">${p._hit}%</span>
+              </div>
+            </td>
+            <td class="py-2.5 px-3">
+              <input type="number" min="1" max="262" value="${p.draftCap || ''}" placeholder="Pick" onchange="updateProspectField('${p.id}', 'draftCap', this.value)" class="w-16 bg-slate-950 border border-slate-700/80 rounded-lg px-2 py-1 text-[11px] text-white placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-indigo-500" />
+            </td>
+            <td class="py-2.5 px-3">
+              <input type="number" step="0.1" value="${p.breakoutAge || ''}" placeholder="Age" onchange="updateProspectField('${p.id}', 'breakoutAge', this.value)" class="w-16 bg-slate-950 border border-slate-700/80 rounded-lg px-2 py-1 text-[11px] text-white placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-indigo-500" />
+            </td>
+            <td class="py-2.5 px-3">
+              <input type="number" step="0.1" value="${p.dominator || ''}" placeholder="%" onchange="updateProspectField('${p.id}', 'dominator', this.value)" class="w-16 bg-slate-950 border border-slate-700/80 rounded-lg px-2 py-1 text-[11px] text-white placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-indigo-500" />
+            </td>
+            <td class="py-2.5 px-3">
+              <input type="number" step="0.01" value="${p.yprr || ''}" placeholder="0.00" onchange="updateProspectField('${p.id}', 'yprr', this.value)" class="w-16 bg-slate-950 border border-slate-700/80 rounded-lg px-2 py-1 text-[11px] text-white placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-indigo-500" />
+            </td>
+            <td class="py-2.5 px-3 min-w-[200px]">
+              <input type="text" value="${(p.comp || '').replace(/"/g, '"')}" placeholder="NFL comp..." onchange="updateProspectField('${p.id}', 'comp', this.value)" class="w-full bg-slate-950 border border-slate-700/80 rounded-lg px-2 py-1 text-[11px] text-white placeholder-slate-600 mb-1 focus:outline-none focus:ring-1 focus:ring-indigo-500" />
+              <input type="text" value="${(p.notes || '').replace(/"/g, '"')}" placeholder="Scouting notes..." onchange="updateProspectField('${p.id}', 'notes', this.value)" class="w-full bg-slate-950/60 border border-slate-800 rounded-lg px-2 py-1 text-[10px] text-slate-300 placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-indigo-500" />
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function toggleCompareProspect(id) {
+      if (compareIds.has(id)) {
+        compareIds.delete(id);
+      } else {
+        if (compareIds.size >= 4) {
+          showToast('You can compare up to 4 prospects at once.', 'warning');
+          renderProspectDb();
+          return;
+        }
+        compareIds.add(id);
+      }
+      const label = document.getElementById('compare-count-label');
+      const btn = document.getElementById('compare-btn');
+      if (label) label.textContent = `${compareIds.size} selected`;
+      if (btn) btn.disabled = compareIds.size < 2;
+      renderProspectDb();
+      if (!document.getElementById('compare-panel').classList.contains('hidden')) {
+        if (compareIds.size < 2) document.getElementById('compare-panel').classList.add('hidden');
+        else renderCompareGrid();
+      }
+    }
+
+    function toggleCompareDrawer() {
+      const panel = document.getElementById('compare-panel');
+      if (!panel) return;
+      panel.classList.toggle('hidden');
+      if (!panel.classList.contains('hidden')) renderCompareGrid();
+    }
+
+    function clearCompareSelection() {
+      compareIds.clear();
+      document.getElementById('compare-count-label').textContent = '0 selected';
+      document.getElementById('compare-btn').disabled = true;
+      document.getElementById('compare-panel').classList.add('hidden');
+      renderProspectDb();
+    }
+
+    function renderCompareGrid() {
+      const grid = document.getElementById('compare-grid');
+      if (!grid) return;
+      const items = [...compareIds].map(id => prospectDb.find(p => p.id === id)).filter(Boolean);
+      grid.innerHTML = items.map(p => {
+        const hit = computeHitRate(p);
+        return `
+          <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-4 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <p class="text-sm font-extrabold text-white">${p.name}</p>
+                <p class="text-[11px] text-slate-400">${p.pos} • ${p.school} • #${p.rank}</p>
+              </div>
+              <span class="px-2 py-0.5 rounded text-[11px] font-extrabold border ${TIER_STYLES[p.tier] || TIER_STYLES.D}">${p.tier}</span>
+            </div>
+            <div class="space-y-1.5 text-xs">
+              <div class="flex justify-between"><span class="text-slate-400">Hit Rate</span><span class="font-bold text-emerald-300">${hit}%</span></div>
+              <div class="flex justify-between"><span class="text-slate-400">Proj Pick</span><span class="font-semibold text-white">${p.draftCap || '—'}</span></div>
+              <div class="flex justify-between"><span class="text-slate-400">Breakout Age</span><span class="font-semibold text-white">${p.breakoutAge || '—'}</span></div>
+              <div class="flex justify-between"><span class="text-slate-400">Dominator</span><span class="font-semibold text-white">${p.dominator ? `${p.dominator}%` : '—'}</span></div>
+              <div class="flex justify-between"><span class="text-slate-400">YPRR</span><span class="font-semibold text-white">${p.yprr || '—'}</span></div>
+              <div class="flex justify-between"><span class="text-slate-400">Comp</span><span class="font-semibold text-sky-300 text-right max-w-[120px] truncate">${p.comp || '—'}</span></div>
+            </div>
+            ${p.notes ? `<p class="text-[11px] text-slate-300 pt-2 border-t border-slate-800/80">${p.notes}</p>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openCsvImportModal() {
+      document.getElementById('csv-modal').classList.remove('hidden');
+    }
+
+    function closeCsvImportModal() {
+      document.getElementById('csv-modal').classList.add('hidden');
+    }
+
+    function applyCsvImport() {
+      const raw = (document.getElementById('csv-import-text').value || '').trim();
+      if (!raw) return showToast('Paste CSV rows first.', 'warning');
+      const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
+      let updated = 0;
+      lines.forEach(line => {
+        const cols = line.split(',').map(c => c.trim());
+        const nameLower = (cols[0] || '').toLowerCase();
+        if (!nameLower || nameLower === 'name') return;
+        const p = prospectDb.find(x => x.name.toLowerCase() === nameLower);
+        if (!p) return;
+        if (cols[1] && ['S', 'A', 'B', 'C', 'D'].includes(cols[1].toUpperCase())) p.tier = cols[1].toUpperCase();
+        if (cols[2]) p.draftCap = cols[2];
+        if (cols[3]) p.breakoutAge = cols[3];
+        if (cols[4]) p.dominator = cols[4];
+        if (cols[5]) p.yprr = cols[5];
+        if (cols[6]) p.comp = cols[6];
+        if (cols[7]) p.notes = cols.slice(7).join(', ');
+        updated++;
+      });
+      saveProspectDb();
+      closeCsvImportModal();
+      renderProspectDb();
+      showToast(`Imported data for ${updated} prospect(s)!`, updated > 0 ? 'success' : 'warning');
+    }
+
+    function exportProspectsCsv() {
+      const header = 'name,tier,draftCap,breakoutAge,dominator,yprr,comp,notes';
+      const body = prospectDb.map(p => [
+        p.name, p.tier, p.draftCap || '', p.breakoutAge || '', p.dominator || '', p.yprr || '',
+        (p.comp || '').replace(/,/g, ' '), (p.notes || '').replace(/,/g, ' ')
+      ].join(',')).join('\n');
+      const blob = new Blob([`${header}\n${body}`], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = '2027_prospect_database.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Exported 2027_prospect_database.csv', 'success');
+    }
+
+    function resetProspectDb() {
+      prospectDb = buildDefaultProspectDb();
+      saveProspectDb();
+      compareIds.clear();
+      document.getElementById('compare-count-label').textContent = '0 selected';
+      document.getElementById('compare-btn').disabled = true;
+      document.getElementById('compare-panel').classList.add('hidden');
+      renderProspectDb();
+      showToast('Reset Prospect Database to default 36 prospects.', 'info');
+    }
+
+    // =========================================================================
+    // 6. PICK OWNERSHIP MODAL & PLAYER ID MAPPING
     // =========================================================================
     function openOwnershipModal() {
       const body = document.getElementById('ownership-modal-body');
@@ -1328,112 +1705,12 @@
       showToast('Cleared custom player map.', 'info');
     }
 
-    function getTradePool() {
-      const pickPool = ktcAssets.map((a, i) => ({ id: `pk-${i}`, label: a.label, ktc: Number(a.ktc) || 0 }));
-      const playerPool = Object.entries(sleeperPlayerMap)
-        .filter(([, v]) => v && v.name && (Number(v.ktc) || 0) > 0)
-        .map(([id, v]) => ({ id: `pl-${id}`, label: `${v.name} (${v.pos || 'NFL'})`, ktc: Number(v.ktc) || 0 }));
-      return [...pickPool, ...playerPool];
-    }
-
-    function searchTrade(side) {
-      const inp = document.getElementById(`tr-search-${side.toLowerCase()}`);
-      const box = document.getElementById(`tr-results-${side.toLowerCase()}`);
-      const q = inp.value.trim().toLowerCase();
-      if (!q) { box.classList.add('hidden'); return; }
-      const matches = getTradePool().filter(x => x.label.toLowerCase().includes(q)).slice(0, 10);
-      box.innerHTML = matches.length === 0
-        ? `<div class="p-2.5 text-xs text-slate-500">No matches</div>`
-        : matches.map(m => `
-            <button onclick='addTradeItem("${side}", ${JSON.stringify(m).replace(/'/g, "&#39;")})' class="w-full text-left px-3 py-2 hover:bg-slate-800 flex items-center justify-between text-xs border-b border-slate-800/60 last:border-0">
-              <span class="text-white font-semibold">${m.label}</span>
-              <span class="text-indigo-300 font-bold">${m.ktc.toLocaleString()}</span>
-            </button>
-          `).join('');
-      box.classList.remove('hidden');
-    }
-
-    function addTradeItem(side, item) {
-      if (side === 'A') tradeA.push(item);
-      else tradeB.push(item);
-      document.getElementById(`tr-search-${side.toLowerCase()}`).value = '';
-      document.getElementById(`tr-results-${side.toLowerCase()}`).classList.add('hidden');
-      renderTrade();
-    }
-
-    function removeTradeItem(side, idx) {
-      if (side === 'A') tradeA.splice(idx, 1);
-      else tradeB.splice(idx, 1);
-      renderTrade();
-    }
-
-    function clearTrade(side) {
-      if (side === 'A') tradeA = [];
-      else tradeB = [];
-      renderTrade();
-    }
-
-    function renderTrade() {
-      ['A', 'B'].forEach(side => {
-        const list = side === 'A' ? tradeA : tradeB;
-        const el = document.getElementById(`tr-list-${side.toLowerCase()}`);
-        el.innerHTML = list.length === 0
-          ? `<p class="text-xs text-slate-500 text-center py-6">No assets added</p>`
-          : list.map((item, idx) => `
-              <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-950/80 border border-slate-800 text-xs">
-                <span class="font-semibold text-white">${item.label} <span class="text-indigo-300 ml-1">${item.ktc.toLocaleString()}</span></span>
-                <button onclick="removeTradeItem('${side}', ${idx})" class="text-slate-500 hover:text-rose-400 px-1.5">✕</button>
-              </div>
-            `).join('');
-      });
-
-      const sumA = tradeA.reduce((s, x) => s + x.ktc, 0);
-      const sumB = tradeB.reduce((s, x) => s + x.ktc, 0);
-      document.getElementById('tr-sum-a').textContent = sumA.toLocaleString();
-      document.getElementById('tr-sum-b').textContent = sumB.toLocaleString();
-
-      const tot = sumA + sumB;
-      const pctA = tot === 0 ? 50 : Math.round((sumA / tot) * 100);
-      document.getElementById('tr-bar-a').style.width = `${pctA}%`;
-      document.getElementById('tr-bar-b').style.width = `${100 - pctA}%`;
-
-      const diff = Math.abs(sumA - sumB);
-      const verdict = document.getElementById('tr-verdict');
-      if (diff < 350) {
-        verdict.textContent = 'Even';
-        verdict.className = 'text-xs px-3 py-0.5 rounded-full bg-slate-800 text-emerald-300';
-      } else if (sumA > sumB) {
-        verdict.textContent = 'Side B Wins Value';
-        verdict.className = 'text-xs px-3 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300';
-      } else {
-        verdict.textContent = 'Side A Wins Value';
-        verdict.className = 'text-xs px-3 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300';
-      }
-    }
-
-    function resetAllData() {
-      Object.values(STORAGE_KEYS).forEach(k => localStorage.removeItem(k));
-      pickOwners = JSON.parse(JSON.stringify(DEFAULT_PICK_OWNERS));
-      futurePickOwners = {};
-      tbdSlots = [...DEFAULT_TBD_SLOTS];
-      sleeperPlayerMap = {};
-      ktcAssets = JSON.parse(JSON.stringify(DEFAULT_KTC_ASSETS));
-      customLineups = {};
-      addedRookies = {};
-      selectedRosterId = 6;
-      mockHighlightRosterId = 0;
-      renderMyTeam();
-      simulateLinearMock();
-      renderTrade();
-      showToast('Reset all saved localStorage data.', 'info');
-    }
-
     // Boot Application
     window.addEventListener('DOMContentLoaded', () => {
       renderMockHighlightSelect();
       renderMyTeam();
       simulateLinearMock();
-      renderTrade();
+      renderProspectDb();
       syncLiveLeagueFromSleeper(false);
     });
   </script>
