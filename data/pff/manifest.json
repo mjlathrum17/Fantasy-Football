@@ -1,0 +1,6 @@
+[
+  { "facet": "receiving", "season": "2026", "path": "data/pff/receiving_2026.csv" },
+  { "facet": "receiving", "season": "2025", "path": "data/pff/receiving_2025.csv" },
+  { "facet": "rushing",   "season": "2026", "path": "data/pff/rushing_2026.csv" },
+  { "facet": "passing",   "season": "2026", "path": "data/pff/passing_2026.csv" }
+]
