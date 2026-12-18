@@ -45,6 +45,7 @@
       -webkit-backdrop-filter: blur(18px);
       border: 1px solid rgba(255, 255, 255, 0.65);
       box-shadow: 0 12px 32px rgba(0, 28, 61, 0.22);
+      min-width: 0;
     }
     .glass-header {
       background: rgba(255, 255, 255, 0.88);
@@ -105,6 +106,34 @@
       box-shadow: 0 6px 16px rgba(0, 87, 184, 0.35);
     }
 
+    .season-chip {
+      border-radius: 9999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      border: 1px solid #bfdbfe;
+      background: #ffffff;
+      color: #003B71;
+      cursor: pointer;
+    }
+    .season-chip.include { background: #dcfce7; border-color: #16a34a; color: #166534; }
+    .season-chip.exclude { background: #fee2e2; border-color: #dc2626; color: #991b1b; }
+
+    .grid-2x2-safe {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    @media (max-width: 768px) {
+      .grid-2x2-safe { grid-template-columns: minmax(0, 1fr); }
+    }
+    .grid-2x2-safe > * {
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      overflow-wrap: anywhere;
+    }
+
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(5px); }
       to { opacity: 1; transform: translateY(0); }
@@ -116,10 +145,8 @@
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-blue-200 selection:text-blue-900">
 
-  <!-- Toast Container -->
   <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 pointer-events-none"></div>
 
-  <!-- Header -->
   <header class="sticky top-0 z-40 glass-header">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
@@ -160,10 +187,9 @@
     </div>
   </header>
 
-  <!-- Main -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
-    <!-- ==================== TAB 1: MY TEAM & LINEUP ==================== -->
+    <!-- TAB 1: MY TEAM & LINEUP -->
     <section id="tab-myteam" class="tab-panel animate-fade space-y-6">
       <div class="glass-panel rounded-3xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div class="space-y-1">
@@ -287,7 +313,7 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 2: 2027 MOCK DRAFT ==================== -->
+    <!-- TAB 2: 2027 MOCK DRAFT -->
     <section id="tab-mock" class="tab-panel hidden animate-fade space-y-6">
       <div class="glass-panel rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
@@ -320,21 +346,21 @@
       <div id="mock-output" class="space-y-6"></div>
     </section>
 
-    <!-- ==================== TAB 3: DYNAMIC PROSPECT MODEL ==================== -->
+    <!-- TAB 3: DYNAMIC PROSPECT MODEL + HISTORICAL DATABASE -->
     <section id="tab-prospects" class="tab-panel hidden animate-fade space-y-5">
-      <!-- Top Bar -->
       <div class="glass-panel rounded-3xl p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div>
           <h2 class="text-xl font-extrabold text-[#002c5f] flex items-center gap-2">
-            2027 Dynasty Prospect Model
+            2027 Dynasty Prospect Model & Historical Database
             <span class="text-[11px] font-bold px-3 py-0.5 rounded-full bg-blue-100 text-[#0057B8] border border-blue-200">PFF-Linked • Editable Weights</span>
           </h2>
-          <p class="text-xs text-slate-600 mt-1">Auto-pulls 2020–2026 PFF stats into position-specific 0–100 models. Click any row's <strong>Score</strong> to inspect the exact math.</p>
+          <p class="text-xs text-slate-600 mt-1">Auto-pulls 2020–2026 PFF stats into position-specific 0–100 models. Includes historical season comps with include/exclude filtering.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <div class="flex items-center gap-1 bg-blue-100/90 p-1 rounded-full border border-blue-200">
             <button onclick="setProspectView('table')" id="pview-table" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#0057B8] text-white transition">Model Board</button>
             <button onclick="setProspectView('grid')" id="pview-grid" class="px-3.5 py-1.5 rounded-full text-xs font-bold text-[#003B71] hover:bg-white/70 transition">2×2 Stat Grids</button>
+            <button onclick="setProspectView('database')" id="pview-database" class="px-3.5 py-1.5 rounded-full text-xs font-bold text-[#003B71] hover:bg-white/70 transition">Historical DB</button>
           </div>
           <button onclick="toggleModelLab()" id="model-lab-toggle-btn" class="px-4 py-2 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">⚙ Model Lab</button>
           <button onclick="openCsvImportModal()" class="px-3.5 py-2 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold transition">+ CSV Override</button>
@@ -347,7 +373,7 @@
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pb-3 border-b border-blue-100">
           <div>
             <h3 class="text-sm font-extrabold text-[#002c5f]">Model Lab — Tune Position Weights (Auto-Normalized to 100%)</h3>
-            <p class="text-[11px] text-slate-600">Select a position and adjust sliders or load a preset. Changes recalculate every score, rank, and tier live.</p>
+            <p class="text-[11px] text-slate-600">Click <strong>ⓘ How it works</strong> on any slider to inspect the exact metric formula and caveats.</p>
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
             <span class="text-[10px] font-bold uppercase text-slate-500 mr-1">Presets:</span>
@@ -375,7 +401,6 @@
         <p id="model-lab-rationale" class="text-[11px] text-slate-600 bg-blue-50/80 rounded-2xl px-4 py-2.5 border border-blue-100"></p>
       </div>
 
-      <!-- Tier Summary -->
       <div class="grid grid-cols-2 sm:grid-cols-5 gap-3" id="prospect-tier-summary"></div>
 
       <!-- Filters -->
@@ -407,16 +432,49 @@
         </div>
       </div>
 
-      <!-- Side-by-Side Compare -->
+      <!-- Side-by-Side Compare (Includes Season Stats) -->
       <div id="compare-panel" class="hidden glass-panel rounded-3xl p-5 space-y-4">
         <div class="flex items-center justify-between">
-          <h3 class="text-sm font-extrabold uppercase tracking-wider text-[#0057B8]">Side-by-Side Model Comparison</h3>
+          <h3 class="text-sm font-extrabold uppercase tracking-wider text-[#0057B8]">Side-by-Side Model & Season Stats Comparison</h3>
           <div class="flex items-center gap-2">
             <button onclick="clearCompareSelection()" class="text-xs font-bold text-rose-600 hover:underline">Clear</button>
             <button onclick="document.getElementById('compare-panel').classList.add('hidden')" class="text-slate-500 hover:text-slate-900 px-2 font-bold">✕</button>
           </div>
         </div>
         <div id="compare-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      </div>
+
+      <!-- Historical Database Sub-View -->
+      <div id="prospect-database-view" class="hidden glass-panel rounded-3xl p-5 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-3">
+            <label class="flex items-center gap-1.5 text-xs font-bold text-[#002c5f]">
+              <input id="db-merge-historical" type="checkbox" checked onchange="renderHistoricalDatabase()" class="rounded border-blue-300" />
+              Merge Historical Seasons (2020–2026 PFF)
+            </label>
+            <button onclick="resetSeasonModes()" class="px-3 py-1 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 text-[11px] font-bold">Reset Year Modes</button>
+          </div>
+          <span class="text-[11px] font-semibold text-slate-600">Click year chips: Neutral → <strong>Include (+)</strong> → <strong>Exclude (−)</strong></span>
+        </div>
+        <div id="db-season-chips" class="flex flex-wrap gap-1.5"></div>
+        <div class="overflow-x-auto max-h-[60vh]">
+          <table class="w-full text-left border-collapse text-xs min-w-[820px]">
+            <thead class="sticky top-0 bg-blue-50/95 border-b border-blue-200 text-[10px] font-extrabold uppercase text-slate-600">
+              <tr>
+                <th class="py-2.5 px-3">Cmp</th>
+                <th class="py-2.5 px-3">Player</th>
+                <th class="py-2.5 px-3">Pos</th>
+                <th class="py-2.5 px-3">School</th>
+                <th class="py-2.5 px-3">Season</th>
+                <th class="py-2.5 px-3">Cohort</th>
+                <th class="py-2.5 px-3">Grade</th>
+                <th class="py-2.5 px-3">Eff / Rate</th>
+                <th class="py-2.5 px-3">Sample</th>
+              </tr>
+            </thead>
+            <tbody id="db-hist-tbody" class="divide-y divide-blue-100"></tbody>
+          </table>
+        </div>
       </div>
 
       <!-- 2x2 Grid View -->
@@ -448,24 +506,24 @@
           <p class="text-[11px] font-medium text-slate-500">Top-Right = Elite Quadrant • Hover any dot to inspect breakdown.</p>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <div class="lg:col-span-9 glass-panel rounded-3xl p-5">
+        <div class="grid-2x2-safe">
+          <div class="glass-panel rounded-3xl p-5 lg:col-span-2">
             <div id="scatter-chart-container" class="w-full"></div>
           </div>
-          <div class="lg:col-span-3 glass-panel rounded-3xl p-5 space-y-3">
+          <div class="glass-panel rounded-3xl p-5 space-y-3">
             <h4 class="text-xs font-extrabold uppercase tracking-wider text-[#002c5f]">Quadrant Legend</h4>
             <div class="space-y-2 text-xs">
-              <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-amber-500"></span><span class="font-bold text-slate-700">Tier S (80+)</span></div>
-              <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-emerald-500"></span><span class="font-bold text-slate-700">Tier A (70–79)</span></div>
-              <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-[#0057B8]"></span><span class="font-bold text-slate-700">Tier B (58–69)</span></div>
-              <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-indigo-500"></span><span class="font-bold text-slate-700">Tier C (46–57)</span></div>
-              <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-slate-500"></span><span class="font-bold text-slate-700">Tier D (<46)</span></div>
+              <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-amber-500 shrink-0"></span><span class="font-bold text-slate-700">Tier S (80+)</span></div>
+              <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-emerald-500 shrink-0"></span><span class="font-bold text-slate-700">Tier A (70–79)</span></div>
+              <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-[#0057B8] shrink-0"></span><span class="font-bold text-slate-700">Tier B (58–69)</span></div>
+              <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-indigo-500 shrink-0"></span><span class="font-bold text-slate-700">Tier C (46–57)</span></div>
+              <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-slate-500 shrink-0"></span><span class="font-bold text-slate-700">Tier D (<46)</span></div>
             </div>
-            <div class="pt-3 border-t border-blue-100">
-              <p class="text-[11px] font-bold text-[#003B71] mb-1">Hovered Prospect</p>
-              <div id="grid-hover-card" class="p-3 rounded-2xl bg-blue-50/90 border border-blue-200 text-xs text-slate-600">
-                Hover over any dot to inspect stats.
-              </div>
+          </div>
+          <div class="glass-panel rounded-3xl p-5 space-y-2">
+            <p class="text-[11px] font-bold text-[#003B71]">Hovered Prospect</p>
+            <div id="grid-hover-card" class="p-3 rounded-2xl bg-blue-50/90 border border-blue-200 text-xs text-slate-600">
+              Hover over any dot to inspect stats.
             </div>
           </div>
         </div>
@@ -497,12 +555,12 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 4: PFF ANALYTICS (SORTABLE + FILTERABLE) ==================== -->
+    <!-- TAB 4: PFF ANALYTICS -->
     <section id="tab-pff" class="tab-panel hidden animate-fade space-y-6">
       <div class="glass-panel rounded-3xl p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div>
           <h2 class="text-xl font-extrabold text-[#002c5f]">PFF Historical & 2026 Analytics (2020–2026+)</h2>
-          <p class="text-xs text-slate-600 mt-1">Click any column header to sort numerically. Filter by minimum sample, season, position, or 2027 board.</p>
+          <p class="text-xs text-slate-600 mt-1">Click any column header to sort numerically. Filter by position, season, conference, grade, min sample, or 2027 board.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <select id="pff-upload-season" class="bg-white border border-blue-200 rounded-full px-3.5 py-2 text-xs font-bold text-[#003B71]">
@@ -547,7 +605,7 @@
               <option value="2021">2021</option>
               <option value="2020">2020</option>
             </select>
-            <input id="pff-search" oninput="renderPffTab()" type="text" placeholder="Filter player or school..." class="bg-white border border-blue-200 rounded-full px-4 py-1.5 text-xs text-[#002c5f] w-48" />
+            <input id="pff-search" oninput="renderPffTab()" type="text" placeholder="Filter player or school..." class="bg-white border border-blue-200 rounded-full px-4 py-1.5 text-xs text-[#002c5f] w-44" />
             <select id="pff-pos" onchange="renderPffTab()" class="bg-white border border-blue-200 rounded-full px-3.5 py-1.5 text-xs font-bold text-[#003B71]">
               <option value="ALL">All Positions</option>
               <option value="WR">WR</option>
@@ -555,6 +613,10 @@
               <option value="TE">TE</option>
               <option value="QB">QB</option>
             </select>
+            <select id="pff-conf-filter" onchange="renderPffTab()" class="bg-white border border-blue-200 rounded-full px-3.5 py-1.5 text-xs font-bold text-[#003B71]">
+              <option value="ALL">All Conferences</option>
+            </select>
+            <input id="pff-min-grade" type="number" min="0" max="100" step="1" oninput="renderPffTab()" placeholder="Min grade" class="bg-white border border-blue-200 rounded-full px-3 py-1.5 text-xs font-bold text-[#003B71] w-24" />
             <input id="pff-min-sample" type="number" min="0" value="0" oninput="renderPffTab()" title="Min routes / attempts / games" placeholder="Min sample" class="bg-white border border-blue-200 rounded-full px-3 py-1.5 text-xs font-bold text-[#003B71] w-28" />
             <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-700 ml-1">
               <input id="pff-board-only" type="checkbox" onchange="renderPffTab()" class="rounded border-blue-300" />
@@ -797,8 +859,8 @@
     let mockRoundFilter = 0;
     let currentMockPicks = [];
     let currentProspectView = 'table';
+    let dbSeasonModes = {}; // year -> 'ignore' | 'include' | 'exclude'
 
-    // ==================== REPUTABLE DEFAULT DYNASTY MODEL WEIGHTS ====================
     const DEFAULT_MODEL_WEIGHTS = {
       WR: { capital: 35, efficiency: 30, breakout: 15, volume: 10, trend: 10 },
       RB: { capital: 40, efficiency: 25, breakout: 10, volume: 15, trend: 10 },
@@ -818,6 +880,33 @@
       volume: 'Volume / Share',
       trend: 'YoY Trend'
     };
+    const PILLAR_DOCS = {
+      capital: {
+        summary: 'Draft slot / pick-capital anchor normalized to 0–100.',
+        formula: 'clamp(100 - log2(pick + 1) * 12.2, 18, 99)',
+        notes: 'Uses your manual projected pick override if entered; otherwise derives a baseline from prospect rank.'
+      },
+      efficiency: {
+        summary: 'Role-specific PFF efficiency (YPRR, YCO/Att, or Pass Grade).',
+        formula: 'WR/TE: yprr/3.2 | RB: yco/4.2 | QB: (passGrade - 45) * 1.9',
+        notes: 'Blended with PFF offense/route/run grade when available; neutral fallback when missing.'
+      },
+      breakout: {
+        summary: 'Early-age college production bonus.',
+        formula: 'clamp(98 - (breakoutAge - 18.0) * 14, 25, 99)',
+        notes: 'Rewarding younger breakouts reduces cohort-age bias in dynasty evaluations.'
+      },
+      volume: {
+        summary: 'Market share / workload durability across the season.',
+        formula: 'dominator% scaled or sqrt(sample) * 4.2',
+        notes: 'Helps filter out low-snap outliers.'
+      },
+      trend: {
+        summary: 'Year-over-year change in primary PFF facet metric.',
+        formula: 'clamp(60 + yoyDelta * 22, 20, 98)',
+        notes: 'Requires at least two seasons of PFF data for the player.'
+      }
+    };
 
     let modelWeights = loadJSON(STORAGE_KEYS.modelWeights, JSON.parse(JSON.stringify(DEFAULT_MODEL_WEIGHTS)));
     let modelLabPos = 'WR';
@@ -829,9 +918,7 @@
         .replace(/[^a-z0-9]/g, '')
         .trim();
     }
-
     function clamp(v, lo = 0, hi = 100) { return Math.max(lo, Math.min(hi, v)); }
-
     function scoreToTier(s) {
       if (s >= 80) return 'S';
       if (s >= 70) return 'A';
@@ -839,7 +926,6 @@
       if (s >= 46) return 'C';
       return 'D';
     }
-
     function getNormalizedWeights(pos) {
       const w = modelWeights[pos] || DEFAULT_MODEL_WEIGHTS.WR;
       const sum = Object.values(w).reduce((a, b) => a + Number(b || 0), 0) || 1;
@@ -856,12 +942,10 @@
       const pf = p.pff || {};
       const nw = getNormalizedWeights(p.pos);
 
-      // 1. Draft Capital (uses user override pick if entered, else rank-implied baseline)
       const capNum = parseFloat(p.draftCap);
       const effectivePick = (!isNaN(capNum) && capNum > 0) ? capNum : (8 + (p.rank - 1) * 5.2);
       const capitalScore = clamp(Math.round(100 - Math.log2(effectivePick + 1) * 12.2), 18, 99);
 
-      // 2. PFF Efficiency (0–100 from position-specific primary PFF metric)
       let efficiencyScore = clamp(Math.round(82 - (p.rank - 1) * 1.4), 30, 92);
       if (p.pos === 'WR' || p.pos === 'TE') {
         const yprr = parseFloat(p.yprr) || parseFloat(pf.latestYprr) || parseFloat(pf.peakYprr);
@@ -878,19 +962,16 @@
         if (!isNaN(pGrade) && pGrade > 0) efficiencyScore = clamp(Math.round((pGrade - 45) * 1.9), 20, 99);
       }
 
-      // 3. Age / Breakout
       const bo = parseFloat(p.breakoutAge);
       const breakoutScore = (!isNaN(bo) && bo > 0)
         ? clamp(Math.round(98 - (bo - 18.0) * 14), 25, 99)
         : clamp(Math.round(80 - (p.rank - 1) * 1.1), 35, 88);
 
-      // 4. Volume / Share
       const dom = parseFloat(p.dominator);
       let volumeScore = (!isNaN(dom) && dom > 0)
         ? clamp(Math.round((dom / 35) * 88 + 8), 20, 99)
         : (pf.latestVolume > 0 ? clamp(Math.round(Math.min(95, 35 + Math.sqrt(pf.latestVolume) * 4.2)), 25, 95) : clamp(Math.round(76 - (p.rank - 1) * 1.1), 30, 86));
 
-      // 5. YoY Trend
       let trendScore = 55;
       if (pf.yoyDelta !== null && pf.yoyDelta !== undefined && !isNaN(pf.yoyDelta)) {
         trendScore = clamp(Math.round(60 + pf.yoyDelta * 22), 20, 98);
@@ -912,6 +993,21 @@
         yoyTrend: pf.yoyDelta ?? null,
         pffSummary: pf.summary || 'No PFF match yet'
       };
+    }
+
+    function openPillarDoc(key) {
+      const doc = PILLAR_DOCS[key];
+      if (!doc) return;
+      document.getElementById('bd-title').textContent = `${PILLAR_LABELS[key]} — Metric Definition`;
+      document.getElementById('bd-sub').textContent = doc.summary;
+      document.getElementById('bd-body').innerHTML = `
+        <div class="p-3.5 rounded-2xl bg-blue-50/90 border border-blue-200 space-y-2">
+          <p class="text-[11px] font-bold uppercase text-slate-500">Formula</p>
+          <pre class="bg-white border border-blue-200 rounded-xl p-3 font-mono text-xs text-[#002c5f] whitespace-pre-wrap">${doc.formula}</pre>
+          <p class="text-xs text-slate-700"><strong>Notes:</strong> ${doc.notes}</p>
+        </div>
+      `;
+      document.getElementById('breakdown-modal').classList.remove('hidden');
     }
 
     function toggleModelLab() {
@@ -938,13 +1034,16 @@
       document.getElementById('model-lab-rationale').textContent = MODEL_RATIONALE[modelLabPos] || '';
       document.getElementById('model-lab-sliders').innerHTML = Object.keys(PILLAR_LABELS).map(key => {
         const pct = Math.round(nw[key] * 100);
+        const doc = PILLAR_DOCS[key];
         return `
-          <div class="bg-blue-50/90 border border-blue-200 rounded-2xl p-3 space-y-1.5">
-            <div class="flex items-center justify-between text-[11px]">
-              <span class="font-bold text-[#002c5f]">${PILLAR_LABELS[key]}</span>
-              <span class="font-extrabold text-[#0057B8]">${pct}%</span>
+          <div class="bg-blue-50/90 border border-blue-200 rounded-2xl p-3 space-y-1.5 min-w-0">
+            <div class="flex items-center justify-between gap-1 text-[11px]">
+              <span class="font-bold text-[#002c5f] truncate">${PILLAR_LABELS[key]}</span>
+              <span class="font-extrabold text-[#0057B8] shrink-0">${pct}%</span>
             </div>
+            <p class="text-[10px] text-slate-600 leading-snug">${doc.summary}</p>
             <input type="range" min="0" max="60" step="5" value="${w[key]}" oninput="updateModelWeight('${key}', this.value)" class="w-full accent-[#0057B8] cursor-pointer" />
+            <button type="button" onclick="openPillarDoc('${key}')" class="text-[10px] font-bold text-[#0057B8] hover:underline">ⓘ How it works</button>
           </div>
         `;
       }).join('');
@@ -1569,7 +1668,7 @@
       }).join('');
     }
 
-    // ==================== PROSPECT MODEL DB ====================
+    // ==================== PROSPECT MODEL + HISTORICAL DB ====================
     const TIER_ORDER = { S: 1, A: 2, B: 3, C: 4, D: 5 };
     const TIER_STYLES = {
       S: 'bg-amber-100 text-amber-800 border-amber-300',
@@ -1598,14 +1697,16 @@
 
     function setProspectView(view) {
       currentProspectView = view;
-      document.getElementById('pview-table').className = view === 'table'
-        ? 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#0057B8] text-white transition'
-        : 'px-3.5 py-1.5 rounded-full text-xs font-bold text-[#003B71] hover:bg-white/70 transition';
-      document.getElementById('pview-grid').className = view === 'grid'
-        ? 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#0057B8] text-white transition'
-        : 'px-3.5 py-1.5 rounded-full text-xs font-bold text-[#003B71] hover:bg-white/70 transition';
+      ['table', 'grid', 'database'].forEach(v => {
+        const btn = document.getElementById(`pview-${v}`);
+        if (!btn) return;
+        btn.className = v === view
+          ? 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#0057B8] text-white transition'
+          : 'px-3.5 py-1.5 rounded-full text-xs font-bold text-[#003B71] hover:bg-white/70 transition';
+      });
       document.getElementById('prospect-table-view').classList.toggle('hidden', view !== 'table');
       document.getElementById('prospect-grid-view').classList.toggle('hidden', view !== 'grid');
+      document.getElementById('prospect-database-view').classList.toggle('hidden', view !== 'database');
       renderProspectCurrentView();
     }
 
@@ -1630,7 +1731,91 @@
     function renderProspectCurrentView() {
       renderProspectTierSummary();
       if (currentProspectView === 'grid') render2x2Grid();
+      else if (currentProspectView === 'database') renderHistoricalDatabase();
       else renderProspectDb();
+    }
+
+    function getHistoricalPool() {
+      const all = [];
+      ['passing', 'receiving', 'rushing'].forEach(facet => {
+        (pffStore[facet] || []).forEach((r, idx) => {
+          const pos = r.position === 'HB' ? 'RB' : (r.position || (facet === 'passing' ? 'QB' : facet === 'rushing' ? 'RB' : 'WR'));
+          const eff = facet === 'receiving' ? (r.yprr ?? '—') : facet === 'rushing' ? (r.yco_attempt ?? '—') : (r.grades_pass ?? '—');
+          const sample = facet === 'receiving' ? (r.routes ?? r.player_game_count ?? '—') : (r.attempts ?? r.player_game_count ?? '—');
+          all.push({
+            id: `pff-${facet}-${r.season}-${normName(r.player)}-${idx}`,
+            name: r.player || 'Unknown',
+            pos,
+            school: r.team_name || '—',
+            season: String(r.season || ''),
+            isHistorical: Number(r.season || 2026) < 2026,
+            grade: r.grades_offense ?? '—',
+            eff,
+            sample,
+            raw: r
+          });
+        });
+      });
+      return all;
+    }
+
+    function resetSeasonModes() {
+      dbSeasonModes = {};
+      renderHistoricalDatabase();
+    }
+
+    function renderHistoricalDatabase() {
+      const chipsEl = document.getElementById('db-season-chips');
+      const tbody = document.getElementById('db-hist-tbody');
+      if (!chipsEl || !tbody) return;
+
+      chipsEl.innerHTML = SEASONS.map(yr => {
+        const mode = dbSeasonModes[yr] || 'ignore';
+        const label = mode === 'include' ? `${yr} (+)` : mode === 'exclude' ? `${yr} (−)` : yr;
+        return `<button type="button" onclick="cycleSeasonMode('${yr}')" class="season-chip ${mode}">${label}</button>`;
+      }).join('');
+
+      const mergeHist = Boolean(document.getElementById('db-merge-historical')?.checked);
+      const q = (document.getElementById('prospect-search')?.value || '').trim().toLowerCase();
+      const inc = new Set(Object.entries(dbSeasonModes).filter(([, m]) => m === 'include').map(([y]) => y));
+      const exc = new Set(Object.entries(dbSeasonModes).filter(([, m]) => m === 'exclude').map(([y]) => y));
+
+      const rows = getHistoricalPool().filter(r => {
+        if (!mergeHist && r.isHistorical) return false;
+        if (prospectPosFilter !== 'ALL' && r.pos !== prospectPosFilter) return false;
+        if (inc.size > 0 && !inc.has(r.season)) return false;
+        if (exc.has(r.season)) return false;
+        if (q && !`${r.name} ${r.school}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-slate-500">No historical rows match your year/position filters.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.slice(0, 250).map(r => {
+        const checked = compareIds.has(r.id) ? 'checked' : '';
+        return `
+          <tr class="hover:bg-blue-50/70">
+            <td class="py-2 px-3"><input type="checkbox" ${checked} onchange="toggleCompareId('${r.id}')" class="rounded border-blue-300" /></td>
+            <td class="py-2 px-3 font-bold text-[#002c5f]">${r.name}</td>
+            <td class="py-2 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${POS_STYLES[r.pos] || 'bg-slate-600 text-white'}">${r.pos}</span></td>
+            <td class="py-2 px-3 text-slate-600">${r.school}</td>
+            <td class="py-2 px-3 font-mono font-bold">${r.season}</td>
+            <td class="py-2 px-3 text-[10px] font-bold ${r.isHistorical ? 'text-amber-700' : 'text-emerald-700'}">${r.isHistorical ? 'Historical' : '2026'}</td>
+            <td class="py-2 px-3 font-mono">${r.grade}</td>
+            <td class="py-2 px-3 font-mono">${r.eff}</td>
+            <td class="py-2 px-3 font-mono">${r.sample}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function cycleSeasonMode(yr) {
+      const cur = dbSeasonModes[yr] || 'ignore';
+      dbSeasonModes[yr] = cur === 'ignore' ? 'include' : cur === 'include' ? 'exclude' : 'ignore';
+      renderHistoricalDatabase();
     }
 
     function updateProspectField(id, field, val) {
@@ -1714,7 +1899,7 @@
 
         return `
           <tr class="hover:bg-blue-50/80 transition ${isChecked ? 'bg-blue-100/60' : ''}">
-            <td class="py-2.5 px-3 text-center"><input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleCompareProspect('${p.id}')" class="rounded border-blue-300 text-[#0057B8]" /></td>
+            <td class="py-2.5 px-3 text-center"><input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleCompareId('${p.id}')" class="rounded border-blue-300 text-[#0057B8]" /></td>
             <td class="py-2.5 px-3 font-mono font-extrabold text-[#0057B8]">#${p.modelRank} ${deltaBadge}</td>
             <td class="py-2.5 px-3 font-mono font-semibold text-slate-500">#${p.rank}</td>
             <td class="py-2.5 px-3"><span class="rounded-full px-2.5 py-0.5 text-[11px] font-extrabold border ${TIER_STYLES[p.modelTier]}">${p.modelTier}</span></td>
@@ -1775,55 +1960,50 @@
       const xVals = items.map(i => i.xVal), yVals = items.map(i => i.yVal);
       const minX = Math.min(...xVals), maxX = Math.max(...xVals);
       const minY = Math.min(...yVals), maxY = Math.max(...yVals);
-      const padX = (maxX - minX) * 0.12 || 1;
-      const padY = (maxY - minY) * 0.12 || 1;
+      const padX = (maxX - minX) * 0.14 || 1;
+      const padY = (maxY - minY) * 0.14 || 1;
       const domMinX = minX - padX, domMaxX = maxX + padX;
       const domMinY = minY - padY, domMaxY = maxY + padY;
 
-      const W = 720, H = 430, PL = 62, PR = 32, PT = 28, PB = 52;
+      const W = 760, H = 440, PL = 68, PR = 32, PT = 30, PB = 54;
       const cw = W - PL - PR, ch = H - PT - PB;
 
-      const scaleX = v => {
-        const t = (v - domMinX) / (domMaxX - domMinX);
-        return PL + (invertX ? (1 - t) : t) * cw;
-      };
-      const scaleY = v => {
-        const t = (v - domMinY) / (domMaxY - domMinY);
-        return PT + (invertY ? t : (1 - t)) * ch;
-      };
+      const scaleX = v => PL + (invertX ? (1 - (v - domMinX) / (domMaxX - domMinX)) : ((v - domMinX) / (domMaxX - domMinX))) * cw;
+      const scaleY = v => PT + (invertY ? ((v - domMinY) / (domMaxY - domMinY)) : (1 - (v - domMinY) / (domMaxY - domMinY))) * ch;
 
       const midX = PL + cw / 2;
       const midY = PT + ch / 2;
 
       const dotsSvg = items.map(p => {
-        const cx = scaleX(p.xVal).toFixed(1);
-        const cy = scaleY(p.yVal).toFixed(1);
+        const cx = clamp(scaleX(p.xVal), PL + 12, W - PR - 12).toFixed(1);
+        const cy = clamp(scaleY(p.yVal), PT + 14, H - PB - 12).toFixed(1);
         const color = TIER_HEX[p.modelTier] || '#0057B8';
         const last = p.name.split(' ').slice(-1)[0];
         return `
           <g class="cursor-pointer" onmouseenter="showGridHover('${p.id}', '${xKey}', ${p.xVal}, '${yKey}', ${p.yVal})" onclick="openBreakdownModal('${p.id}')">
-            <circle cx="${cx}" cy="${cy}" r="9" fill="${color}" fill-opacity="0.92" stroke="#ffffff" stroke-width="2.5"></circle>
-            <text x="${cx}" y="${Number(cy) - 13}" text-anchor="middle" font-size="10" font-weight="700" fill="#002c5f">${last}</text>
+            <circle cx="${cx}" cy="${cy}" r="8" fill="${color}" fill-opacity="0.92" stroke="#ffffff" stroke-width="2"></circle>
+            <text x="${cx}" y="${Number(cy) - 11}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#002c5f">${last}</text>
           </g>
         `;
       }).join('');
 
       container.innerHTML = `
-        <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto">
-          <rect x="${midX}" y="${PT}" width="${cw/2}" height="${ch/2}" rx="12" fill="rgba(16,185,129,0.10)" />
-          <rect x="${PL}" y="${PT}" width="${cw/2}" height="${ch/2}" rx="12" fill="rgba(0,87,184,0.06)" />
-          <rect x="${midX}" y="${midY}" width="${cw/2}" height="${ch/2}" rx="12" fill="rgba(245,158,11,0.06)" />
-          <rect x="${PL}" y="${midY}" width="${cw/2}" height="${ch/2}" rx="12" fill="rgba(100,116,139,0.05)" />
-          <text x="${W - PR - 12}" y="${PT + 20}" text-anchor="end" font-size="10" font-weight="800" fill="#047857">ELITE QUADRANT</text>
-          <text x="${PL + 12}" y="${PT + 20}" text-anchor="start" font-size="10" font-weight="700" fill="#0057B8">HIGH CEILING</text>
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto block">
+          <defs><clipPath id="quadClip"><rect x="${PL}" y="${PT}" width="${cw}" height="${ch}" rx="12" /></clipPath></defs>
+          <rect x="${midX}" y="${PT}" width="${cw/2}" height="${ch/2}" fill="rgba(16,185,129,0.10)" />
+          <rect x="${PL}" y="${PT}" width="${cw/2}" height="${ch/2}" fill="rgba(0,87,184,0.06)" />
+          <rect x="${midX}" y="${midY}" width="${cw/2}" height="${ch/2}" fill="rgba(245,158,11,0.06)" />
+          <rect x="${PL}" y="${midY}" width="${cw/2}" height="${ch/2}" fill="rgba(100,116,139,0.05)" />
+          <text x="${W - PR - 12}" y="${PT + 18}" text-anchor="end" font-size="10" font-weight="800" fill="#047857">ELITE QUADRANT</text>
+          <text x="${PL + 12}" y="${PT + 18}" text-anchor="start" font-size="10" font-weight="700" fill="#0057B8">HIGH CEILING</text>
           <text x="${W - PR - 12}" y="${H - PB - 10}" text-anchor="end" font-size="10" font-weight="700" fill="#b45309">HIGH VOLUME / VALUE</text>
           <text x="${PL + 12}" y="${H - PB - 10}" text-anchor="start" font-size="10" font-weight="700" fill="#64748b">DEVELOPMENTAL</text>
           <line x1="${midX}" y1="${PT}" x2="${midX}" y2="${H - PB}" stroke="#0057B8" stroke-dasharray="5,5" stroke-opacity="0.35" stroke-width="1.5" />
           <line x1="${PL}" y1="${midY}" x2="${W - PR}" y2="${midY}" stroke="#0057B8" stroke-dasharray="5,5" stroke-opacity="0.35" stroke-width="1.5" />
           <rect x="${PL}" y="${PT}" width="${cw}" height="${ch}" rx="12" fill="none" stroke="rgba(0,87,184,0.22)" stroke-width="1.5" />
-          <text x="${PL + cw/2}" y="${H - 14}" text-anchor="middle" font-size="12" font-weight="800" fill="#002c5f">${labelMap[xKey]}</text>
-          <text x="18" y="${PT + ch/2}" text-anchor="middle" font-size="12" font-weight="800" fill="#002c5f" transform="rotate(-90 18 ${PT + ch/2})">${labelMap[yKey]}</text>
-          ${dotsSvg}
+          <g clip-path="url(#quadClip)">${dotsSvg}</g>
+          <text x="${PL + cw/2}" y="${H - 14}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#002c5f">${labelMap[xKey]}</text>
+          <text x="18" y="${PT + ch/2}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#002c5f" transform="rotate(-90 18 ${PT + ch/2})">${labelMap[yKey]}</text>
         </svg>
       `;
     }
@@ -1846,15 +2026,15 @@
       `;
     }
 
-    function toggleCompareProspect(id) {
+    function toggleCompareId(id) {
       if (compareIds.has(id)) compareIds.delete(id);
       else {
-        if (compareIds.size >= 4) { showToast('Max 4 prospects for comparison.', 'warning'); renderProspectDb(); return; }
+        if (compareIds.size >= 4) { showToast('Max 4 prospects for comparison.', 'warning'); renderProspectCurrentView(); return; }
         compareIds.add(id);
       }
       document.getElementById('compare-count-label').textContent = `${compareIds.size} selected`;
       document.getElementById('compare-btn').disabled = compareIds.size < 2;
-      renderProspectDb();
+      renderProspectCurrentView();
       if (!document.getElementById('compare-panel').classList.contains('hidden')) {
         if (compareIds.size < 2) document.getElementById('compare-panel').classList.add('hidden');
         else renderCompareGrid();
@@ -1870,27 +2050,49 @@
       document.getElementById('compare-count-label').textContent = '0 selected';
       document.getElementById('compare-btn').disabled = true;
       document.getElementById('compare-panel').classList.add('hidden');
-      renderProspectDb();
+      renderProspectCurrentView();
     }
     function renderCompareGrid() {
       const enriched = getEnrichedProspects();
-      const items = [...compareIds].map(id => enriched.find(p => p.id === id)).filter(Boolean);
-      document.getElementById('compare-grid').innerHTML = items.map(p => `
-        <div class="bg-blue-50/90 border border-blue-200 rounded-2xl p-4 space-y-2">
-          <div class="flex items-start justify-between gap-2">
-            <div><p class="text-sm font-extrabold text-[#002c5f]">${p.name}</p><p class="text-[11px] text-slate-500">${p.pos} • ${p.school} • Mdl #${p.modelRank}</p></div>
-            <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold border ${TIER_STYLES[p.modelTier]}">${p.modelTier}</span>
+      const histPool = getHistoricalPool();
+      const items = [...compareIds].map(id => {
+        const p = enriched.find(x => x.id === id);
+        if (p) return p;
+        const h = histPool.find(x => x.id === id);
+        if (!h) return null;
+        return {
+          id: h.id, name: h.name, pos: h.pos, school: h.school, modelRank: '—',
+          modelScore: '—', modelTier: 'B',
+          pillars: { capital: '—', efficiency: h.eff, breakout: '—', volume: h.sample, trend: '—' },
+          pff: { latestSeason: h.season, latestGrade: h.grade, latestVolume: h.sample, summary: `${h.season} PFF` }
+        };
+      }).filter(Boolean);
+
+      document.getElementById('compare-grid').innerHTML = items.map(p => {
+        const pf = p.pff || {};
+        return `
+          <div class="bg-blue-50/90 border border-blue-200 rounded-2xl p-4 space-y-2 min-w-0">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0"><p class="text-sm font-extrabold text-[#002c5f] truncate">${p.name}</p><p class="text-[11px] text-slate-500 truncate">${p.pos} • ${p.school} • Mdl #${p.modelRank}</p></div>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold border ${TIER_STYLES[p.modelTier]} shrink-0">${p.modelTier}</span>
+            </div>
+            <div class="space-y-1 text-xs">
+              <div class="flex justify-between"><span class="text-slate-500">Model Score</span><span class="font-bold text-emerald-700">${p.modelScore}</span></div>
+              <div class="flex justify-between"><span class="text-slate-500">Capital</span><span class="font-bold text-[#002c5f]">${p.pillars.capital}</span></div>
+              <div class="flex justify-between"><span class="text-slate-500">PFF Efficiency</span><span class="font-bold text-[#002c5f]">${p.pillars.efficiency}</span></div>
+              <div class="flex justify-between"><span class="text-slate-500">Age / Breakout</span><span class="font-bold text-[#002c5f]">${p.pillars.breakout}</span></div>
+              <div class="flex justify-between"><span class="text-slate-500">Volume / Share</span><span class="font-bold text-[#002c5f]">${p.pillars.volume}</span></div>
+              <div class="flex justify-between"><span class="text-slate-500">YoY Trend</span><span class="font-bold text-[#0057B8]">${p.pillars.trend}</span></div>
+            </div>
+            <div class="pt-2 border-t border-blue-200/80 space-y-1 text-[11px]">
+              <p class="font-extrabold uppercase text-[#003B71]">Season Stats (${pf.latestSeason || '—'})</p>
+              <div class="flex justify-between"><span class="text-slate-500">Off Grade</span><span class="font-mono font-bold">${pf.latestGrade || '—'}</span></div>
+              <div class="flex justify-between"><span class="text-slate-500">Peak Grade</span><span class="font-mono font-bold">${pf.peakGrade || '—'}</span></div>
+              <div class="flex justify-between"><span class="text-slate-500">Sample</span><span class="font-mono font-bold">${pf.latestVolume ?? '—'}</span></div>
+            </div>
           </div>
-          <div class="space-y-1 text-xs">
-            <div class="flex justify-between"><span class="text-slate-500">Model Score</span><span class="font-bold text-emerald-700">${p.modelScore}</span></div>
-            <div class="flex justify-between"><span class="text-slate-500">Capital</span><span class="font-bold text-[#002c5f]">${p.pillars.capital}</span></div>
-            <div class="flex justify-between"><span class="text-slate-500">PFF Efficiency</span><span class="font-bold text-[#002c5f]">${p.pillars.efficiency}</span></div>
-            <div class="flex justify-between"><span class="text-slate-500">Age / Breakout</span><span class="font-bold text-[#002c5f]">${p.pillars.breakout}</span></div>
-            <div class="flex justify-between"><span class="text-slate-500">Volume / Share</span><span class="font-bold text-[#002c5f]">${p.pillars.volume}</span></div>
-            <div class="flex justify-between"><span class="text-slate-500">YoY Trend</span><span class="font-bold text-[#0057B8]">${p.pillars.trend}</span></div>
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     function openCsvImportModal() { document.getElementById('csv-modal').classList.remove('hidden'); }
@@ -1929,7 +2131,7 @@
       showToast('Exported 2027_prospect_model.csv', 'success');
     }
 
-    // ==================== PFF ANALYTICS (AUTO-JOIN + SORTING) ====================
+    // ==================== PFF ANALYTICS ====================
     const PFF_FACET_COLS = {
       passing: ['season', 'player', 'position', 'team_name', 'player_game_count', 'attempts', 'yards', 'touchdowns', 'grades_offense', 'grades_pass', 'big_time_throws', 'turnover_worthy_plays', 'avg_depth_of_target'],
       receiving: ['season', 'player', 'position', 'team_name', 'player_game_count', 'routes', 'targets', 'receptions', 'yards', 'touchdowns', 'yprr', 'avg_depth_of_target', 'grades_offense', 'grades_pass_route', 'contested_catch_rate', 'drop_rate', 'avoided_tackles', 'epa'],
@@ -1971,6 +2173,21 @@
       return m ? m[1] : fallback;
     }
 
+    function populatePffConferenceSelect() {
+      const sel = document.getElementById('pff-conf-filter');
+      if (!sel) return;
+      const cur = sel.value || 'ALL';
+      const confs = new Set();
+      ['passing', 'receiving', 'rushing'].forEach(f => {
+        (pffStore[f] || []).forEach(r => {
+          const c = r.conference || r.conf || '';
+          if (c) confs.add(c);
+        });
+      });
+      sel.innerHTML = '<option value="ALL">All Conferences</option>' + [...confs].sort().map(c => `<option value="${c}">${c}</option>`).join('');
+      if ([...confs].includes(cur)) sel.value = cur;
+    }
+
     function handlePffFileUpload(e) {
       const files = [...(e.target.files || [])];
       if (!files.length) return;
@@ -1995,6 +2212,7 @@
           const preferred = PFF_FACET_COLS[facet].filter(c => avail.includes(c));
           if (preferred.length) pffActiveCols[facet] = preferred;
 
+          populatePffConferenceSelect();
           syncPffFeaturesToModel(false);
           renderPffFacetButtons();
           if (activePffFacet === 'yoy') renderPoyComparison();
@@ -2141,6 +2359,9 @@
       const seasonFilter = document.getElementById('pff-season-filter')?.value || 'ALL';
       const q = (document.getElementById('pff-search')?.value || '').trim().toLowerCase();
       const pos = document.getElementById('pff-pos')?.value || 'ALL';
+      const conf = document.getElementById('pff-conf-filter')?.value || 'ALL';
+      const minGradeRaw = document.getElementById('pff-min-grade')?.value;
+      const minGrade = minGradeRaw === '' ? null : Number(minGradeRaw);
       const minSample = Number(document.getElementById('pff-min-sample')?.value) || 0;
       const boardOnly = Boolean(document.getElementById('pff-board-only')?.checked);
       const boardNames = new Set(ROOKIE_RANKINGS_2027.map(r => normName(r.name)));
@@ -2149,6 +2370,8 @@
       let filtered = rows.filter(r => {
         if (seasonFilter !== 'ALL' && String(r.season) !== seasonFilter) return false;
         if (pos !== 'ALL' && r.position !== pos) return false;
+        if (conf !== 'ALL' && (r.conference || r.conf || '') !== conf) return false;
+        if (minGrade !== null && !isNaN(minGrade) && (parseFloat(r.grades_offense) || 0) < minGrade) return false;
         if (boardOnly && !boardNames.has(normName(r.player))) return false;
         if (minSample > 0 && (parseFloat(r[sampleField] || r.player_game_count || 0) < minSample)) return false;
         if (q && !`${r.player || ''} ${r.team_name || ''}`.toLowerCase().includes(q)) return false;
@@ -2275,22 +2498,31 @@
 
     async function loadCommittedPffData() {
       try {
-        const manifestRes = await fetch('data/pff/manifest.json', { cache: 'no-store' });
+        const manifestRes = await fetch('./data/pff/manifest.json', { cache: 'no-store' });
         if (!manifestRes.ok) return;
-        const files = await manifestRes.json();
-        if (!Array.isArray(files) || files.length === 0) return;
+        const manifest = await manifestRes.json();
+        const files = Array.isArray(manifest) ? manifest : (Array.isArray(manifest?.files) ? manifest.files : []);
+        if (!files.length) return;
 
         let loadedFiles = 0;
         await Promise.all(files.map(async (entry) => {
-          const { facet, season, path } = entry;
-          if (!facet || !path || !pffStore[facet]) return;
-          const res = await fetch(path);
+          const path = typeof entry === 'string' ? entry : entry.path;
+          if (!path) return;
+          const facet = (typeof entry === 'object' && entry.facet)
+            ? entry.facet
+            : (path.includes('passing') ? 'passing' : path.includes('rushing') ? 'rushing' : 'receiving');
+          const season = (typeof entry === 'object' && entry.season)
+            ? String(entry.season)
+            : detectSeasonFromFilename(path, '2026');
+          if (!pffStore[facet]) return;
+
+          const res = await fetch(path.startsWith('./') || path.startsWith('data/') ? path : `./data/pff/${path}`);
           if (!res.ok) return;
           const text = await res.text();
           const parsed = parseSimpleCsv(text);
           if (!parsed.length) return;
 
-          const stamped = parsed.map(r => ({ ...r, season: r.season || String(season) }));
+          const stamped = parsed.map(r => ({ ...r, season: r.season || season }));
           pffStore[facet] = pffStore[facet]
             .filter(existing => String(existing.season) !== String(season))
             .concat(stamped);
@@ -2302,6 +2534,7 @@
         }));
 
         if (loadedFiles > 0) {
+          populatePffConferenceSelect();
           syncPffFeaturesToModel(false);
           renderPffFacetButtons();
           renderPffColToggles();
