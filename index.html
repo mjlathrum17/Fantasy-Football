@@ -1,28 +1,26 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FF Tool v1.8 — All 3 No D Dynasty Edition</title>
-  <!-- Tailwind CSS -->
+  <title>FF Tool v1.9 — All 3 No D Dynasty Edition</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <script>
     tailwind.config = {
-      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: { sans: ['Inter', 'sans-serif'] },
           colors: {
-            surface: {
-              950: '#090d16',
-              900: '#0f1623',
-              800: '#161f32',
-              700: '#1e2a42',
+            mayo: {
+              deep: '#002c5f',
+              navy: '#003B71',
+              blue: '#0057B8',
+              bright: '#1d74d6',
+              ice: '#eaf3fc'
             }
           }
         }
@@ -31,74 +29,138 @@
   </script>
   <style>
     body {
-      background-color: #090d16;
-      color: #e2e8f0;
+      background: linear-gradient(145deg, #002c5f 0%, #003B71 45%, #0057B8 100%);
+      background-attachment: fixed;
+      color: #0f2942;
       font-family: 'Inter', sans-serif;
     }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #0f1623; }
-    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #475569; }
-    .panel {
-      background: rgba(15, 22, 35, 0.9);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(148, 163, 184, 0.14);
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: rgba(0, 44, 95, 0.25); }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.55); }
+
+    /* Frosted Glass Panels */
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow: 0 12px 32px rgba(0, 28, 61, 0.22);
+    }
+    .glass-header {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.7);
+      box-shadow: 0 6px 24px rgba(0, 28, 61, 0.18);
+    }
+    .player-row {
+      background: linear-gradient(90deg, rgba(224, 239, 255, 0.92) 0%, rgba(240, 247, 255, 0.9) 100%);
+      border: 1px solid rgba(0, 87, 184, 0.14);
+      border-radius: 9999px;
+      transition: all 0.16s ease;
+    }
+    .player-row:hover {
+      background: linear-gradient(90deg, rgba(207, 230, 255, 0.98) 0%, rgba(232, 243, 255, 0.98) 100%);
+      border-color: rgba(0, 87, 184, 0.42);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 14px rgba(0, 59, 113, 0.12);
+    }
+    .pick-pill {
+      background: linear-gradient(90deg, rgba(232, 243, 255, 0.95) 0%, rgba(246, 250, 255, 0.95) 100%);
+      border: 1px solid rgba(0, 87, 184, 0.18);
+      border-radius: 9999px;
+      min-height: 40px;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      text-align: left;
+      padding: 0 16px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #003B71;
+      transition: all 0.15s ease;
+    }
+    .pick-pill.traded {
+      background: linear-gradient(90deg, rgba(255, 235, 238, 0.95) 0%, rgba(255, 245, 247, 0.95) 100%);
+      border-color: rgba(225, 29, 72, 0.28);
+      color: #9f1239;
+    }
+    .pick-pill.locked {
+      background: linear-gradient(90deg, rgba(254, 243, 199, 0.95) 0%, rgba(255, 251, 235, 0.95) 100%);
+      border-color: rgba(217, 119, 6, 0.3);
+      color: #92400e;
+    }
+    .pick-pill.future {
+      background: linear-gradient(90deg, rgba(226, 232, 240, 0.88) 0%, rgba(241, 245, 249, 0.92) 100%);
+      border-color: rgba(71, 85, 105, 0.22);
+      color: #334155;
+    }
+
+    .nav-tab {
+      color: #334155;
+    }
+    .nav-tab:hover {
+      background: rgba(0, 87, 184, 0.08);
+      color: #003B71;
     }
     .nav-tab.active {
-      background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+      background: linear-gradient(135deg, #0057B8 0%, #1d74d6 100%);
       color: #ffffff;
-      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+      box-shadow: 0 6px 16px rgba(0, 87, 184, 0.35);
     }
+
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(5px); }
       to { opacity: 1; transform: translateY(0); }
     }
     .animate-fade { animation: fadeIn 0.2s ease-out; }
     .sortable-th { cursor: pointer; user-select: none; }
-    .sortable-th:hover { color: #e2e8f0; }
+    .sortable-th:hover { color: #003B71; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+<body class="min-h-screen flex flex-col antialiased selection:bg-blue-200 selection:text-blue-900">
 
   <!-- Toast Container -->
   <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 pointer-events-none"></div>
 
   <!-- Header -->
-  <header class="sticky top-0 z-40 panel border-b border-slate-800/90">
+  <header class="sticky top-0 z-40 glass-header">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
         <!-- Brand -->
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-emerald-500 flex items-center justify-center shadow-lg shadow-indigo-500/20">
-              <span class="text-white font-black text-sm">FF</span>
+            <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#0057B8] to-[#00a3a6] flex items-center justify-center shadow-lg shadow-blue-900/25">
+              <span class="text-white font-black text-sm tracking-tight">FF</span>
             </div>
             <div>
-              <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white flex items-center gap-2">
+              <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-[#002c5f] flex items-center gap-2">
                 All 3 No D Dynasty 🏈
-                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">v1.8</span>
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#0057B8]/12 text-[#0057B8] border border-[#0057B8]/25">v1.9</span>
               </h1>
-              <p class="text-[11px] text-slate-400">League ID: <span class="font-mono text-slate-300">1312192672621936640</span> • 12-Team 1QB • Linear 3-Rd</p>
+              <p class="text-[11px] text-slate-500 font-medium">League ID: <span class="font-mono text-slate-700">1312192672621936640</span> • 12-Team 1QB • Linear 3-Rd</p>
             </div>
           </div>
-          <button onclick="openOwnershipModal()" class="md:hidden px-2.5 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold">
+          <button onclick="openOwnershipModal()" class="md:hidden px-3 py-1.5 rounded-full bg-amber-400/25 border border-amber-500/40 text-amber-800 text-xs font-bold">
             Edit Picks
           </button>
         </div>
 
         <!-- Tabs -->
-        <nav class="flex items-center gap-1 overflow-x-auto pb-1 md:pb-0">
-          <button data-tab="myteam" onclick="switchTab('myteam')" class="nav-tab active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white whitespace-nowrap transition">1. My Team & Lineup</button>
-          <button data-tab="mock" onclick="switchTab('mock')" class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white whitespace-nowrap transition">2. 2027 Mock Draft</button>
-          <button data-tab="prospects" onclick="switchTab('prospects')" class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white whitespace-nowrap transition">3. Prospect Database</button>
+        <nav class="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0">
+          <button data-tab="myteam" onclick="switchTab('myteam')" class="nav-tab active px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition">1. My Team & Lineup</button>
+          <button data-tab="mock" onclick="switchTab('mock')" class="nav-tab px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition">2. 2027 Mock Draft</button>
+          <button data-tab="prospects" onclick="switchTab('prospects')" class="nav-tab px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition">3. Prospect Database</button>
         </nav>
 
         <!-- Actions -->
         <div class="hidden md:flex items-center gap-2">
-          <button onclick="syncLiveLeagueFromSleeper(true)" id="sync-names-btn" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-semibold transition">
+          <button onclick="syncLiveLeagueFromSleeper(true)" id="sync-names-btn" class="px-3.5 py-1.5 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold shadow-sm transition">
             Sync Live Sleeper
           </button>
-          <button onclick="openOwnershipModal()" class="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-xs font-semibold transition">
+          <button onclick="openOwnershipModal()" class="px-3.5 py-1.5 rounded-full bg-amber-400 hover:bg-amber-500 text-amber-950 text-xs font-bold shadow-sm transition">
             Edit 2027 Picks
           </button>
         </div>
@@ -112,41 +174,41 @@
     <!-- ==================== TAB 1: MY TEAM & LINEUP ==================== -->
     <section id="tab-myteam" class="tab-panel animate-fade space-y-6">
       <!-- Manager Switcher Bar -->
-      <div class="panel rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div class="glass-panel rounded-3xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div class="space-y-1">
-          <div class="flex flex-wrap items-center gap-2">
-            <h2 class="text-xl font-extrabold text-white" id="mt-team-name">Matt (mjlathrum17)</h2>
-            <span id="mt-slot-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">Locked Slot .01</span>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <h2 class="text-xl font-extrabold text-[#002c5f]" id="mt-team-name">Matt (mjlathrum17)</h2>
+            <span id="mt-slot-badge" class="text-[11px] font-bold px-3 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">Locked Slot .01</span>
           </div>
-          <p class="text-xs text-slate-400">Switch any manager to view their Starters, Bench, IR, Taxi, and exact 2027–2029 Picks.</p>
+          <p class="text-xs text-slate-600">Click any starter row to swap with an eligible player. Right panel shows your uniform draft pick stack.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <select id="manager-select" onchange="onSelectRoster(this.value)" class="bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-semibold text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
-          <button onclick="resetRosterLineup()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">Reset Lineup</button>
+          <select id="manager-select" onchange="onSelectRoster(this.value)" class="bg-white/95 border border-blue-200 rounded-full px-4 py-2 text-xs sm:text-sm font-bold text-[#002c5f] focus:outline-none focus:ring-2 focus:ring-[#0057B8]"></select>
+          <button onclick="resetRosterLineup()" class="px-4 py-2 rounded-full bg-blue-100 hover:bg-blue-200 text-[#003B71] text-xs font-bold transition">Reset Lineup</button>
         </div>
       </div>
 
       <!-- KPI Strip -->
       <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
-        <div class="panel rounded-2xl p-4">
-          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Roster Depth</p>
-          <p class="text-xl font-extrabold text-white mt-1" id="mt-depth-count">0 IDs</p>
-          <p class="text-[11px] text-slate-400 mt-0.5" id="mt-depth-sub">10 St • 0 BN • 0 IR • 0 Tx</p>
+        <div class="glass-panel rounded-3xl p-4">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Roster Depth</p>
+          <p class="text-xl font-extrabold text-[#002c5f] mt-1" id="mt-depth-count">0 IDs</p>
+          <p class="text-[11px] text-teal-700 font-semibold mt-0.5" id="mt-depth-sub">10 St • 0 BN • 0 IR • 0 Tx</p>
         </div>
-        <div class="panel rounded-2xl p-4">
-          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Lineup KTC</p>
-          <p class="text-xl font-extrabold text-indigo-300 mt-1" id="mt-ktc-total">0</p>
-          <p class="text-[11px] text-slate-400 mt-0.5" id="mt-ktc-delta">vs default: 0</p>
+        <div class="glass-panel rounded-3xl p-4">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Lineup KTC</p>
+          <p class="text-xl font-extrabold text-[#0057B8] mt-1" id="mt-ktc-total">0</p>
+          <p class="text-[11px] text-slate-500 font-medium mt-0.5" id="mt-ktc-delta">vs default: 0</p>
         </div>
-        <div class="panel rounded-2xl p-4">
-          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">2027 Picks Owned</p>
-          <p class="text-xl font-extrabold text-amber-300 mt-1" id="mt-picks-count">0</p>
-          <p class="text-[11px] text-slate-400 mt-0.5">Linear 3-Round Order</p>
+        <div class="glass-panel rounded-3xl p-4">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">2027 Picks Owned</p>
+          <p class="text-xl font-extrabold text-amber-600 mt-1" id="mt-picks-count">0</p>
+          <p class="text-[11px] text-slate-500 font-medium mt-0.5">Linear 3-Round Order</p>
         </div>
-        <div class="panel rounded-2xl p-4">
-          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">IDs Mapped</p>
-          <p class="text-xl font-extrabold text-emerald-300 mt-1" id="mt-resolved-count">0</p>
-          <p class="text-[11px] text-slate-400 mt-0.5">Saved in localStorage</p>
+        <div class="glass-panel rounded-3xl p-4">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">IDs Mapped</p>
+          <p class="text-xl font-extrabold text-emerald-600 mt-1" id="mt-resolved-count">0</p>
+          <p class="text-[11px] text-slate-500 font-medium mt-0.5">Saved in localStorage</p>
         </div>
       </div>
 
@@ -154,60 +216,60 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <!-- Left: Starters, Bench, IR, Taxi -->
         <div class="lg:col-span-8 space-y-5">
-          <!-- Starters (10 slots) -->
-          <div class="panel rounded-2xl p-5 space-y-3">
-            <div class="flex items-center justify-between">
-              <h3 class="text-sm font-extrabold uppercase tracking-wider text-white">Starting Lineup (10)</h3>
-              <span class="text-[11px] text-slate-400">QB • 2RB • 2WR • TE • 4FLEX</span>
+          <!-- Starters (10 slots — Click row to swap, name shown ONCE) -->
+          <div class="glass-panel rounded-3xl p-5 space-y-3">
+            <div class="flex items-center justify-between px-1">
+              <h3 class="text-sm font-extrabold uppercase tracking-wider text-[#002c5f]">Starting Lineup (10)</h3>
+              <span class="text-[11px] font-semibold text-[#0057B8]">Click any row to swap ⇄</span>
             </div>
-            <div id="starters-container" class="space-y-2"></div>
+            <div id="starters-container" class="space-y-2.5"></div>
           </div>
 
           <!-- Bench -->
-          <div class="panel rounded-2xl p-5 space-y-3">
-            <div class="flex items-center justify-between">
-              <h3 class="text-sm font-extrabold uppercase tracking-wider text-white">Bench (<span id="bn-count">0</span>)</h3>
-              <span class="text-[11px] text-slate-400">Click "Start" to promote</span>
+          <div class="glass-panel rounded-3xl p-5 space-y-3">
+            <div class="flex items-center justify-between px-1">
+              <h3 class="text-sm font-extrabold uppercase tracking-wider text-[#002c5f]">Bench (<span id="bn-count">0</span>)</h3>
+              <span class="text-[11px] text-slate-500 font-medium">Click row or "Start" to promote</span>
             </div>
-            <div id="bench-container" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5"></div>
+            <div id="bench-container" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
           </div>
 
-          <!-- IR & Taxi Side-by-Side Below Bench -->
+          <!-- IR & Taxi Side-by-Side -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-            <!-- Reserve / IR -->
-            <div class="panel rounded-2xl p-5 space-y-3">
-              <h3 class="text-sm font-extrabold uppercase tracking-wider text-rose-300">IR / Reserve (<span id="ir-count">0</span>)</h3>
-              <div id="ir-container" class="space-y-1.5"></div>
+            <div class="glass-panel rounded-3xl p-5 space-y-3">
+              <h3 class="text-sm font-extrabold uppercase tracking-wider text-rose-700">IR / Reserve (<span id="ir-count">0</span>)</h3>
+              <div id="ir-container" class="space-y-2"></div>
             </div>
-
-            <!-- Taxi Squad -->
-            <div class="panel rounded-2xl p-5 space-y-3">
-              <h3 class="text-sm font-extrabold uppercase tracking-wider text-amber-300">Taxi Squad (<span id="taxi-count">0</span>)</h3>
-              <div id="taxi-container" class="space-y-1.5"></div>
+            <div class="glass-panel rounded-3xl p-5 space-y-3">
+              <h3 class="text-sm font-extrabold uppercase tracking-wider text-amber-700">Taxi Squad (<span id="taxi-count">0</span>)</h3>
+              <div id="taxi-container" class="space-y-2"></div>
             </div>
           </div>
         </div>
 
-        <!-- Right: Draft Picks & Add 2027 Rookie -->
+        <!-- Right: Uniform Single-Column Draft Picks & Add 2027 Rookie -->
         <div class="lg:col-span-4 space-y-5">
-          <!-- Draft Picks -->
-          <div class="panel rounded-2xl p-5 space-y-3 border border-sky-500/20">
-            <h3 class="text-sm font-extrabold uppercase tracking-wider text-sky-300">Draft Picks (2027–2029)</h3>
-            <div id="picks-container" class="flex flex-wrap gap-1.5"></div>
+          <!-- Draft Picks (Single Column, Uniform Size, Left Aligned) -->
+          <div class="glass-panel rounded-3xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold uppercase tracking-wider text-[#002c5f]">Draft Picks (2027–2029)</h3>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-[#0057B8]">1-Col</span>
+            </div>
+            <div id="picks-container" class="flex flex-col gap-2 w-full"></div>
           </div>
 
-          <!-- Add 2027 Rookie to Roster (Planning Ahead) -->
-          <div class="panel rounded-2xl p-5 space-y-3 border border-emerald-500/25">
+          <!-- Add 2027 Rookie -->
+          <div class="glass-panel rounded-3xl p-5 space-y-3">
             <div class="flex items-center justify-between">
-              <h3 class="text-sm font-extrabold uppercase tracking-wider text-emerald-300">Add 2027 Rookie</h3>
-              <span class="text-[10px] text-slate-400">Plan Ahead</span>
+              <h3 class="text-sm font-extrabold uppercase tracking-wider text-emerald-700">Add 2027 Rookie</h3>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Plan Ahead</span>
             </div>
-            <p class="text-[11px] text-slate-400">Insert any 2027 prospect from your mock draft board onto this roster's bench or starting lineup.</p>
-            <div class="flex flex-col gap-2">
-              <select id="add-rookie-select" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+            <p class="text-[11px] text-slate-600">Insert any 2027 prospect onto this roster's bench or starting lineup.</p>
+            <div class="flex flex-col gap-2.5">
+              <select id="add-rookie-select" class="w-full bg-white border border-blue-200 rounded-full px-3.5 py-2 text-xs font-semibold text-[#002c5f] focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
               <div class="flex gap-2">
-                <button onclick="addRookieToSelectedRoster('bench')" class="flex-1 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold whitespace-nowrap transition">+ Bench</button>
-                <button onclick="addRookieToSelectedRoster('start')" class="flex-1 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold whitespace-nowrap transition">+ Start</button>
+                <button onclick="addRookieToSelectedRoster('bench')" class="flex-1 px-3 py-2 rounded-full bg-blue-100 hover:bg-blue-200 text-[#003B71] text-xs font-bold transition">+ Bench</button>
+                <button onclick="addRookieToSelectedRoster('start')" class="flex-1 px-3 py-2 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold transition">+ Start</button>
               </div>
             </div>
           </div>
@@ -215,30 +277,30 @@
       </div>
 
       <!-- Resolve Sleeper Player IDs -->
-      <div class="panel rounded-2xl p-5 space-y-4">
+      <div class="glass-panel rounded-3xl p-5 space-y-4">
         <div>
-          <h3 class="text-sm font-extrabold text-white">Resolve Sleeper Player IDs (<code class="text-indigo-300">/v1/players/nfl</code> JSON or CSV)</h3>
-          <p class="text-xs text-slate-400 mt-0.5">Paste the trimmed Sleeper player JSON or CSV lines (<code class="text-slate-300">player_id,Full Name,POS,TEAM,KTC</code>) to replace IDs across all 12 rosters. Saved automatically in <code class="text-slate-300">localStorage</code>.</p>
+          <h3 class="text-sm font-extrabold text-[#002c5f]">Resolve Sleeper Player IDs (<code class="text-[#0057B8]">/v1/players/nfl</code> JSON or CSV)</h3>
+          <p class="text-xs text-slate-600 mt-0.5">Paste trimmed Sleeper JSON or CSV lines (<code class="text-slate-800">player_id,Full Name,POS,TEAM,KTC</code>). Saved automatically in browser storage.</p>
         </div>
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
           <div class="lg:col-span-8 space-y-2">
-            <textarea id="bulk-id-input" rows="5" placeholder='Paste JSON {"8183":{"full_name":"Brock Purdy","position":"QB","team":"SF"}} or CSV lines...' class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-xs font-mono text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+            <textarea id="bulk-id-input" rows="4" placeholder='Paste JSON {"8183":{"full_name":"Brock Purdy","position":"QB","team":"SF"}} or CSV lines...' class="w-full bg-white/95 border border-blue-200 rounded-2xl p-3 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0057B8]"></textarea>
             <div class="flex flex-wrap gap-2">
-              <button onclick="saveBulkPlayerMap()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">Save Player ID Map</button>
-              <button onclick="clearPlayerMap()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition">Clear Map</button>
+              <button onclick="saveBulkPlayerMap()" class="px-4 py-2 rounded-full bg-[#0057B8] hover:bg-[#003B71] text-white text-xs font-bold transition">Save Player ID Map</button>
+              <button onclick="clearPlayerMap()" class="px-4 py-2 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition">Clear Map</button>
             </div>
           </div>
-          <div class="lg:col-span-4 space-y-2 bg-slate-950/60 border border-slate-800 rounded-xl p-4">
-            <p class="text-xs font-bold text-white">Quick Single-ID Resolver</p>
-            <input id="single-id" type="text" placeholder="Sleeper ID (e.g. 8183)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white" />
-            <input id="single-name" type="text" placeholder="Full Name" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white" />
+          <div class="lg:col-span-4 space-y-2 bg-blue-50/80 border border-blue-200/80 rounded-2xl p-4">
+            <p class="text-xs font-bold text-[#002c5f]">Quick Single-ID Resolver</p>
+            <input id="single-id" type="text" placeholder="Sleeper ID (e.g. 8183)" class="w-full bg-white border border-blue-200 rounded-full px-3.5 py-1.5 text-xs text-slate-800" />
+            <input id="single-name" type="text" placeholder="Full Name" class="w-full bg-white border border-blue-200 rounded-full px-3.5 py-1.5 text-xs text-slate-800" />
             <div class="flex gap-2">
-              <select id="single-pos" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white">
+              <select id="single-pos" class="bg-white border border-blue-200 rounded-full px-3 py-1.5 text-xs text-slate-800 font-semibold">
                 <option value="QB">QB</option><option value="RB">RB</option><option value="WR">WR</option><option value="TE">TE</option>
               </select>
-              <input id="single-ktc" type="number" placeholder="KTC (opt)" class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white" />
+              <input id="single-ktc" type="number" placeholder="KTC (opt)" class="flex-1 bg-white border border-blue-200 rounded-full px-3.5 py-1.5 text-xs text-slate-800" />
             </div>
-            <button onclick="saveSingleIdMapping()" class="w-full py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition">Save ID Mapping</button>
+            <button onclick="saveSingleIdMapping()" class="w-full py-2 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold transition">Save ID Mapping</button>
           </div>
         </div>
       </div>
@@ -246,29 +308,29 @@
 
     <!-- ==================== TAB 2: 2027 MOCK DRAFT ==================== -->
     <section id="tab-mock" class="tab-panel hidden animate-fade space-y-6">
-      <div class="panel rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div class="glass-panel rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 class="text-xl font-extrabold text-white flex items-center gap-2">
+          <h2 class="text-xl font-extrabold text-[#002c5f] flex items-center gap-2">
             2027 3-Round Linear Mock Draft
-            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Custom 1QB Board</span>
+            <span class="text-[11px] font-bold px-3 py-0.5 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200">Custom 1QB Board</span>
           </h2>
-          <p class="text-xs text-slate-400 mt-1">Slots 1–6 locked in linear order. Uses strictly your 36-prospect 1QB rankings.</p>
+          <p class="text-xs text-slate-600 mt-1">Slots 1–6 locked in linear order. Uses strictly your 36-prospect 1QB rankings.</p>
         </div>
-        <button onclick="simulateLinearMock()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold whitespace-nowrap transition">
+        <button onclick="simulateLinearMock()" class="px-5 py-2.5 rounded-full bg-[#0057B8] hover:bg-[#003B71] text-white text-xs font-bold shadow-sm transition">
           Re-Simulate Mock
         </button>
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2">
-          <button onclick="setMockRound(0)" id="mock-btn-0" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition">All 3 Rounds (36)</button>
-          <button onclick="setMockRound(1)" id="mock-btn-1" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:text-white transition">Round 1</button>
-          <button onclick="setMockRound(2)" id="mock-btn-2" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:text-white transition">Round 2</button>
-          <button onclick="setMockRound(3)" id="mock-btn-3" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:text-white transition">Round 3</button>
+          <button onclick="setMockRound(0)" id="mock-btn-0" class="px-4 py-1.5 rounded-full text-xs font-bold bg-[#0057B8] text-white transition">All 3 Rounds (36)</button>
+          <button onclick="setMockRound(1)" id="mock-btn-1" class="px-4 py-1.5 rounded-full text-xs font-bold bg-white/85 text-[#003B71] hover:bg-white transition">Round 1</button>
+          <button onclick="setMockRound(2)" id="mock-btn-2" class="px-4 py-1.5 rounded-full text-xs font-bold bg-white/85 text-[#003B71] hover:bg-white transition">Round 2</button>
+          <button onclick="setMockRound(3)" id="mock-btn-3" class="px-4 py-1.5 rounded-full text-xs font-bold bg-white/85 text-[#003B71] hover:bg-white transition">Round 3</button>
         </div>
-        <div class="flex items-center gap-2">
-          <label for="mock-highlight-select" class="text-[11px] font-semibold text-slate-400">Highlight My Picks:</label>
-          <select id="mock-highlight-select" onchange="onMockHighlightChange(this.value)" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+        <div class="flex items-center gap-2 bg-white/80 px-3 py-1.5 rounded-full border border-white/70">
+          <label for="mock-highlight-select" class="text-[11px] font-bold text-[#003B71]">Highlight Picks:</label>
+          <select id="mock-highlight-select" onchange="onMockHighlightChange(this.value)" class="bg-transparent text-xs font-bold text-[#0057B8] focus:outline-none">
             <option value="0">None</option>
           </select>
         </div>
@@ -277,39 +339,44 @@
       <div id="mock-output" class="space-y-6"></div>
     </section>
 
-    <!-- ==================== TAB 3: PROSPECT DATABASE ==================== -->
+    <!-- ==================== TAB 3: PROSPECT DATABASE & 2x2 GRIDS ==================== -->
     <section id="tab-prospects" class="tab-panel hidden animate-fade space-y-6">
       <!-- Top Bar -->
-      <div class="panel rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div class="glass-panel rounded-3xl p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div>
-          <h2 class="text-xl font-extrabold text-white flex items-center gap-2">
+          <h2 class="text-xl font-extrabold text-[#002c5f] flex items-center gap-2">
             2027 Prospect Database
-            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">36 Prospects</span>
+            <span class="text-[11px] font-bold px-3 py-0.5 rounded-full bg-blue-100 text-[#0057B8] border border-blue-200">36 Prospects</span>
           </h2>
-          <p class="text-xs text-slate-400 mt-1">Compare prospects side-by-side, assign custom tiers (S–D), track PFF/CFBD metrics, and model NFL hit probability. Edits auto-save to your browser.</p>
+          <p class="text-xs text-slate-600 mt-1">Sort tiers (S–D), compare prospects side-by-side, and plot stats on interactive 2×2 positional grids.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <button onclick="openCsvImportModal()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold whitespace-nowrap transition">+ Import CSV</button>
-          <button onclick="exportProspectsCsv()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold whitespace-nowrap transition">Export CSV</button>
-          <button onclick="resetProspectDb()" class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-bold whitespace-nowrap transition">Reset DB</button>
+          <!-- View Toggle -->
+          <div class="flex items-center gap-1 bg-blue-100/90 p-1 rounded-full border border-blue-200">
+            <button onclick="setProspectView('table')" id="pview-table" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#0057B8] text-white transition">Database Table</button>
+            <button onclick="setProspectView('grid')" id="pview-grid" class="px-3.5 py-1.5 rounded-full text-xs font-bold text-[#003B71] hover:bg-white/70 transition">2×2 Stat Grids</button>
+          </div>
+          <button onclick="openCsvImportModal()" class="px-4 py-2 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold transition">+ Import CSV</button>
+          <button onclick="exportProspectsCsv()" class="px-4 py-2 rounded-full bg-blue-100 hover:bg-blue-200 text-[#003B71] text-xs font-bold transition">Export CSV</button>
+          <button onclick="resetProspectDb()" class="px-3.5 py-2 rounded-full bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-bold transition">Reset DB</button>
         </div>
       </div>
 
       <!-- KPI / Tier Summary Strip -->
       <div class="grid grid-cols-2 sm:grid-cols-5 gap-3" id="prospect-tier-summary"></div>
 
-      <!-- Filters & Comparison Trigger -->
-      <div class="panel rounded-2xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <!-- Filters -->
+      <div class="glass-panel rounded-3xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2">
-          <input id="prospect-search" oninput="renderProspectDb()" type="text" placeholder="Search name, school, comp..." class="bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-1.5 text-xs text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 w-52" />
-          <div class="flex items-center gap-1 bg-slate-950/70 p-1 rounded-xl border border-slate-800">
-            <button onclick="setProspectPosFilter('ALL')" id="ppos-ALL" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-600 text-white transition">All</button>
-            <button onclick="setProspectPosFilter('QB')" id="ppos-QB" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition">QB</button>
-            <button onclick="setProspectPosFilter('RB')" id="ppos-RB" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition">RB</button>
-            <button onclick="setProspectPosFilter('WR')" id="ppos-WR" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition">WR</button>
-            <button onclick="setProspectPosFilter('TE')" id="ppos-TE" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition">TE</button>
+          <input id="prospect-search" oninput="renderProspectCurrentView()" type="text" placeholder="Search name, school, comp..." class="bg-white border border-blue-200 rounded-full px-4 py-1.5 text-xs text-[#002c5f] focus:outline-none focus:ring-2 focus:ring-[#0057B8] w-52" />
+          <div class="flex items-center gap-1 bg-blue-100/80 p-1 rounded-full border border-blue-200">
+            <button onclick="setProspectPosFilter('ALL')" id="ppos-ALL" class="px-3 py-1 rounded-full text-[11px] font-bold bg-[#0057B8] text-white transition">All</button>
+            <button onclick="setProspectPosFilter('QB')" id="ppos-QB" class="px-3 py-1 rounded-full text-[11px] font-bold text-[#003B71] hover:bg-white/70 transition">QB</button>
+            <button onclick="setProspectPosFilter('RB')" id="ppos-RB" class="px-3 py-1 rounded-full text-[11px] font-bold text-[#003B71] hover:bg-white/70 transition">RB</button>
+            <button onclick="setProspectPosFilter('WR')" id="ppos-WR" class="px-3 py-1 rounded-full text-[11px] font-bold text-[#003B71] hover:bg-white/70 transition">WR</button>
+            <button onclick="setProspectPosFilter('TE')" id="ppos-TE" class="px-3 py-1 rounded-full text-[11px] font-bold text-[#003B71] hover:bg-white/70 transition">TE</button>
           </div>
-          <select id="prospect-tier-filter" onchange="renderProspectDb()" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <select id="prospect-tier-filter" onchange="renderProspectCurrentView()" class="bg-white border border-blue-200 rounded-full px-3.5 py-1.5 text-xs font-bold text-[#003B71] focus:outline-none focus:ring-2 focus:ring-[#0057B8]">
             <option value="ALL">All Tiers</option>
             <option value="S">Tier S</option>
             <option value="A">Tier A</option>
@@ -320,45 +387,96 @@
         </div>
 
         <div class="flex items-center gap-2">
-          <span class="text-xs text-slate-400" id="compare-count-label">0 selected</span>
-          <button onclick="toggleCompareDrawer()" id="compare-btn" class="px-3.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold transition" disabled>
+          <span class="text-xs font-semibold text-slate-600" id="compare-count-label">0 selected</span>
+          <button onclick="toggleCompareDrawer()" id="compare-btn" class="px-4 py-1.5 rounded-full bg-[#0057B8] hover:bg-[#003B71] disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold transition" disabled>
             Compare Selected
           </button>
         </div>
       </div>
 
-      <!-- Side-by-Side Comparison Card (Hidden until toggled) -->
-      <div id="compare-panel" class="hidden panel rounded-2xl p-5 border border-sky-500/30 space-y-4">
+      <!-- Side-by-Side Comparison Card -->
+      <div id="compare-panel" class="hidden glass-panel rounded-3xl p-5 space-y-4">
         <div class="flex items-center justify-between">
-          <h3 class="text-sm font-extrabold uppercase tracking-wider text-sky-300">Side-by-Side Prospect Comparison</h3>
+          <h3 class="text-sm font-extrabold uppercase tracking-wider text-[#0057B8]">Side-by-Side Prospect Comparison</h3>
           <div class="flex items-center gap-2">
-            <button onclick="clearCompareSelection()" class="text-xs text-slate-400 hover:text-rose-400">Clear Selection</button>
-            <button onclick="document.getElementById('compare-panel').classList.add('hidden')" class="text-slate-400 hover:text-white px-2">✕</button>
+            <button onclick="clearCompareSelection()" class="text-xs font-bold text-rose-600 hover:underline">Clear Selection</button>
+            <button onclick="document.getElementById('compare-panel').classList.add('hidden')" class="text-slate-500 hover:text-slate-900 px-2 font-bold">✕</button>
           </div>
         </div>
         <div id="compare-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
       </div>
 
+      <!-- 2x2 Positional Grids View -->
+      <div id="prospect-grid-view" class="hidden space-y-5">
+        <div class="glass-panel rounded-3xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="flex items-center gap-2">
+              <label class="text-xs font-bold text-[#003B71]">X-Axis:</label>
+              <select id="grid-x-axis" onchange="render2x2Grid()" class="bg-white border border-blue-200 rounded-full px-3 py-1.5 text-xs font-bold text-[#0057B8]">
+                <option value="dominator">Dominator Rating %</option>
+                <option value="breakoutAge">Breakout Age (Lower = Better)</option>
+                <option value="draftCap">Projected Pick # (Lower = Better)</option>
+                <option value="yprr">YPRR</option>
+                <option value="hitRate">Hit Probability %</option>
+              </select>
+            </div>
+            <div class="flex items-center gap-2">
+              <label class="text-xs font-bold text-[#003B71]">Y-Axis:</label>
+              <select id="grid-y-axis" onchange="render2x2Grid()" class="bg-white border border-blue-200 rounded-full px-3 py-1.5 text-xs font-bold text-[#0057B8]">
+                <option value="hitRate" selected>Hit Probability %</option>
+                <option value="yprr">YPRR</option>
+                <option value="dominator">Dominator Rating %</option>
+                <option value="breakoutAge">Breakout Age (Lower = Better)</option>
+                <option value="draftCap">Projected Pick # (Lower = Better)</option>
+              </select>
+            </div>
+          </div>
+          <p class="text-[11px] font-medium text-slate-500">Top-Right = Elite Quadrant (fill in stats via table or CSV import for exact plotting).</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-9 glass-panel rounded-3xl p-5">
+            <div id="scatter-chart-container" class="w-full"></div>
+          </div>
+          <div class="lg:col-span-3 glass-panel rounded-3xl p-5 space-y-3">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-[#002c5f]">Quadrant Legend</h4>
+            <div class="space-y-2 text-xs">
+              <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-amber-500"></span><span class="font-bold text-slate-700">Tier S</span></div>
+              <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-emerald-500"></span><span class="font-bold text-slate-700">Tier A</span></div>
+              <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-[#0057B8]"></span><span class="font-bold text-slate-700">Tier B</span></div>
+              <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-indigo-500"></span><span class="font-bold text-slate-700">Tier C</span></div>
+              <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-slate-500"></span><span class="font-bold text-slate-700">Tier D</span></div>
+            </div>
+            <div class="pt-3 border-t border-blue-100">
+              <p class="text-[11px] font-bold text-[#003B71] mb-1">Hovered Prospect</p>
+              <div id="grid-hover-card" class="p-3 rounded-2xl bg-blue-50/90 border border-blue-200 text-xs text-slate-600">
+                Hover over any dot to inspect stats.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- Main Database Table -->
-      <div class="panel rounded-2xl overflow-hidden">
+      <div id="prospect-table-view" class="glass-panel rounded-3xl overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse min-w-[1050px]">
             <thead>
-              <tr class="bg-slate-950/80 border-b border-slate-800 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                <th class="py-3 px-3 w-10 text-center">Cmp</th>
-                <th class="py-3 px-3 sortable-th" onclick="sortProspects('rank')"># ↕</th>
-                <th class="py-3 px-3 sortable-th" onclick="sortProspects('tier')">Tier ↕</th>
-                <th class="py-3 px-3 sortable-th" onclick="sortProspects('name')">Prospect / School ↕</th>
-                <th class="py-3 px-3 sortable-th" onclick="sortProspects('pos')">Pos ↕</th>
-                <th class="py-3 px-3 sortable-th" onclick="sortProspects('hitRate')">Hit Prob % ↕</th>
-                <th class="py-3 px-3 sortable-th" onclick="sortProspects('draftCap')">Proj Pick ↕</th>
-                <th class="py-3 px-3 sortable-th" onclick="sortProspects('breakoutAge')">Breakout ↕</th>
-                <th class="py-3 px-3 sortable-th" onclick="sortProspects('dominator')">Dom % ↕</th>
-                <th class="py-3 px-3 sortable-th" onclick="sortProspects('yprr')">YPRR ↕</th>
-                <th class="py-3 px-3">Comp / Notes</th>
+              <tr class="bg-blue-50/90 border-b border-blue-200 text-[10px] font-extrabold uppercase tracking-wider text-slate-600">
+                <th class="py-3.5 px-3 w-10 text-center">Cmp</th>
+                <th class="py-3.5 px-3 sortable-th" onclick="sortProspects('rank')"># ↕</th>
+                <th class="py-3.5 px-3 sortable-th" onclick="sortProspects('tier')">Tier ↕</th>
+                <th class="py-3.5 px-3 sortable-th" onclick="sortProspects('name')">Prospect / School ↕</th>
+                <th class="py-3.5 px-3 sortable-th" onclick="sortProspects('pos')">Pos ↕</th>
+                <th class="py-3.5 px-3 sortable-th" onclick="sortProspects('hitRate')">Hit Prob % ↕</th>
+                <th class="py-3.5 px-3 sortable-th" onclick="sortProspects('draftCap')">Proj Pick ↕</th>
+                <th class="py-3.5 px-3 sortable-th" onclick="sortProspects('breakoutAge')">Breakout ↕</th>
+                <th class="py-3.5 px-3 sortable-th" onclick="sortProspects('dominator')">Dom % ↕</th>
+                <th class="py-3.5 px-3 sortable-th" onclick="sortProspects('yprr')">YPRR ↕</th>
+                <th class="py-3.5 px-3">Comp / Notes</th>
               </tr>
             </thead>
-            <tbody id="prospect-tbody" class="divide-y divide-slate-800/70 text-xs"></tbody>
+            <tbody id="prospect-tbody" class="divide-y divide-blue-100 text-xs"></tbody>
           </table>
         </div>
       </div>
@@ -366,40 +484,54 @@
 
   </main>
 
-  <!-- Pick Ownership Modal -->
-  <div id="ownership-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="panel rounded-2xl w-full max-w-2xl max-h-[85vh] flex flex-col border border-slate-700 shadow-2xl">
-      <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+  <!-- Click-to-Swap Starter Modal (No duplicate dropdown!) -->
+  <div id="swap-modal" class="hidden fixed inset-0 z-50 bg-[#001c3d]/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeSwapModal()">
+    <div class="glass-panel rounded-3xl w-full max-w-md max-h-[82vh] flex flex-col overflow-hidden">
+      <div class="p-5 border-b border-blue-200/80 flex items-center justify-between bg-blue-50/70">
         <div>
-          <h3 class="text-base font-extrabold text-white">Edit 2027 Locked Pick Ownership</h3>
-          <p class="text-xs text-slate-400">Assign the current owner of each locked slot (1.01–3.06).</p>
+          <h3 class="text-base font-extrabold text-[#002c5f]" id="swap-modal-title">Swap Starter</h3>
+          <p class="text-xs text-slate-600" id="swap-modal-sub">Select an eligible player to insert</p>
         </div>
-        <button onclick="closeOwnershipModal()" class="text-slate-400 hover:text-white px-2 py-1">✕</button>
+        <button onclick="closeSwapModal()" class="w-8 h-8 rounded-full bg-white/80 hover:bg-white text-slate-600 font-bold">✕</button>
+      </div>
+      <div id="swap-modal-body" class="p-4 overflow-y-auto space-y-2 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- Pick Ownership Modal -->
+  <div id="ownership-modal" class="hidden fixed inset-0 z-50 bg-[#001c3d]/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeOwnershipModal()">
+    <div class="glass-panel rounded-3xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="p-5 border-b border-blue-200 flex items-center justify-between bg-blue-50/70">
+        <div>
+          <h3 class="text-base font-extrabold text-[#002c5f]">Edit 2027 Locked Pick Ownership</h3>
+          <p class="text-xs text-slate-600">Assign the current owner of each locked slot (1.01–3.06).</p>
+        </div>
+        <button onclick="closeOwnershipModal()" class="w-8 h-8 rounded-full bg-white/80 hover:bg-white text-slate-600 font-bold">✕</button>
       </div>
       <div id="ownership-modal-body" class="p-5 overflow-y-auto space-y-2 flex-1"></div>
-      <div class="p-4 border-t border-slate-800 flex justify-end">
-        <button onclick="closeOwnershipModal()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">Done</button>
+      <div class="p-4 border-t border-blue-200 flex justify-end bg-blue-50/50">
+        <button onclick="closeOwnershipModal()" class="px-5 py-2 rounded-full bg-[#0057B8] hover:bg-[#003B71] text-white text-xs font-bold">Done</button>
       </div>
     </div>
   </div>
 
   <!-- CSV Import Modal -->
-  <div id="csv-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="panel rounded-2xl w-full max-w-2xl flex flex-col border border-slate-700 shadow-2xl">
-      <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+  <div id="csv-modal" class="hidden fixed inset-0 z-50 bg-[#001c3d]/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeCsvImportModal()">
+    <div class="glass-panel rounded-3xl w-full max-w-2xl flex flex-col overflow-hidden">
+      <div class="p-5 border-b border-blue-200 flex items-center justify-between bg-blue-50/70">
         <div>
-          <h3 class="text-base font-extrabold text-white">Import Prospect CSV (PFF / CFBD / Custom)</h3>
-          <p class="text-xs text-slate-400">Matches rows by player <strong>name</strong>. Columns: <code class="text-slate-300">name,tier,draftCap,breakoutAge,dominator,yprr,comp,notes</code></p>
+          <h3 class="text-base font-extrabold text-[#002c5f]">Import Prospect CSV (CFBD / Sports-Ref / PFF)</h3>
+          <p class="text-xs text-slate-600">Matches rows by player <strong>name</strong>. Format: <code class="text-[#0057B8]">name,tier,draftCap,breakoutAge,dominator,yprr,comp,notes</code></p>
         </div>
-        <button onclick="closeCsvImportModal()" class="text-slate-400 hover:text-white px-2 py-1">✕</button>
+        <button onclick="closeCsvImportModal()" class="w-8 h-8 rounded-full bg-white/80 hover:bg-white text-slate-600 font-bold">✕</button>
       </div>
       <div class="p-5 space-y-3">
-        <textarea id="csv-import-text" rows="8" placeholder="Jeremiah Smith,S,5,18.7,34.5,3.15,Julio Jones / Chase,Generational alpha WR1" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-xs font-mono text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
-        <p class="text-[11px] text-slate-400">Tip: Leave any column blank to keep the existing value. Include a header row or omit it—both work.</p>
+        <textarea id="csv-import-text" rows="8" placeholder="Jeremiah Smith,S,5,18.7,34.5,3.15,Julio Jones / Chase,Generational alpha WR1" class="w-full bg-white border border-blue-200 rounded-2xl p-3 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+        <p class="text-[11px] text-slate-600">Leave any column blank to keep the existing value. Header rows are skipped automatically.</p>
       </div>
-      <div class="p-4 border-t border-slate-800 flex justify-end gap-2">
-        <button onclick="closeCsvImportModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">Cancel</button>
-        <button onclick="applyCsvImport()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Import Rows</button>
+      <div class="p-4 border-t border-blue-200 flex justify-end gap-2 bg-blue-50/50">
+        <button onclick="closeCsvImportModal()" class="px-4 py-2 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold">Cancel</button>
+        <button onclick="applyCsvImport()" class="px-5 py-2 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold">Import Rows</button>
       </div>
     </div>
   </div>
@@ -411,13 +543,21 @@
     const LEAGUE_ID = '1312192672621936640';
     const STARTER_SLOTS = ['QB', 'RB', 'RB', 'WR', 'WR', 'TE', 'FLEX', 'FLEX', 'FLEX', 'FLEX'];
 
+    const POS_STYLES = {
+      QB:   'bg-[#ff5c72] text-white',
+      RB:   'bg-[#10b981] text-white',
+      WR:   'bg-[#0057B8] text-white',
+      TE:   'bg-[#f59e0b] text-white',
+      FLEX: 'bg-[#7c3aed] text-white'
+    };
+
     const LOCKED_TOP6 = [
-      { slot: 1, roster_id: 6 },  // Matt (mjlathrum17)
-      { slot: 2, roster_id: 1 },  // Bradley
-      { slot: 3, roster_id: 2 },  // Jeff
-      { slot: 4, roster_id: 3 },  // Bcho
-      { slot: 5, roster_id: 4 },  // Reyes
-      { slot: 6, roster_id: 5 }   // Vu
+      { slot: 1, roster_id: 6 },
+      { slot: 2, roster_id: 1 },
+      { slot: 3, roster_id: 2 },
+      { slot: 4, roster_id: 3 },
+      { slot: 5, roster_id: 4 },
+      { slot: 6, roster_id: 5 }
     ];
 
     const DEFAULT_TBD_SLOTS = [7, 8, 9, 10, 11, 12];
@@ -502,17 +642,10 @@
       try {
         const raw = localStorage.getItem(key);
         return raw ? JSON.parse(raw) : fallback;
-      } catch (e) {
-        return fallback;
-      }
+      } catch (e) { return fallback; }
     }
-
     function saveJSON(key, val) {
-      try {
-        localStorage.setItem(key, JSON.stringify(val));
-      } catch (e) {
-        console.warn('localStorage save failed:', e);
-      }
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) { console.warn(e); }
     }
 
     let pickOwners = loadJSON(STORAGE_KEYS.pickOwners, JSON.parse(JSON.stringify(DEFAULT_PICK_OWNERS)));
@@ -529,17 +662,14 @@
     }
     let mockRoundFilter = 0;
     let currentMockPicks = [];
+    let currentProspectView = 'table';
 
     // =========================================================================
-    // 2. LIVE SLEEPER LEAGUE + PLAYER ID SYNC
+    // 2. LIVE SLEEPER LEAGUE SYNC
     // =========================================================================
     async function syncLiveLeagueFromSleeper(force = false) {
       const btn = document.getElementById('sync-names-btn');
-      if (btn) {
-        btn.disabled = true;
-        btn.textContent = 'Syncing...';
-      }
-
+      if (btn) { btn.disabled = true; btn.textContent = 'Syncing...'; }
       try {
         const [usersRes, rostersRes, tradedRes] = await Promise.all([
           fetch(`https://api.sleeper.app/v1/league/${LEAGUE_ID}/users`),
@@ -553,9 +683,7 @@
         const tradedPicks = tradedRes.ok ? await tradedRes.json() : [];
 
         const userMap = {};
-        users.forEach(u => {
-          userMap[u.user_id] = u.display_name || u.username || u.user_id;
-        });
+        users.forEach(u => { userMap[u.user_id] = u.display_name || u.username || u.user_id; });
 
         if (Array.isArray(tradedPicks) && tradedPicks.length > 0) {
           tradedPicks.forEach(tp => {
@@ -570,46 +698,37 @@
           saveJSON(STORAGE_KEYS.futurePicks, futurePickOwners);
         }
 
-        const liveTeams = rosters.map(r => {
-          const ownerName = userMap[r.owner_id] || `Roster ${r.roster_id}`;
-          return {
-            roster_id: r.roster_id,
-            name: ownerName,
-            lockedSlot: null,
-            starters: Array.isArray(r.starters) ? r.starters.filter(id => id && id !== '0') : [],
-            players: Array.isArray(r.players) ? r.players : [],
-            reserve: Array.isArray(r.reserve) ? r.reserve : [],
-            taxi: Array.isArray(r.taxi) ? r.taxi : []
-          };
-        });
+        const liveTeams = rosters.map(r => ({
+          roster_id: r.roster_id,
+          name: userMap[r.owner_id] || `Roster ${r.roster_id}`,
+          lockedSlot: null,
+          starters: Array.isArray(r.starters) ? r.starters.filter(id => id && id !== '0') : [],
+          players: Array.isArray(r.players) ? r.players : [],
+          reserve: Array.isArray(r.reserve) ? r.reserve : [],
+          taxi: Array.isArray(r.taxi) ? r.taxi : []
+        }));
 
         const findRosterId = (keywords) => {
-          const match = liveTeams.find(t =>
-            keywords.some(k => t.name.toLowerCase().includes(k.toLowerCase()))
-          );
+          const match = liveTeams.find(t => keywords.some(k => t.name.toLowerCase().includes(k.toLowerCase())));
           return match ? match.roster_id : null;
         };
 
-        const rMatt     = findRosterId(['mjlathrum', 'matt']);
-        const rBrady    = findRosterId(['bnishida', 'brady']);
-        const rJeff     = findRosterId(['jchen', 'jeff']);
-        const rBcho     = findRosterId(['bcho']);
-        const rReyes    = findRosterId(['reyes', 'justinreyes']);
-        const rVu       = findRosterId(['vuwie', 'vu']);
-        const rMason    = findRosterId(['mnguyen', 'mason']);
-        const rTrevor   = findRosterId(['tmacgordon', 'trevor']);
+        const rMatt = findRosterId(['mjlathrum', 'matt']);
+        const rBrady = findRosterId(['bnishida', 'brady']);
+        const rJeff = findRosterId(['jchen', 'jeff']);
+        const rBcho = findRosterId(['bcho']);
+        const rReyes = findRosterId(['reyes', 'justinreyes']);
+        const rVu = findRosterId(['vuwie', 'vu']);
+        const rMason = findRosterId(['mnguyen', 'mason']);
+        const rTrevor = findRosterId(['tmacgordon', 'trevor']);
         const rHarrison = findRosterId(['airharry', 'harrison']);
-        const rCraze    = findRosterId(['craze']);
-        const rBudman   = findRosterId(['budman', 'nicolasbu']);
-        const rMirza    = findRosterId(['frosty', 'mirza']);
+        const rCraze = findRosterId(['craze']);
+        const rBudman = findRosterId(['budman', 'nicolasbu']);
+        const rMirza = findRosterId(['frosty', 'mirza']);
 
         const mappedLocked = [
-          { slot: 1, roster_id: rMatt },
-          { slot: 2, roster_id: rBrady },
-          { slot: 3, roster_id: rJeff },
-          { slot: 4, roster_id: rBcho },
-          { slot: 5, roster_id: rReyes },
-          { slot: 6, roster_id: rVu }
+          { slot: 1, roster_id: rMatt }, { slot: 2, roster_id: rBrady }, { slot: 3, roster_id: rJeff },
+          { slot: 4, roster_id: rBcho }, { slot: 5, roster_id: rReyes }, { slot: 6, roster_id: rVu }
         ].filter(x => x.roster_id !== null);
 
         if (mappedLocked.length === 6) {
@@ -626,23 +745,10 @@
           saveJSON(STORAGE_KEYS.tbdSlots, tbdSlots);
         }
 
-        const r1Confirm = [
-          [rMatt,     rMatt],
-          [rBrady,    rBrady],
-          [rJeff,     rMatt],
-          [rBcho,     rBrady],
-          [rReyes,    rReyes],
-          [rVu,       rMatt],
-          [rMason,    rMatt],
-          [rTrevor,   rTrevor],
-          [rHarrison, rMatt],
-          [rCraze,    rJeff],
-          [rBudman,   rBrady],
-          [rMirza,    rBrady]
-        ];
-        r1Confirm.forEach(([orig, owner]) => {
-          if (orig && owner) pickOwners[`1-${orig}`] = owner;
-        });
+        [
+          [rMatt, rMatt], [rBrady, rBrady], [rJeff, rMatt], [rBcho, rBrady], [rReyes, rReyes], [rVu, rMatt],
+          [rMason, rMatt], [rTrevor, rTrevor], [rHarrison, rMatt], [rCraze, rJeff], [rBudman, rBrady], [rMirza, rBrady]
+        ].forEach(([orig, owner]) => { if (orig && owner) pickOwners[`1-${orig}`] = owner; });
 
         liveTeams.forEach(t => {
           for (let rd = 2; rd <= 3; rd++) {
@@ -653,37 +759,26 @@
         saveJSON(STORAGE_KEYS.pickOwners, pickOwners);
 
         liveTeams.sort((a, b) => (a.lockedSlot || 99) - (b.lockedSlot || 99) || a.roster_id - b.roster_id);
-
         TEAMS.splice(0, TEAMS.length, ...liveTeams);
         saveJSON(STORAGE_KEYS.liveTeams, liveTeams);
 
-        if (force) {
-          customLineups = {};
-          saveJSON(STORAGE_KEYS.customLineups, customLineups);
-        }
+        if (force) { customLineups = {}; saveJSON(STORAGE_KEYS.customLineups, customLineups); }
 
         const neededIds = new Set();
-        TEAMS.forEach(t => {
-          [...t.players, ...t.starters, ...t.reserve, ...t.taxi].forEach(id => neededIds.add(String(id)));
-        });
-
+        TEAMS.forEach(t => [...t.players, ...t.starters, ...t.reserve, ...t.taxi].forEach(id => neededIds.add(String(id))));
         const missingIds = [...neededIds].filter(id => !sleeperPlayerMap[id] || !sleeperPlayerMap[id].name);
         if (force || missingIds.length > 0) {
           const playersRes = await fetch('https://api.sleeper.app/v1/players/nfl');
           if (!playersRes.ok) throw new Error('Sleeper players fetch failed');
           const db = await playersRes.json();
-
           neededIds.forEach(id => {
             const p = db[id];
             if (p) {
               const name = p.full_name || `${p.first_name || ''} ${p.last_name || ''}`.trim();
               if (name) {
-                const existingKtc = sleeperPlayerMap[id]?.ktc || 0;
                 sleeperPlayerMap[id] = {
-                  name,
-                  pos: p.position || '',
-                  team: p.team || '',
-                  ktc: existingKtc
+                  name, pos: p.position || '', team: p.team || '',
+                  ktc: sleeperPlayerMap[id]?.ktc || 0
                 };
               }
             }
@@ -693,24 +788,16 @@
 
         const mgrSelect = document.getElementById('manager-select');
         if (mgrSelect) {
-          mgrSelect.innerHTML = TEAMS.map(t =>
-            `<option value="${t.roster_id}" ${t.roster_id === selectedRosterId ? 'selected' : ''}>${t.name}</option>`
-          ).join('');
+          mgrSelect.innerHTML = TEAMS.map(t => `<option value="${t.roster_id}" ${t.roster_id === selectedRosterId ? 'selected' : ''}>${t.name}</option>`).join('');
         }
         renderMockHighlightSelect();
         renderMyTeam();
         simulateLinearMock();
-        showToast('Synced live rosters, traded picks & player names from Sleeper!', 'success');
+        showToast('Synced live rosters, traded picks & player names!', 'success');
       } catch (e) {
-        console.warn('Live Sleeper sync failed:', e);
-        if (force) {
-          showToast('Could not reach Sleeper API. Check connection and try again.', 'warning');
-        }
+        if (force) showToast('Could not reach Sleeper API.', 'warning');
       } finally {
-        if (btn) {
-          btn.disabled = false;
-          btn.textContent = 'Sync Live Sleeper';
-        }
+        if (btn) { btn.disabled = false; btn.textContent = 'Sync Live Sleeper'; }
       }
     }
 
@@ -718,145 +805,137 @@
       const container = document.getElementById('toast-container');
       if (!container) return;
       const colors = {
-        info: 'bg-slate-800 border-indigo-500/50 text-slate-100',
-        success: 'bg-emerald-950/90 border-emerald-500/50 text-emerald-200',
-        warning: 'bg-amber-950/90 border-amber-500/50 text-amber-200',
-        error: 'bg-rose-950/90 border-rose-500/50 text-rose-200'
+        info: 'bg-white border-[#0057B8] text-[#002c5f]',
+        success: 'bg-emerald-50 border-emerald-500 text-emerald-900',
+        warning: 'bg-amber-50 border-amber-500 text-amber-900',
+        error: 'bg-rose-50 border-rose-500 text-rose-900'
       };
       const el = document.createElement('div');
-      el.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs font-medium transition-all duration-300 ${colors[type] || colors.info}`;
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl border-l-4 shadow-xl text-xs font-bold transition-all duration-300 ${colors[type] || colors.info}`;
       el.textContent = msg;
       container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        setTimeout(() => el.remove(), 300);
-      }, 3400);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3200);
     }
 
     function switchTab(tabId) {
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-      const target = document.getElementById(`tab-${tabId}`);
-      if (target) target.classList.remove('hidden');
-      document.querySelectorAll('.nav-tab').forEach(b => {
-        b.classList.toggle('active', b.dataset.tab === tabId);
-      });
+      document.getElementById(`tab-${tabId}`)?.classList.remove('hidden');
+      document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
       if (tabId === 'mock' && currentMockPicks.length === 0) simulateLinearMock();
-      if (tabId === 'prospects') renderProspectDb();
+      if (tabId === 'prospects') renderProspectCurrentView();
     }
 
-    function getTeam(rosterId) {
-      return TEAMS.find(t => t.roster_id === Number(rosterId)) || TEAMS[0];
-    }
-
-    function teamLabel(rosterId) {
-      return getTeam(rosterId).name;
-    }
+    function getTeam(rosterId) { return TEAMS.find(t => t.roster_id === Number(rosterId)) || TEAMS[0]; }
+    function teamLabel(rosterId) { return getTeam(rosterId).name; }
 
     function formatSleeperId(id) {
       const sId = String(id);
       const rk = ROOKIE_RANKINGS_2027.find(r => r.id === sId);
-      if (rk) {
-        return {
-          name: `${rk.name} [27R]`,
-          pos: rk.pos,
-          team: rk.school,
-          ktc: 0,
-          label: `${rk.name} [27R] (${rk.pos})`,
-          resolved: true,
-          isRookie: true
-        };
-      }
+      if (rk) return { name: `${rk.name} [27R]`, pos: rk.pos, team: rk.school, ktc: 0, label: `${rk.name} [27R] (${rk.pos})`, resolved: true, isRookie: true };
       const entry = sleeperPlayerMap[sId];
-      if (entry && entry.name) {
-        return {
-          name: entry.name,
-          pos: entry.pos || '',
-          team: entry.team || '',
-          ktc: Number(entry.ktc) || 0,
-          label: `${entry.name}${entry.pos ? ` (${entry.pos})` : ''}`,
-          resolved: true,
-          isRookie: false
-        };
-      }
-      return {
-        name: `Sleeper ID #${sId}`,
-        pos: '',
-        team: '',
-        ktc: 0,
-        label: `Sleeper ID #${sId}`,
-        resolved: false,
-        isRookie: false
-      };
+      if (entry && entry.name) return { name: entry.name, pos: entry.pos || '', team: entry.team || '', ktc: Number(entry.ktc) || 0, label: `${entry.name}${entry.pos ? ` (${entry.pos})` : ''}`, resolved: true, isRookie: false };
+      return { name: `Sleeper ID #${sId}`, pos: '', team: '', ktc: 0, label: `Sleeper ID #${sId}`, resolved: false, isRookie: false };
     }
 
     // =========================================================================
-    // 3. MY TEAM & LINEUP RENDERER
+    // 3. MY TEAM & LINEUP (CLICK-TO-SWAP, UNIFORM DRAFT PICKS)
     // =========================================================================
     function getRosterLineupState(rosterId) {
       const team = getTeam(rosterId);
       const saved = customLineups[String(rosterId)];
       if (saved && Array.isArray(saved.starters)) return saved;
-      return {
-        starters: [...team.starters],
-        reserve: [...team.reserve],
-        taxi: [...team.taxi]
-      };
+      return { starters: [...team.starters], reserve: [...team.reserve], taxi: [...team.taxi] };
     }
-
     function saveRosterLineupState(rosterId, state) {
       customLineups[String(rosterId)] = state;
       saveJSON(STORAGE_KEYS.customLineups, customLineups);
     }
-
     function getBenchIds(team, state) {
       const activeSet = new Set([...state.starters, ...state.reserve, ...state.taxi]);
       const extraRookies = addedRookies[String(team.roster_id)] || [];
-      const allIds = [...new Set([...team.players, ...extraRookies])];
-      return allIds.filter(pid => !activeSet.has(pid));
+      return [...new Set([...team.players, ...extraRookies])].filter(pid => !activeSet.has(pid));
     }
-
     function isEligibleForSlot(slot, pos) {
       if (!pos) return true;
       if (slot === 'FLEX') return ['RB', 'WR', 'TE'].includes(pos);
       return pos === slot;
     }
-
     function onSelectRoster(val) {
       selectedRosterId = Number(val);
       saveJSON(STORAGE_KEYS.selectedRoster, selectedRosterId);
       renderMyTeam();
     }
 
-    function swapStarterSlot(slotIdx, newPlayerId) {
+    // Click-to-Swap Modal
+    function openSwapModal(slotIdx) {
+      const team = getTeam(selectedRosterId);
       const state = getRosterLineupState(selectedRosterId);
-      if (!newPlayerId) return;
+      const bench = getBenchIds(team, state);
+      const extraRookies = addedRookies[String(team.roster_id)] || [];
+      const slot = STARTER_SLOTS[slotIdx];
+      const curId = state.starters[slotIdx] || '';
+      const curInfo = formatSleeperId(curId);
+
+      const poolIds = [...new Set([...bench, ...state.starters, ...team.players, ...extraRookies])].filter(Boolean);
+      const eligibleIds = poolIds.filter(pid => pid !== curId && isEligibleForSlot(slot, formatSleeperId(pid).pos));
+
+      document.getElementById('swap-modal-title').textContent = `Swap ${slot}: ${curInfo.name}`;
+      document.getElementById('swap-modal-sub').textContent = `Tap any eligible player below to move them into this ${slot} slot.`;
+
+      const body = document.getElementById('swap-modal-body');
+      if (eligibleIds.length === 0) {
+        body.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">No other eligible ${slot} players available on this roster.</p>`;
+      } else {
+        body.innerHTML = eligibleIds.map(pid => {
+          const pInfo = formatSleeperId(pid);
+          const isCurrentlyStarting = state.starters.includes(pid);
+          const pColor = POS_STYLES[pInfo.pos] || 'bg-slate-600 text-white';
+          return `
+            <button onclick="executeSwap(${slotIdx}, '${pid}')" class="player-row w-full flex items-center justify-between px-3.5 py-2.5 text-left">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${pColor} shrink-0">${pInfo.pos || 'NFL'}</span>
+                <div class="min-w-0">
+                  <p class="text-xs font-extrabold text-[#002c5f] truncate">${pInfo.name}</p>
+                  <p class="text-[10px] text-slate-500">${pInfo.team || 'FA'} ${isCurrentlyStarting ? '• Currently Starting' : '• Bench'}</p>
+                </div>
+              </div>
+              <span class="text-xs font-bold text-[#0057B8] shrink-0">Swap ⇄</span>
+            </button>
+          `;
+        }).join('');
+      }
+      document.getElementById('swap-modal').classList.remove('hidden');
+    }
+
+    function closeSwapModal() {
+      document.getElementById('swap-modal').classList.add('hidden');
+    }
+
+    function executeSwap(slotIdx, newPlayerId) {
+      const state = getRosterLineupState(selectedRosterId);
       const slot = STARTER_SLOTS[slotIdx];
       const newInfo = formatSleeperId(newPlayerId);
-      if (!isEligibleForSlot(slot, newInfo.pos)) {
-        showToast(`${newInfo.name} (${newInfo.pos}) cannot play in ${slot}!`, 'warning');
-        renderMyTeam();
-        return;
-      }
-
       const existingIdx = state.starters.indexOf(newPlayerId);
       const oldPlayerId = state.starters[slotIdx];
       const oldInfo = formatSleeperId(oldPlayerId);
+
       if (existingIdx !== -1 && existingIdx !== slotIdx) {
         const otherSlot = STARTER_SLOTS[existingIdx];
         if (!isEligibleForSlot(otherSlot, oldInfo.pos)) {
-          showToast(`Cannot swap: ${oldInfo.name} (${oldInfo.pos}) is not eligible for ${otherSlot}.`, 'warning');
-          renderMyTeam();
+          showToast(`Cannot swap: ${oldInfo.name} (${oldInfo.pos}) cannot play ${otherSlot}.`, 'warning');
           return;
         }
         state.starters[existingIdx] = oldPlayerId;
       }
       state.starters[slotIdx] = newPlayerId;
       saveRosterLineupState(selectedRosterId, state);
+      closeSwapModal();
       renderMyTeam();
-      showToast('Updated starting lineup!', 'success');
+      showToast(`Moved ${newInfo.name} into ${slot}!`, 'success');
     }
 
-    function removeAddedRookie(rkId) {
+    function removeAddedRookie(rkId, event) {
+      if (event) event.stopPropagation();
       const rKey = String(selectedRosterId);
       if (addedRookies[rKey]) {
         addedRookies[rKey] = addedRookies[rKey].filter(id => id !== rkId);
@@ -869,10 +948,9 @@
         if (pid === rkId) {
           changed = true;
           const slot = STARTER_SLOTS[idx];
-          const replacement = team.starters[idx] && team.starters[idx] !== rkId
+          return team.starters[idx] && team.starters[idx] !== rkId
             ? team.starters[idx]
             : (team.players.find(id => !state.starters.includes(id) && isEligibleForSlot(slot, formatSleeperId(id).pos)) || '');
-          return replacement;
         }
         return pid;
       });
@@ -891,52 +969,38 @@
       const existingIdx = state.starters.indexOf(playerId);
       const displaced = state.starters[targetIdx];
       state.starters[targetIdx] = playerId;
-      if (existingIdx !== -1 && existingIdx !== targetIdx) {
-        state.starters[existingIdx] = displaced;
-      }
+      if (existingIdx !== -1 && existingIdx !== targetIdx) state.starters[existingIdx] = displaced;
       saveRosterLineupState(rosterId, state);
       renderMyTeam();
+      showToast(`Promoted ${info.name} to starting lineup!`, 'success');
     }
 
     function addRookieToSelectedRoster(mode) {
-      const sel = document.getElementById('add-rookie-select');
-      const rkId = sel ? sel.value : '';
-      if (!rkId) return;
+      const rkId = document.getElementById('add-rookie-select')?.value || '';
       const rk = ROOKIE_RANKINGS_2027.find(r => r.id === rkId);
       if (!rk) return;
-
       const rKey = String(selectedRosterId);
       if (!addedRookies[rKey]) addedRookies[rKey] = [];
       if (!addedRookies[rKey].includes(rkId)) {
         addedRookies[rKey].push(rkId);
         saveJSON(STORAGE_KEYS.addedRookies, addedRookies);
       }
-
-      if (mode === 'start') {
-        promoteToFirstEligibleSlot(selectedRosterId, rkId);
-        showToast(`Added ${rk.name} (${rk.pos}) and inserted into starting lineup!`, 'success');
-      } else {
-        renderMyTeam();
-        showToast(`Added ${rk.name} (${rk.pos}) to bench for planning!`, 'success');
-      }
+      if (mode === 'start') promoteToFirstEligibleSlot(selectedRosterId, rkId);
+      else { renderMyTeam(); showToast(`Added ${rk.name} (${rk.pos}) to bench!`, 'success'); }
     }
 
     function resetRosterLineup() {
       delete customLineups[String(selectedRosterId)];
       saveJSON(STORAGE_KEYS.customLineups, customLineups);
       renderMyTeam();
-      showToast('Reset starting lineup to Sleeper default.', 'info');
+      showToast('Reset lineup to Sleeper default.', 'info');
     }
 
     function renderMyTeam() {
       const mgrSelect = document.getElementById('manager-select');
       if (mgrSelect && mgrSelect.options.length !== TEAMS.length) {
-        mgrSelect.innerHTML = TEAMS.map(t =>
-          `<option value="${t.roster_id}" ${t.roster_id === selectedRosterId ? 'selected' : ''}>${t.name}</option>`
-        ).join('');
-      } else if (mgrSelect) {
-        mgrSelect.value = String(selectedRosterId);
-      }
+        mgrSelect.innerHTML = TEAMS.map(t => `<option value="${t.roster_id}" ${t.roster_id === selectedRosterId ? 'selected' : ''}>${t.name}</option>`).join('');
+      } else if (mgrSelect) mgrSelect.value = String(selectedRosterId);
 
       const team = getTeam(selectedRosterId);
       const state = getRosterLineupState(selectedRosterId);
@@ -945,19 +1009,17 @@
 
       const rkSelect = document.getElementById('add-rookie-select');
       if (rkSelect && rkSelect.options.length !== ROOKIE_RANKINGS_2027.length) {
-        rkSelect.innerHTML = ROOKIE_RANKINGS_2027.map(r =>
-          `<option value="${r.id}">#${r.rank} ${r.name} (${r.pos} — ${r.school})</option>`
-        ).join('');
+        rkSelect.innerHTML = ROOKIE_RANKINGS_2027.map(r => `<option value="${r.id}">#${r.rank} ${r.name} (${r.pos} — ${r.school})</option>`).join('');
       }
 
       document.getElementById('mt-team-name').textContent = team.name;
       const badge = document.getElementById('mt-slot-badge');
       if (team.lockedSlot) {
         badge.textContent = `Locked Slot .0${team.lockedSlot}`;
-        badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30';
+        badge.className = 'text-[11px] font-bold px-3 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300';
       } else {
         badge.textContent = 'Playoff Slot (7–12 TBD)';
-        badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30';
+        badge.className = 'text-[11px] font-bold px-3 py-0.5 rounded-full bg-blue-100 text-[#0057B8] border border-blue-200';
       }
 
       const allRosterIds = [...new Set([...team.players, ...extraRookies])];
@@ -970,25 +1032,13 @@
       for (let rd = 1; rd <= 3; rd++) {
         LOCKED_TOP6.forEach(lk => {
           if (Number(pickOwners[`${rd}-${lk.roster_id}`]) === team.roster_id) {
-            owned2027Picks.push({
-              label: `2027 ${rd}.${String(lk.slot).padStart(2, '0')}`,
-              orig: lk.roster_id,
-              traded: lk.roster_id !== team.roster_id,
-              isLocked: true
-            });
+            owned2027Picks.push({ label: `2027 ${rd}.${String(lk.slot).padStart(2, '0')}`, orig: lk.roster_id, traded: lk.roster_id !== team.roster_id, isLocked: true });
           }
         });
         tbdSlots.forEach(origRosterId => {
-          const curOwner = pickOwners[`${rd}-${origRosterId}`] !== undefined
-            ? Number(pickOwners[`${rd}-${origRosterId}`])
-            : Number(origRosterId);
+          const curOwner = pickOwners[`${rd}-${origRosterId}`] !== undefined ? Number(pickOwners[`${rd}-${origRosterId}`]) : Number(origRosterId);
           if (curOwner === team.roster_id) {
-            owned2027Picks.push({
-              label: `2027 ${rd}.07–${rd}.12`,
-              orig: origRosterId,
-              traded: Number(origRosterId) !== team.roster_id,
-              isLocked: false
-            });
+            owned2027Picks.push({ label: `2027 ${rd}.07–${rd}.12`, orig: origRosterId, traded: Number(origRosterId) !== team.roster_id, isLocked: false });
           }
         });
       }
@@ -998,15 +1048,9 @@
         for (let rd = 1; rd <= 3; rd++) {
           TEAMS.forEach(origTeam => {
             const key = `${yr}-${rd}-${origTeam.roster_id}`;
-            const curOwner = futurePickOwners[key] !== undefined
-              ? Number(futurePickOwners[key])
-              : origTeam.roster_id;
+            const curOwner = futurePickOwners[key] !== undefined ? Number(futurePickOwners[key]) : origTeam.roster_id;
             if (curOwner === team.roster_id) {
-              ownedFuturePicks.push({
-                label: `${yr} Rd ${rd}`,
-                orig: origTeam.roster_id,
-                traded: origTeam.roster_id !== team.roster_id
-              });
+              ownedFuturePicks.push({ label: `${yr} Rd ${rd}`, orig: origTeam.roster_id, traded: origTeam.roster_id !== team.roster_id });
             }
           });
         }
@@ -1019,49 +1063,29 @@
       document.getElementById('mt-picks-count').textContent = String(owned2027Picks.length);
       document.getElementById('mt-resolved-count').textContent = `${resolvedCount} / ${allRosterIds.length}`;
 
-      const posStyles = {
-        QB: { badge: 'bg-rose-500/15 text-rose-300 border-rose-500/30', row: 'border-rose-500/20 hover:border-rose-500/40' },
-        RB: { badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30', row: 'border-emerald-500/20 hover:border-emerald-500/40' },
-        WR: { badge: 'bg-sky-500/15 text-sky-300 border-sky-500/30', row: 'border-sky-500/20 hover:border-sky-500/40' },
-        TE: { badge: 'bg-amber-500/15 text-amber-300 border-amber-500/30', row: 'border-amber-500/20 hover:border-amber-500/40' },
-        FLEX: { badge: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30', row: 'border-indigo-500/20 hover:border-indigo-500/40' }
-      };
-
-      const startersEl = document.getElementById('starters-container');
-      startersEl.innerHTML = STARTER_SLOTS.map((slot, idx) => {
+      // Render Click-to-Swap Starters (name listed ONCE!)
+      document.getElementById('starters-container').innerHTML = STARTER_SLOTS.map((slot, idx) => {
         const curId = state.starters[idx] || '';
         const info = formatSleeperId(curId);
-        const style = posStyles[slot] || posStyles.FLEX;
-        const poolIds = [...new Set([...state.starters, ...bench, ...team.players, ...extraRookies])].filter(Boolean);
-        const eligibleIds = poolIds.filter(pid => {
-          const pInfo = formatSleeperId(pid);
-          return pid === curId || isEligibleForSlot(slot, pInfo.pos);
-        });
-
-        const optionsHtml = eligibleIds.map(pid => {
-          const pInfo = formatSleeperId(pid);
-          return `<option value="${pid}" ${pid === curId ? 'selected' : ''}>${pInfo.label}</option>`;
-        }).join('');
-
+        const pillCls = POS_STYLES[slot] || POS_STYLES.FLEX;
         return `
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-950/70 border ${style.row} transition">
+          <div onclick="openSwapModal(${idx})" role="button" tabindex="0" class="player-row cursor-pointer flex items-center justify-between gap-3 px-3.5 py-2.5">
             <div class="flex items-center gap-3 min-w-0">
-              <span class="w-12 text-center py-1 rounded-lg text-[11px] font-extrabold border ${style.badge} shrink-0">${slot}</span>
+              <span class="w-12 text-center py-1 rounded-full text-[11px] font-extrabold ${pillCls} shadow-sm shrink-0">${slot}</span>
               <div class="min-w-0">
-                <p class="text-xs font-bold ${info.resolved ? 'text-white' : 'text-amber-300'} truncate flex items-center gap-1.5">
+                <p class="text-sm font-extrabold ${info.resolved ? 'text-[#002c5f]' : 'text-amber-700'} truncate flex items-center gap-2">
                   <span>${info.name}</span>
-                  ${info.isRookie ? `<button onclick="removeAddedRookie('${curId}')" class="text-[10px] px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 hover:bg-rose-500/30" title="Remove rookie">✕</button>` : ''}
+                  ${info.isRookie ? `<button onclick="removeAddedRookie('${curId}', event)" class="text-[10px] px-1.5 py-0.5 rounded-full bg-rose-100 text-rose-700 hover:bg-rose-200 font-bold" title="Remove rookie">✕</button>` : ''}
                 </p>
-                <p class="text-[10px] text-slate-400 truncate">${info.pos ? `${info.pos}${info.team ? ` • ${info.team}` : ''}` : 'Unmapped ID'}</p>
+                <p class="text-[11px] text-slate-500 font-medium truncate">${info.pos ? `${info.pos}${info.team ? ` • ${info.team}` : ''}` : 'Unmapped ID'}</p>
               </div>
             </div>
-            <select onchange="swapStarterSlot(${idx}, this.value)" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 max-w-full sm:max-w-[220px]">
-              ${optionsHtml}
-            </select>
+            <span class="text-[#0057B8] text-sm font-bold pr-1 shrink-0" title="Click row to swap">⇄</span>
           </div>
         `;
       }).join('');
 
+      // Render Bench
       document.getElementById('bn-count').textContent = String(bench.length);
       const benchEl = document.getElementById('bench-container');
       if (bench.length === 0) {
@@ -1069,29 +1093,30 @@
       } else {
         benchEl.innerHTML = bench.map(pid => {
           const info = formatSleeperId(pid);
-          const pBadge = posStyles[info.pos]?.badge || 'bg-slate-800 text-slate-300 border-slate-700';
+          const pPill = POS_STYLES[info.pos] || 'bg-slate-600 text-white';
           return `
-            <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-950/60 border border-slate-800/90">
-              <div class="flex items-center gap-2 min-w-0">
-                ${info.pos ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold border ${pBadge} shrink-0">${info.pos}</span>` : ''}
-                <span class="text-xs font-semibold ${info.resolved ? 'text-slate-200' : 'text-amber-300'} truncate">${info.name}</span>
+            <div onclick="promoteToFirstEligibleSlot(${team.roster_id}, '${pid}')" class="player-row cursor-pointer flex items-center justify-between gap-2 px-3 py-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                ${info.pos ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${pPill} shrink-0">${info.pos}</span>` : ''}
+                <span class="text-xs font-bold ${info.resolved ? 'text-[#002c5f]' : 'text-amber-700'} truncate">${info.name}</span>
               </div>
               <div class="flex items-center gap-1 shrink-0">
-                <button onclick="promoteToFirstEligibleSlot(${team.roster_id}, '${pid}')" class="px-2 py-1 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 text-[10px] font-bold transition">Start</button>
-                ${info.isRookie ? `<button onclick="removeAddedRookie('${pid}')" class="px-1.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-[10px] font-bold transition" title="Remove rookie">✕</button>` : ''}
+                <span class="px-2 py-0.5 rounded-full bg-[#0057B8]/12 text-[#0057B8] text-[10px] font-bold">Start</span>
+                ${info.isRookie ? `<button onclick="removeAddedRookie('${pid}', event)" class="px-1.5 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-bold">✕</button>` : ''}
               </div>
             </div>
           `;
         }).join('');
       }
 
+      // IR & Taxi
       const irList = state.reserve || [];
       document.getElementById('ir-count').textContent = String(irList.length);
       document.getElementById('ir-container').innerHTML = irList.length === 0
         ? `<p class="text-xs text-slate-500">No IR / Reserve players.</p>`
         : irList.map(pid => {
             const info = formatSleeperId(pid);
-            return `<div class="p-2 rounded-lg bg-rose-950/25 border border-rose-500/20 text-xs text-rose-200 truncate">${info.name} <span class="text-[10px] text-rose-300/70">${info.pos || ''}</span></div>`;
+            return `<div class="px-3.5 py-2 rounded-full bg-rose-50 border border-rose-200 text-xs font-bold text-rose-800 truncate">${info.name} <span class="text-[10px] text-rose-500">${info.pos || ''}</span></div>`;
           }).join('');
 
       const taxiList = state.taxi || [];
@@ -1100,29 +1125,23 @@
         ? `<p class="text-xs text-slate-500">No Taxi squad players.</p>`
         : taxiList.map(pid => {
             const info = formatSleeperId(pid);
-            return `<div class="p-2 rounded-lg bg-amber-950/25 border border-amber-500/20 text-xs text-amber-200 truncate">${info.name} <span class="text-[10px] text-amber-300/70">${info.pos || ''}</span></div>`;
+            return `<div class="px-3.5 py-2 rounded-full bg-amber-50 border border-amber-200 text-xs font-bold text-amber-800 truncate">${info.name} <span class="text-[10px] text-amber-600">${info.pos || ''}</span></div>`;
           }).join('');
 
+      // Uniform Single-Column Left-Aligned Draft Picks
       const allOwnedPicks = [
         ...owned2027Picks.map(pk => ({
           text: `${pk.label}${pk.traded ? ` (via ${teamLabel(pk.orig)})` : ''}`,
-          cls: pk.traded
-            ? 'bg-rose-500/15 text-rose-300 border-rose-500/30'
-            : pk.isLocked
-              ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
-              : 'bg-sky-500/15 text-sky-300 border-sky-500/30'
+          cls: pk.traded ? 'traded' : pk.isLocked ? 'locked' : ''
         })),
         ...ownedFuturePicks.map(pk => ({
           text: `${pk.label}${pk.traded ? ` (via ${teamLabel(pk.orig)})` : ''}`,
-          cls: pk.traded
-            ? 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30'
-            : 'bg-slate-800/90 text-slate-300 border-slate-700'
+          cls: pk.traded ? 'traded' : 'future'
         }))
       ];
-
       document.getElementById('picks-container').innerHTML = allOwnedPicks.length === 0
-        ? `<span class="text-xs text-slate-500">No picks listed for this manager.</span>`
-        : allOwnedPicks.map(p => `<span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border ${p.cls}">${p.text}</span>`).join('');
+        ? `<span class="text-xs text-slate-500">No picks listed.</span>`
+        : allOwnedPicks.map(p => `<div class="pick-pill ${p.cls}"><span class="truncate">${p.text}</span></div>`).join('');
     }
 
     // =========================================================================
@@ -1131,29 +1150,24 @@
     function renderMockHighlightSelect() {
       const sel = document.getElementById('mock-highlight-select');
       if (!sel) return;
-      sel.innerHTML = `<option value="0">None</option>` + TEAMS.map(t =>
-        `<option value="${t.roster_id}" ${t.roster_id === mockHighlightRosterId ? 'selected' : ''}>${t.name}</option>`
-      ).join('');
+      sel.innerHTML = `<option value="0">None</option>` + TEAMS.map(t => `<option value="${t.roster_id}" ${t.roster_id === mockHighlightRosterId ? 'selected' : ''}>${t.name}</option>`).join('');
     }
-
     function onMockHighlightChange(val) {
       mockHighlightRosterId = Number(val) || 0;
       saveJSON(STORAGE_KEYS.mockHighlight, mockHighlightRosterId);
       renderMockOutput();
     }
-
     function setMockRound(rd) {
       mockRoundFilter = rd;
       [0, 1, 2, 3].forEach(i => {
         const btn = document.getElementById(`mock-btn-${i}`);
         if (!btn) return;
         btn.className = i === rd
-          ? 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition'
-          : 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:text-white transition';
+          ? 'px-4 py-1.5 rounded-full text-xs font-bold bg-[#0057B8] text-white transition'
+          : 'px-4 py-1.5 rounded-full text-xs font-bold bg-white/85 text-[#003B71] hover:bg-white transition';
       });
       renderMockOutput();
     }
-
     function simulateLinearMock() {
       const prospects = ROOKIE_RANKINGS_2027.map(p => ({ ...p }));
       const simTbdOrder = [...tbdSlots];
@@ -1161,7 +1175,6 @@
         const j = Math.floor(Math.random() * (i + 1));
         [simTbdOrder[i], simTbdOrder[j]] = [simTbdOrder[j], simTbdOrder[i]];
       }
-
       currentMockPicks = [];
       let idx = 0;
       for (let rd = 1; rd <= 3; rd++) {
@@ -1169,30 +1182,20 @@
           const lockedObj = LOCKED_TOP6.find(x => x.slot === slot);
           const origRosterId = lockedObj ? lockedObj.roster_id : simTbdOrder[slot - 7];
           const currentOwnerId = Number(pickOwners[`${rd}-${origRosterId}`] ?? origRosterId);
-          const chosen = prospects[idx++] || prospects[prospects.length - 1];
-
           currentMockPicks.push({
-            round: rd,
-            slot: slot,
-            pickLabel: `${rd}.${String(slot).padStart(2, '0')}`,
-            isLocked: Boolean(lockedObj),
-            origRosterId,
-            currentOwnerId,
-            traded: origRosterId !== currentOwnerId,
-            prospect: chosen
+            round: rd, slot, pickLabel: `${rd}.${String(slot).padStart(2, '0')}`,
+            isLocked: Boolean(lockedObj), origRosterId, currentOwnerId,
+            traded: origRosterId !== currentOwnerId, prospect: prospects[idx++] || prospects[prospects.length - 1]
           });
         }
       }
       renderMockOutput();
-      showToast('Simulated 36-pick 2027 linear mock draft using your 1QB rankings!', 'success');
     }
-
     function renderMockOutput() {
       const out = document.getElementById('mock-output');
       if (!out) return;
       renderMockHighlightSelect();
       const rounds = mockRoundFilter === 0 ? [1, 2, 3] : [mockRoundFilter];
-
       out.innerHTML = rounds.map(rd => {
         const picks = currentMockPicks.filter(p => p.round === rd);
         return `
@@ -1205,22 +1208,20 @@
               ${picks.map(p => {
                 const origName = teamLabel(p.origRosterId);
                 const ownerName = teamLabel(p.currentOwnerId);
-                const isHighlighted = mockHighlightRosterId > 0 && p.currentOwnerId === mockHighlightRosterId;
+                const isHi = mockHighlightRosterId > 0 && p.currentOwnerId === mockHighlightRosterId;
+                const posPill = POS_STYLES[p.prospect.pos] || 'bg-slate-600 text-white';
                 return `
-                  <div class="panel rounded-xl p-3.5 ${isHighlighted ? 'border-2 border-emerald-400 shadow-lg shadow-emerald-500/10' : 'border border-slate-800'} space-y-1.5 transition">
+                  <div class="glass-panel rounded-2xl p-3.5 ${isHi ? 'ring-2 ring-emerald-400' : ''} space-y-2 transition">
                     <div class="flex items-center justify-between gap-2">
-                      <span class="text-xs font-extrabold text-amber-300">
-                        ${p.pickLabel}
-                        ${p.traded ? `<span class="text-[10px] font-semibold text-rose-300 ml-1">(from: ${origName})</span>` : ''}
-                      </span>
-                      <span class="text-xs font-bold text-white truncate max-w-[140px]">${ownerName}</span>
+                      <span class="text-xs font-extrabold text-[#0057B8]">${p.pickLabel} ${p.traded ? `<span class="text-[10px] text-rose-600">(via ${origName})</span>` : ''}</span>
+                      <span class="text-xs font-bold text-[#002c5f] truncate max-w-[130px]">${ownerName}</span>
                     </div>
-                    <div class="pt-1.5 border-t border-slate-800/80 flex items-center justify-between gap-2">
+                    <div class="pt-2 border-t border-blue-100 flex items-center justify-between gap-2">
                       <div class="truncate">
-                        <span class="text-sm font-bold text-white block truncate">${p.prospect.name}</span>
-                        <span class="text-[10px] text-slate-400">${p.prospect.school}</span>
+                        <span class="text-sm font-extrabold text-[#002c5f] block truncate">${p.prospect.name}</span>
+                        <span class="text-[10px] text-slate-500 font-medium">${p.prospect.school}</span>
                       </div>
-                      <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-200 shrink-0">${p.prospect.pos} • #${p.prospect.rank}</span>
+                      <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full ${posPill} shrink-0">${p.prospect.pos} • #${p.prospect.rank}</span>
                     </div>
                   </div>
                 `;
@@ -1232,52 +1233,35 @@
     }
 
     // =========================================================================
-    // 5. PROSPECT DATABASE (TIERS, HIT RATE MODEL, COMPARE, CSV IMPORT/EXPORT)
+    // 5. PROSPECT DATABASE + MODERN 2x2 POSITIONAL SCATTER GRIDS
     // =========================================================================
     const TIER_ORDER = { S: 1, A: 2, B: 3, C: 4, D: 5 };
     const TIER_STYLES = {
-      S: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
-      A: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
-      B: 'bg-sky-500/20 text-sky-300 border-sky-500/40',
-      C: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40',
-      D: 'bg-slate-700/40 text-slate-300 border-slate-600/40'
+      S: 'bg-amber-100 text-amber-800 border-amber-300',
+      A: 'bg-emerald-100 text-emerald-800 border-emerald-300',
+      B: 'bg-blue-100 text-[#0057B8] border-blue-300',
+      C: 'bg-indigo-100 text-indigo-800 border-indigo-300',
+      D: 'bg-slate-200 text-slate-700 border-slate-300'
     };
+    const TIER_HEX = { S: '#f59e0b', A: '#10b981', B: '#0057B8', C: '#6366f1', D: '#64748b' };
 
     function buildDefaultProspectDb() {
-      return ROOKIE_RANKINGS_2027.map(r => {
-        const tier = r.rank <= 2 ? 'S' : r.rank <= 7 ? 'A' : r.rank <= 15 ? 'B' : r.rank <= 25 ? 'C' : 'D';
-        return {
-          id: r.id,
-          rank: r.rank,
-          name: r.name,
-          pos: r.pos,
-          school: r.school,
-          tier,
-          draftCap: '',
-          breakoutAge: '',
-          dominator: '',
-          yprr: '',
-          comp: '',
-          notes: ''
-        };
-      });
+      return ROOKIE_RANKINGS_2027.map(r => ({
+        id: r.id, rank: r.rank, name: r.name, pos: r.pos, school: r.school,
+        tier: r.rank <= 2 ? 'S' : r.rank <= 7 ? 'A' : r.rank <= 15 ? 'B' : r.rank <= 25 ? 'C' : 'D',
+        draftCap: '', breakoutAge: '', dominator: '', yprr: '', comp: '', notes: ''
+      }));
     }
 
     let prospectDb = loadJSON(STORAGE_KEYS.prospectDb, null);
-    if (!Array.isArray(prospectDb) || prospectDb.length === 0) {
-      prospectDb = buildDefaultProspectDb();
-    }
-
+    if (!Array.isArray(prospectDb) || prospectDb.length === 0) prospectDb = buildDefaultProspectDb();
     let prospectPosFilter = 'ALL';
     let prospectSortCol = 'rank';
     let prospectSortDir = 'asc';
     let compareIds = new Set();
 
     function computeHitRate(p) {
-      // Base probability derived from overall rank (1 -> ~82%, 36 -> ~16%)
       let score = Math.max(12, Math.min(88, Math.round(84 - (p.rank - 1) * 1.9)));
-
-      // Adjust using optional Draft Capital (pick #)
       const cap = parseFloat(p.draftCap);
       if (!isNaN(cap) && cap > 0) {
         if (cap <= 15) score = Math.round(score * 0.45 + 78 * 0.55);
@@ -1286,36 +1270,45 @@
         else if (cap <= 100) score = Math.round(score * 0.6 + 32 * 0.4);
         else score = Math.round(score * 0.65 + 18 * 0.35);
       }
-
-      // Bonus / penalty for Breakout Age
       const bo = parseFloat(p.breakoutAge);
-      if (!isNaN(bo) && bo > 0) {
-        if (bo <= 19.5) score += 7;
-        else if (bo <= 20.5) score += 3;
-        else if (bo >= 22.0) score -= 5;
-      }
-
-      // Bonus / penalty for Dominator Rating %
+      if (!isNaN(bo) && bo > 0) score += bo <= 19.5 ? 7 : bo <= 20.5 ? 3 : bo >= 22.0 ? -5 : 0;
       const dom = parseFloat(p.dominator);
-      if (!isNaN(dom) && dom > 0) {
-        if (dom >= 30) score += 6;
-        else if (dom >= 24) score += 2;
-        else if (dom < 16) score -= 4;
-      }
-
-      // Bonus / penalty for YPRR (WR/TE primary)
+      if (!isNaN(dom) && dom > 0) score += dom >= 30 ? 6 : dom >= 24 ? 2 : dom < 16 ? -4 : 0;
       const yprr = parseFloat(p.yprr);
-      if (!isNaN(yprr) && yprr > 0) {
-        if (yprr >= 2.75) score += 7;
-        else if (yprr >= 2.25) score += 3;
-        else if (yprr < 1.6) score -= 5;
-      }
-
+      if (!isNaN(yprr) && yprr > 0) score += yprr >= 2.75 ? 7 : yprr >= 2.25 ? 3 : yprr < 1.6 ? -5 : 0;
       return Math.max(5, Math.min(95, score));
     }
 
-    function saveProspectDb() {
-      saveJSON(STORAGE_KEYS.prospectDb, prospectDb);
+    function saveProspectDb() { saveJSON(STORAGE_KEYS.prospectDb, prospectDb); }
+
+    function setProspectView(view) {
+      currentProspectView = view;
+      document.getElementById('pview-table').className = view === 'table'
+        ? 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#0057B8] text-white transition'
+        : 'px-3.5 py-1.5 rounded-full text-xs font-bold text-[#003B71] hover:bg-white/70 transition';
+      document.getElementById('pview-grid').className = view === 'grid'
+        ? 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#0057B8] text-white transition'
+        : 'px-3.5 py-1.5 rounded-full text-xs font-bold text-[#003B71] hover:bg-white/70 transition';
+      document.getElementById('prospect-table-view').classList.toggle('hidden', view !== 'table');
+      document.getElementById('prospect-grid-view').classList.toggle('hidden', view !== 'grid');
+      renderProspectCurrentView();
+    }
+
+    function renderProspectCurrentView() {
+      renderProspectTierSummary();
+      if (currentProspectView === 'grid') render2x2Grid();
+      else renderProspectDb();
+    }
+
+    function getFilteredProspects() {
+      const q = (document.getElementById('prospect-search')?.value || '').trim().toLowerCase();
+      const tierFilter = document.getElementById('prospect-tier-filter')?.value || 'ALL';
+      return prospectDb.filter(p => {
+        if (prospectPosFilter !== 'ALL' && p.pos !== prospectPosFilter) return false;
+        if (tierFilter !== 'ALL' && p.tier !== tierFilter) return false;
+        if (q && !`${p.name} ${p.school} ${p.comp || ''} ${p.notes || ''}`.toLowerCase().includes(q)) return false;
+        return true;
+      }).map(p => ({ ...p, _hit: computeHitRate(p) }));
     }
 
     function updateProspectField(id, field, val) {
@@ -1323,13 +1316,8 @@
       if (!p) return;
       p[field] = val;
       saveProspectDb();
-      renderProspectTierSummary();
-      if (field === 'tier' || field === 'draftCap' || field === 'breakoutAge' || field === 'dominator' || field === 'yprr') {
-        renderProspectDb();
-      }
-      if (compareIds.has(id) && !document.getElementById('compare-panel').classList.contains('hidden')) {
-        renderCompareGrid();
-      }
+      renderProspectCurrentView();
+      if (compareIds.has(id) && !document.getElementById('compare-panel').classList.contains('hidden')) renderCompareGrid();
     }
 
     function setProspectPosFilter(pos) {
@@ -1338,19 +1326,15 @@
         const btn = document.getElementById(`ppos-${k}`);
         if (!btn) return;
         btn.className = k === pos
-          ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-600 text-white transition'
-          : 'px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition';
+          ? 'px-3 py-1 rounded-full text-[11px] font-bold bg-[#0057B8] text-white transition'
+          : 'px-3 py-1 rounded-full text-[11px] font-bold text-[#003B71] hover:bg-white/70 transition';
       });
-      renderProspectDb();
+      renderProspectCurrentView();
     }
 
     function sortProspects(col) {
-      if (prospectSortCol === col) {
-        prospectSortDir = prospectSortDir === 'asc' ? 'desc' : 'asc';
-      } else {
-        prospectSortCol = col;
-        prospectSortDir = (col === 'hitRate' || col === 'dominator' || col === 'yprr') ? 'desc' : 'asc';
-      }
+      if (prospectSortCol === col) prospectSortDir = prospectSortDir === 'asc' ? 'desc' : 'asc';
+      else { prospectSortCol = col; prospectSortDir = ['hitRate', 'dominator', 'yprr'].includes(col) ? 'desc' : 'asc'; }
       renderProspectDb();
     }
 
@@ -1361,149 +1345,209 @@
       const el = document.getElementById('prospect-tier-summary');
       if (!el) return;
       el.innerHTML = ['S', 'A', 'B', 'C', 'D'].map(t => `
-        <div class="panel rounded-2xl p-3.5 border ${TIER_STYLES[t].split(' ').pop()}">
+        <div class="glass-panel rounded-2xl p-3.5">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-extrabold px-2 py-0.5 rounded border ${TIER_STYLES[t]}">Tier ${t}</span>
-            <span class="text-lg font-extrabold text-white">${counts[t]}</span>
+            <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full border ${TIER_STYLES[t]}">Tier ${t}</span>
+            <span class="text-lg font-extrabold text-[#002c5f]">${counts[t]}</span>
           </div>
-          <p class="text-[10px] text-slate-400 mt-1.5">${labels[t]}</p>
+          <p class="text-[10px] text-slate-500 font-semibold mt-1.5">${labels[t]}</p>
         </div>
       `).join('');
     }
 
     function renderProspectDb() {
-      renderProspectTierSummary();
-      const q = (document.getElementById('prospect-search')?.value || '').trim().toLowerCase();
-      const tierFilter = document.getElementById('prospect-tier-filter')?.value || 'ALL';
-
-      let rows = prospectDb.filter(p => {
-        if (prospectPosFilter !== 'ALL' && p.pos !== prospectPosFilter) return false;
-        if (tierFilter !== 'ALL' && p.tier !== tierFilter) return false;
-        if (q) {
-          const hay = `${p.name} ${p.school} ${p.comp || ''} ${p.notes || ''}`.toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
-        return true;
-      });
-
-      rows = rows.map(p => ({ ...p, _hit: computeHitRate(p) }));
-
+      let rows = getFilteredProspects();
       rows.sort((a, b) => {
         let av, bv;
-        if (prospectSortCol === 'tier') {
-          av = TIER_ORDER[a.tier] || 99;
-          bv = TIER_ORDER[b.tier] || 99;
-        } else if (prospectSortCol === 'hitRate') {
-          av = a._hit; bv = b._hit;
-        } else if (prospectSortCol === 'rank') {
-          av = a.rank; bv = b.rank;
-        } else if (['draftCap', 'breakoutAge', 'dominator', 'yprr'].includes(prospectSortCol)) {
-          av = parseFloat(a[prospectSortCol]);
-          bv = parseFloat(b[prospectSortCol]);
+        if (prospectSortCol === 'tier') { av = TIER_ORDER[a.tier] || 99; bv = TIER_ORDER[b.tier] || 99; }
+        else if (prospectSortCol === 'hitRate') { av = a._hit; bv = b._hit; }
+        else if (prospectSortCol === 'rank') { av = a.rank; bv = b.rank; }
+        else if (['draftCap', 'breakoutAge', 'dominator', 'yprr'].includes(prospectSortCol)) {
+          av = parseFloat(a[prospectSortCol]); bv = parseFloat(b[prospectSortCol]);
           if (isNaN(av)) av = prospectSortDir === 'asc' ? 9999 : -9999;
           if (isNaN(bv)) bv = prospectSortDir === 'asc' ? 9999 : -9999;
-        } else {
-          av = String(a[prospectSortCol] || '').toLowerCase();
-          bv = String(b[prospectSortCol] || '').toLowerCase();
-        }
-        if (av < bv) return prospectSortDir === 'asc' ? -1 : 1;
-        if (av > bv) return prospectSortDir === 'asc' ? 1 : -1;
-        return a.rank - b.rank;
+        } else { av = String(a[prospectSortCol] || '').toLowerCase(); bv = String(b[prospectSortCol] || '').toLowerCase(); }
+        return av < bv ? (prospectSortDir === 'asc' ? -1 : 1) : av > bv ? (prospectSortDir === 'asc' ? 1 : -1) : a.rank - b.rank;
       });
-
-      const posColors = {
-        QB: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
-        RB: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
-        WR: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
-        TE: 'bg-amber-500/15 text-amber-300 border-amber-500/30'
-      };
 
       const tbody = document.getElementById('prospect-tbody');
       if (!tbody) return;
       if (rows.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="11" class="py-8 text-center text-slate-500 text-xs">No prospects match your current filters.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="11" class="py-8 text-center text-slate-500 text-xs">No prospects match your filters.</td></tr>`;
         return;
       }
 
       tbody.innerHTML = rows.map(p => {
-        const hitColor = p._hit >= 65 ? 'bg-emerald-500' : p._hit >= 45 ? 'bg-sky-500' : p._hit >= 30 ? 'bg-amber-500' : 'bg-rose-500';
+        const hitColor = p._hit >= 65 ? 'bg-emerald-500' : p._hit >= 45 ? 'bg-[#0057B8]' : p._hit >= 30 ? 'bg-amber-500' : 'bg-rose-500';
         const isChecked = compareIds.has(p.id);
         return `
-          <tr class="hover:bg-slate-800/40 transition ${isChecked ? 'bg-sky-500/5' : ''}">
-            <td class="py-2.5 px-3 text-center">
-              <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleCompareProspect('${p.id}')" class="rounded border-slate-600 bg-slate-900 text-sky-500 focus:ring-sky-500" />
-            </td>
-            <td class="py-2.5 px-3 font-mono font-bold text-slate-300">${p.rank}</td>
+          <tr class="hover:bg-blue-50/80 transition ${isChecked ? 'bg-blue-100/60' : ''}">
+            <td class="py-2.5 px-3 text-center"><input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleCompareProspect('${p.id}')" class="rounded border-blue-300 text-[#0057B8]" /></td>
+            <td class="py-2.5 px-3 font-mono font-bold text-[#002c5f]">${p.rank}</td>
             <td class="py-2.5 px-3">
-              <select onchange="updateProspectField('${p.id}', 'tier', this.value)" class="rounded-lg px-2 py-1 text-[11px] font-extrabold border bg-slate-950 focus:outline-none ${TIER_STYLES[p.tier] || TIER_STYLES.D}">
+              <select onchange="updateProspectField('${p.id}', 'tier', this.value)" class="rounded-full px-2.5 py-0.5 text-[11px] font-extrabold border ${TIER_STYLES[p.tier] || TIER_STYLES.D}">
                 ${['S', 'A', 'B', 'C', 'D'].map(t => `<option value="${t}" ${p.tier === t ? 'selected' : ''}>${t}</option>`).join('')}
               </select>
             </td>
-            <td class="py-2.5 px-3">
-              <p class="font-bold text-white whitespace-nowrap">${p.name}</p>
-              <p class="text-[10px] text-slate-400">${p.school}</p>
-            </td>
-            <td class="py-2.5 px-3">
-              <span class="px-2 py-0.5 rounded text-[10px] font-bold border ${posColors[p.pos] || 'bg-slate-800 text-slate-300 border-slate-700'}">${p.pos}</span>
-            </td>
+            <td class="py-2.5 px-3"><p class="font-extrabold text-[#002c5f] whitespace-nowrap">${p.name}</p><p class="text-[10px] text-slate-500">${p.school}</p></td>
+            <td class="py-2.5 px-3"><span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${POS_STYLES[p.pos] || 'bg-slate-600 text-white'}">${p.pos}</span></td>
             <td class="py-2.5 px-3 w-32">
               <div class="flex items-center gap-2">
-                <div class="w-16 h-1.5 rounded-full bg-slate-800 overflow-hidden shrink-0">
-                  <div class="h-full ${hitColor}" style="width:${p._hit}%"></div>
-                </div>
-                <span class="font-bold text-white text-[11px]">${p._hit}%</span>
+                <div class="w-16 h-2 rounded-full bg-blue-100 overflow-hidden shrink-0"><div class="h-full ${hitColor}" style="width:${p._hit}%"></div></div>
+                <span class="font-extrabold text-[#002c5f] text-[11px]">${p._hit}%</span>
               </div>
             </td>
-            <td class="py-2.5 px-3">
-              <input type="number" min="1" max="262" value="${p.draftCap || ''}" placeholder="Pick" onchange="updateProspectField('${p.id}', 'draftCap', this.value)" class="w-16 bg-slate-950 border border-slate-700/80 rounded-lg px-2 py-1 text-[11px] text-white placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-indigo-500" />
-            </td>
-            <td class="py-2.5 px-3">
-              <input type="number" step="0.1" value="${p.breakoutAge || ''}" placeholder="Age" onchange="updateProspectField('${p.id}', 'breakoutAge', this.value)" class="w-16 bg-slate-950 border border-slate-700/80 rounded-lg px-2 py-1 text-[11px] text-white placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-indigo-500" />
-            </td>
-            <td class="py-2.5 px-3">
-              <input type="number" step="0.1" value="${p.dominator || ''}" placeholder="%" onchange="updateProspectField('${p.id}', 'dominator', this.value)" class="w-16 bg-slate-950 border border-slate-700/80 rounded-lg px-2 py-1 text-[11px] text-white placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-indigo-500" />
-            </td>
-            <td class="py-2.5 px-3">
-              <input type="number" step="0.01" value="${p.yprr || ''}" placeholder="0.00" onchange="updateProspectField('${p.id}', 'yprr', this.value)" class="w-16 bg-slate-950 border border-slate-700/80 rounded-lg px-2 py-1 text-[11px] text-white placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-indigo-500" />
-            </td>
+            <td class="py-2.5 px-3"><input type="number" min="1" max="262" value="${p.draftCap || ''}" placeholder="Pick" onchange="updateProspectField('${p.id}', 'draftCap', this.value)" class="w-16 bg-white border border-blue-200 rounded-full px-2.5 py-1 text-[11px] text-[#002c5f]" /></td>
+            <td class="py-2.5 px-3"><input type="number" step="0.1" value="${p.breakoutAge || ''}" placeholder="Age" onchange="updateProspectField('${p.id}', 'breakoutAge', this.value)" class="w-16 bg-white border border-blue-200 rounded-full px-2.5 py-1 text-[11px] text-[#002c5f]" /></td>
+            <td class="py-2.5 px-3"><input type="number" step="0.1" value="${p.dominator || ''}" placeholder="%" onchange="updateProspectField('${p.id}', 'dominator', this.value)" class="w-16 bg-white border border-blue-200 rounded-full px-2.5 py-1 text-[11px] text-[#002c5f]" /></td>
+            <td class="py-2.5 px-3"><input type="number" step="0.01" value="${p.yprr || ''}" placeholder="0.00" onchange="updateProspectField('${p.id}', 'yprr', this.value)" class="w-16 bg-white border border-blue-200 rounded-full px-2.5 py-1 text-[11px] text-[#002c5f]" /></td>
             <td class="py-2.5 px-3 min-w-[200px]">
-              <input type="text" value="${(p.comp || '').replace(/"/g, '"')}" placeholder="NFL comp..." onchange="updateProspectField('${p.id}', 'comp', this.value)" class="w-full bg-slate-950 border border-slate-700/80 rounded-lg px-2 py-1 text-[11px] text-white placeholder-slate-600 mb-1 focus:outline-none focus:ring-1 focus:ring-indigo-500" />
-              <input type="text" value="${(p.notes || '').replace(/"/g, '"')}" placeholder="Scouting notes..." onchange="updateProspectField('${p.id}', 'notes', this.value)" class="w-full bg-slate-950/60 border border-slate-800 rounded-lg px-2 py-1 text-[10px] text-slate-300 placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-indigo-500" />
+              <input type="text" value="${(p.comp || '').replace(/"/g, '"')}" placeholder="NFL comp..." onchange="updateProspectField('${p.id}', 'comp', this.value)" class="w-full bg-white border border-blue-200 rounded-full px-2.5 py-1 text-[11px] text-[#002c5f] mb-1" />
+              <input type="text" value="${(p.notes || '').replace(/"/g, '"')}" placeholder="Scouting notes..." onchange="updateProspectField('${p.id}', 'notes', this.value)" class="w-full bg-blue-50/70 border border-blue-100 rounded-full px-2.5 py-1 text-[10px] text-slate-700" />
             </td>
           </tr>
         `;
       }).join('');
     }
 
+    // Modern Interactive SVG 2x2 Quadrant Grid
+    function getMetricValue(p, key) {
+      if (key === 'hitRate') return p._hit;
+      const v = parseFloat(p[key]);
+      if (!isNaN(v)) return v;
+      // Clean fallback projection values until user imports real CFBD/PFF data
+      if (key === 'dominator') return Number((36 - p.rank * 0.52).toFixed(1));
+      if (key === 'yprr') return Number((3.2 - p.rank * 0.048).toFixed(2));
+      if (key === 'breakoutAge') return Number((18.6 + p.rank * 0.095).toFixed(1));
+      if (key === 'draftCap') return Math.round(6 + p.rank * 4.5);
+      return 0;
+    }
+
+    function render2x2Grid() {
+      const container = document.getElementById('scatter-chart-container');
+      if (!container) return;
+      const xKey = document.getElementById('grid-x-axis').value;
+      const yKey = document.getElementById('grid-y-axis').value;
+      const labelMap = {
+        dominator: 'Dominator Rating (%)',
+        breakoutAge: 'Breakout Age (Lower = Better)',
+        draftCap: 'Projected Pick # (Lower = Better)',
+        yprr: 'Yards Per Route Run (YPRR)',
+        hitRate: 'Hit Probability (%)'
+      };
+      const invertX = (xKey === 'breakoutAge' || xKey === 'draftCap');
+      const invertY = (yKey === 'breakoutAge' || yKey === 'draftCap');
+
+      const items = getFilteredProspects().map(p => ({ ...p, xVal: getMetricValue(p, xKey), yVal: getMetricValue(p, yKey) }));
+      if (items.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-500 text-center py-12">No prospects match your filters.</p>`;
+        return;
+      }
+
+      const xVals = items.map(i => i.xVal), yVals = items.map(i => i.yVal);
+      const minX = Math.min(...xVals), maxX = Math.max(...xVals);
+      const minY = Math.min(...yVals), maxY = Math.max(...yVals);
+      const padX = (maxX - minX) * 0.12 || 1;
+      const padY = (maxY - minY) * 0.12 || 1;
+      const domMinX = minX - padX, domMaxX = maxX + padX;
+      const domMinY = minY - padY, domMaxY = maxY + padY;
+
+      const W = 720, H = 430, PL = 62, PR = 32, PT = 28, PB = 52;
+      const cw = W - PL - PR, ch = H - PT - PB;
+
+      const scaleX = v => {
+        const t = (v - domMinX) / (domMaxX - domMinX);
+        return PL + (invertX ? (1 - t) : t) * cw;
+      };
+      const scaleY = v => {
+        const t = (v - domMinY) / (domMaxY - domMinY);
+        return PT + (invertY ? t : (1 - t)) * ch;
+      };
+
+      const midX = PL + cw / 2;
+      const midY = PT + ch / 2;
+
+      const dotsSvg = items.map(p => {
+        const cx = scaleX(p.xVal).toFixed(1);
+        const cy = scaleY(p.yVal).toFixed(1);
+        const color = TIER_HEX[p.tier] || '#0057B8';
+        const last = p.name.split(' ').slice(-1)[0];
+        return `
+          <g class="cursor-pointer" onmouseenter="showGridHover('${p.id}', '${xKey}', ${p.xVal}, '${yKey}', ${p.yVal})">
+            <circle cx="${cx}" cy="${cy}" r="9" fill="${color}" fill-opacity="0.92" stroke="#ffffff" stroke-width="2.5"></circle>
+            <text x="${cx}" y="${Number(cy) - 13}" text-anchor="middle" font-size="10" font-weight="700" fill="#002c5f">${last}</text>
+          </g>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto">
+          <!-- Quadrant Tints -->
+          <rect x="${midX}" y="${PT}" width="${cw/2}" height="${ch/2}" rx="12" fill="rgba(16,185,129,0.10)" />
+          <rect x="${PL}" y="${PT}" width="${cw/2}" height="${ch/2}" rx="12" fill="rgba(0,87,184,0.06)" />
+          <rect x="${midX}" y="${midY}" width="${cw/2}" height="${ch/2}" rx="12" fill="rgba(245,158,11,0.06)" />
+          <rect x="${PL}" y="${midY}" width="${cw/2}" height="${ch/2}" rx="12" fill="rgba(100,116,139,0.05)" />
+
+          <!-- Quadrant Labels -->
+          <text x="${W - PR - 12}" y="${PT + 20}" text-anchor="end" font-size="10" font-weight="800" fill="#047857">ELITE QUADRANT</text>
+          <text x="${PL + 12}" y="${PT + 20}" text-anchor="start" font-size="10" font-weight="700" fill="#0057B8">HIGH CEILING</text>
+          <text x="${W - PR - 12}" y="${H - PB - 10}" text-anchor="end" font-size="10" font-weight="700" fill="#b45309">HIGH VOLUME / VALUE</text>
+          <text x="${PL + 12}" y="${H - PB - 10}" text-anchor="start" font-size="10" font-weight="700" fill="#64748b">DEVELOPMENTAL</text>
+
+          <!-- Center Median Lines -->
+          <line x1="${midX}" y1="${PT}" x2="${midX}" y2="${H - PB}" stroke="#0057B8" stroke-dasharray="5,5" stroke-opacity="0.35" stroke-width="1.5" />
+          <line x1="${PL}" y1="${midY}" x2="${W - PR}" y2="${midY}" stroke="#0057B8" stroke-dasharray="5,5" stroke-opacity="0.35" stroke-width="1.5" />
+
+          <!-- Outer Border -->
+          <rect x="${PL}" y="${PT}" width="${cw}" height="${ch}" rx="12" fill="none" stroke="rgba(0,87,184,0.22)" stroke-width="1.5" />
+
+          <!-- Axis Titles -->
+          <text x="${PL + cw/2}" y="${H - 14}" text-anchor="middle" font-size="12" font-weight="800" fill="#002c5f">${labelMap[xKey]}</text>
+          <text x="18" y="${PT + ch/2}" text-anchor="middle" font-size="12" font-weight="800" fill="#002c5f" transform="rotate(-90 18 ${PT + ch/2})">${labelMap[yKey]}</text>
+
+          ${dotsSvg}
+        </svg>
+      `;
+    }
+
+    function showGridHover(id, xKey, xVal, yKey, yVal) {
+      const p = prospectDb.find(x => x.id === id);
+      const card = document.getElementById('grid-hover-card');
+      if (!p || !card) return;
+      const hit = computeHitRate(p);
+      card.innerHTML = `
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <span class="font-extrabold text-[#002c5f]">${p.name}</span>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${POS_STYLES[p.pos]}">${p.pos}</span>
+        </div>
+        <p class="text-[11px] text-slate-500 mb-2">${p.school} • Rank #${p.rank} • Tier ${p.tier}</p>
+        <div class="space-y-1 text-[11px]">
+          <div class="flex justify-between"><span class="text-slate-500">${xKey}:</span><span class="font-bold text-[#0057B8]">${xVal}</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">${yKey}:</span><span class="font-bold text-[#0057B8]">${yVal}</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">Hit Rate:</span><span class="font-bold text-emerald-700">${hit}%</span></div>
+        </div>
+      `;
+    }
+
     function toggleCompareProspect(id) {
-      if (compareIds.has(id)) {
-        compareIds.delete(id);
-      } else {
-        if (compareIds.size >= 4) {
-          showToast('You can compare up to 4 prospects at once.', 'warning');
-          renderProspectDb();
-          return;
-        }
+      if (compareIds.has(id)) compareIds.delete(id);
+      else {
+        if (compareIds.size >= 4) { showToast('Max 4 prospects for comparison.', 'warning'); renderProspectDb(); return; }
         compareIds.add(id);
       }
-      const label = document.getElementById('compare-count-label');
-      const btn = document.getElementById('compare-btn');
-      if (label) label.textContent = `${compareIds.size} selected`;
-      if (btn) btn.disabled = compareIds.size < 2;
+      document.getElementById('compare-count-label').textContent = `${compareIds.size} selected`;
+      document.getElementById('compare-btn').disabled = compareIds.size < 2;
       renderProspectDb();
       if (!document.getElementById('compare-panel').classList.contains('hidden')) {
         if (compareIds.size < 2) document.getElementById('compare-panel').classList.add('hidden');
         else renderCompareGrid();
       }
     }
-
     function toggleCompareDrawer() {
       const panel = document.getElementById('compare-panel');
-      if (!panel) return;
       panel.classList.toggle('hidden');
       if (!panel.classList.contains('hidden')) renderCompareGrid();
     }
-
     function clearCompareSelection() {
       compareIds.clear();
       document.getElementById('compare-count-label').textContent = '0 selected';
@@ -1511,50 +1555,33 @@
       document.getElementById('compare-panel').classList.add('hidden');
       renderProspectDb();
     }
-
     function renderCompareGrid() {
-      const grid = document.getElementById('compare-grid');
-      if (!grid) return;
       const items = [...compareIds].map(id => prospectDb.find(p => p.id === id)).filter(Boolean);
-      grid.innerHTML = items.map(p => {
-        const hit = computeHitRate(p);
-        return `
-          <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-4 space-y-3">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <p class="text-sm font-extrabold text-white">${p.name}</p>
-                <p class="text-[11px] text-slate-400">${p.pos} • ${p.school} • #${p.rank}</p>
-              </div>
-              <span class="px-2 py-0.5 rounded text-[11px] font-extrabold border ${TIER_STYLES[p.tier] || TIER_STYLES.D}">${p.tier}</span>
-            </div>
-            <div class="space-y-1.5 text-xs">
-              <div class="flex justify-between"><span class="text-slate-400">Hit Rate</span><span class="font-bold text-emerald-300">${hit}%</span></div>
-              <div class="flex justify-between"><span class="text-slate-400">Proj Pick</span><span class="font-semibold text-white">${p.draftCap || '—'}</span></div>
-              <div class="flex justify-between"><span class="text-slate-400">Breakout Age</span><span class="font-semibold text-white">${p.breakoutAge || '—'}</span></div>
-              <div class="flex justify-between"><span class="text-slate-400">Dominator</span><span class="font-semibold text-white">${p.dominator ? `${p.dominator}%` : '—'}</span></div>
-              <div class="flex justify-between"><span class="text-slate-400">YPRR</span><span class="font-semibold text-white">${p.yprr || '—'}</span></div>
-              <div class="flex justify-between"><span class="text-slate-400">Comp</span><span class="font-semibold text-sky-300 text-right max-w-[120px] truncate">${p.comp || '—'}</span></div>
-            </div>
-            ${p.notes ? `<p class="text-[11px] text-slate-300 pt-2 border-t border-slate-800/80">${p.notes}</p>` : ''}
+      document.getElementById('compare-grid').innerHTML = items.map(p => `
+        <div class="bg-blue-50/90 border border-blue-200 rounded-2xl p-4 space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div><p class="text-sm font-extrabold text-[#002c5f]">${p.name}</p><p class="text-[11px] text-slate-500">${p.pos} • ${p.school} • #${p.rank}</p></div>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold border ${TIER_STYLES[p.tier]}">${p.tier}</span>
           </div>
-        `;
-      }).join('');
+          <div class="space-y-1 text-xs">
+            <div class="flex justify-between"><span class="text-slate-500">Hit Rate</span><span class="font-bold text-emerald-700">${computeHitRate(p)}%</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">Proj Pick</span><span class="font-bold text-[#002c5f]">${p.draftCap || '—'}</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">Breakout</span><span class="font-bold text-[#002c5f]">${p.breakoutAge || '—'}</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">Dominator</span><span class="font-bold text-[#002c5f]">${p.dominator ? `${p.dominator}%` : '—'}</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">YPRR</span><span class="font-bold text-[#002c5f]">${p.yprr || '—'}</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">Comp</span><span class="font-bold text-[#0057B8] truncate max-w-[110px]">${p.comp || '—'}</span></div>
+          </div>
+        </div>
+      `).join('');
     }
 
-    function openCsvImportModal() {
-      document.getElementById('csv-modal').classList.remove('hidden');
-    }
-
-    function closeCsvImportModal() {
-      document.getElementById('csv-modal').classList.add('hidden');
-    }
-
+    function openCsvImportModal() { document.getElementById('csv-modal').classList.remove('hidden'); }
+    function closeCsvImportModal() { document.getElementById('csv-modal').classList.add('hidden'); }
     function applyCsvImport() {
       const raw = (document.getElementById('csv-import-text').value || '').trim();
       if (!raw) return showToast('Paste CSV rows first.', 'warning');
-      const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
       let updated = 0;
-      lines.forEach(line => {
+      raw.split('\n').map(l => l.trim()).filter(Boolean).forEach(line => {
         const cols = line.split(',').map(c => c.trim());
         const nameLower = (cols[0] || '').toLowerCase();
         if (!nameLower || nameLower === 'name') return;
@@ -1571,146 +1598,103 @@
       });
       saveProspectDb();
       closeCsvImportModal();
-      renderProspectDb();
+      renderProspectCurrentView();
       showToast(`Imported data for ${updated} prospect(s)!`, updated > 0 ? 'success' : 'warning');
     }
-
     function exportProspectsCsv() {
       const header = 'name,tier,draftCap,breakoutAge,dominator,yprr,comp,notes';
-      const body = prospectDb.map(p => [
-        p.name, p.tier, p.draftCap || '', p.breakoutAge || '', p.dominator || '', p.yprr || '',
-        (p.comp || '').replace(/,/g, ' '), (p.notes || '').replace(/,/g, ' ')
-      ].join(',')).join('\n');
+      const body = prospectDb.map(p => [p.name, p.tier, p.draftCap || '', p.breakoutAge || '', p.dominator || '', p.yprr || '', (p.comp || '').replace(/,/g, ' '), (p.notes || '').replace(/,/g, ' ')].join(',')).join('\n');
       const blob = new Blob([`${header}\n${body}`], { type: 'text/csv' });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = '2027_prospect_database.csv';
-      a.click();
+      const a = document.createElement('a'); a.href = url; a.download = '2027_prospect_database.csv'; a.click();
       URL.revokeObjectURL(url);
       showToast('Exported 2027_prospect_database.csv', 'success');
     }
-
     function resetProspectDb() {
-      prospectDb = buildDefaultProspectDb();
-      saveProspectDb();
-      compareIds.clear();
-      document.getElementById('compare-count-label').textContent = '0 selected';
-      document.getElementById('compare-btn').disabled = true;
-      document.getElementById('compare-panel').classList.add('hidden');
-      renderProspectDb();
-      showToast('Reset Prospect Database to default 36 prospects.', 'info');
+      prospectDb = buildDefaultProspectDb(); saveProspectDb(); clearCompareSelection(); renderProspectCurrentView();
+      showToast('Reset Prospect Database.', 'info');
     }
 
     // =========================================================================
     // 6. PICK OWNERSHIP MODAL & PLAYER ID MAPPING
     // =========================================================================
     function openOwnershipModal() {
-      const body = document.getElementById('ownership-modal-body');
       const rows = [];
       for (let rd = 1; rd <= 3; rd++) {
         LOCKED_TOP6.forEach(lk => {
           const key = `${rd}-${lk.roster_id}`;
           const curOwner = Number(pickOwners[key] ?? lk.roster_id);
-          const pickLabel = `${rd}.${String(lk.slot).padStart(2, '0')}`;
           rows.push(`
-            <div class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-slate-900 border border-slate-800">
+            <div class="flex items-center justify-between gap-3 px-4 py-2.5 rounded-2xl bg-blue-50/90 border border-blue-200">
               <div>
-                <p class="text-xs font-extrabold text-amber-300">2027 ${pickLabel}</p>
-                <p class="text-[10px] text-slate-400">Original Slot: ${teamLabel(lk.roster_id)}</p>
+                <p class="text-xs font-extrabold text-[#0057B8]">2027 ${rd}.${String(lk.slot).padStart(2, '0')}</p>
+                <p class="text-[10px] text-slate-500">Original Slot: ${teamLabel(lk.roster_id)}</p>
               </div>
-              <select onchange="updateLockedPickOwner('${key}', this.value)" class="bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+              <select onchange="updateLockedPickOwner('${key}', this.value)" class="bg-white border border-blue-200 rounded-full px-3 py-1 text-xs font-bold text-[#002c5f]">
                 ${TEAMS.map(t => `<option value="${t.roster_id}" ${t.roster_id === curOwner ? 'selected' : ''}>${t.name}</option>`).join('')}
               </select>
             </div>
           `);
         });
       }
-      body.innerHTML = rows.join('');
+      document.getElementById('ownership-modal-body').innerHTML = rows.join('');
       document.getElementById('ownership-modal').classList.remove('hidden');
     }
-
     function updateLockedPickOwner(key, newOwnerId) {
       pickOwners[key] = Number(newOwnerId);
       saveJSON(STORAGE_KEYS.pickOwners, pickOwners);
       renderMyTeam();
       simulateLinearMock();
     }
-
-    function closeOwnershipModal() {
-      document.getElementById('ownership-modal').classList.add('hidden');
-    }
+    function closeOwnershipModal() { document.getElementById('ownership-modal').classList.add('hidden'); }
 
     function saveBulkPlayerMap() {
       const raw = document.getElementById('bulk-id-input').value.trim();
-      if (!raw) return showToast('Paste JSON or CSV player mappings first.', 'warning');
+      if (!raw) return showToast('Paste JSON or CSV first.', 'warning');
       let count = 0;
       try {
         if (raw.startsWith('{')) {
-          const obj = JSON.parse(raw);
-          Object.entries(obj).forEach(([pid, val]) => {
-            if (val && val.full_name) {
-              sleeperPlayerMap[String(pid)] = {
-                name: val.full_name,
-                pos: val.position || '',
-                team: val.team || '',
-                ktc: Number(val.ktc) || sleeperPlayerMap[String(pid)]?.ktc || 0
-              };
+          Object.entries(JSON.parse(raw)).forEach(([pid, val]) => {
+            if (val?.full_name) {
+              sleeperPlayerMap[String(pid)] = { name: val.full_name, pos: val.position || '', team: val.team || '', ktc: Number(val.ktc) || sleeperPlayerMap[String(pid)]?.ktc || 0 };
               count++;
             }
           });
         } else {
           raw.split('\n').forEach(line => {
-            const parts = line.split(',').map(s => s.trim());
-            if (parts.length >= 2 && parts[0] && parts[1]) {
-              sleeperPlayerMap[String(parts[0])] = {
-                name: parts[1],
-                pos: parts[2] || '',
-                team: parts[3] || '',
-                ktc: Number(parts[4]) || sleeperPlayerMap[String(parts[0])]?.ktc || 0
-              };
+            const p = line.split(',').map(s => s.trim());
+            if (p.length >= 2 && p[0] && p[1]) {
+              sleeperPlayerMap[p[0]] = { name: p[1], pos: p[2] || '', team: p[3] || '', ktc: Number(p[4]) || sleeperPlayerMap[p[0]]?.ktc || 0 };
               count++;
             }
           });
         }
         saveJSON(STORAGE_KEYS.playerMap, sleeperPlayerMap);
         renderMyTeam();
-        showToast(`Saved ${count} Sleeper player ID mappings!`, 'success');
-      } catch (e) {
-        showToast('Could not parse input. Check JSON/CSV formatting.', 'error');
-      }
+        showToast(`Saved ${count} player ID mappings!`, 'success');
+      } catch (e) { showToast('Invalid JSON/CSV format.', 'error'); }
     }
-
     function saveSingleIdMapping() {
       const pid = document.getElementById('single-id').value.trim();
       const name = document.getElementById('single-name').value.trim();
       const pos = document.getElementById('single-pos').value;
       const ktc = Number(document.getElementById('single-ktc').value) || 0;
-      if (!pid || !name) return showToast('Enter both Sleeper ID and Full Name.', 'warning');
-      sleeperPlayerMap[pid] = {
-        name,
-        pos,
-        team: sleeperPlayerMap[pid]?.team || '',
-        ktc: ktc || sleeperPlayerMap[pid]?.ktc || 0
-      };
+      if (!pid || !name) return showToast('Enter ID and Full Name.', 'warning');
+      sleeperPlayerMap[pid] = { name, pos, team: sleeperPlayerMap[pid]?.team || '', ktc: ktc || sleeperPlayerMap[pid]?.ktc || 0 };
       saveJSON(STORAGE_KEYS.playerMap, sleeperPlayerMap);
       renderMyTeam();
-      showToast(`Mapped ID #${pid} → ${name} (${pos})`, 'success');
+      showToast(`Mapped #${pid} → ${name}`, 'success');
     }
-
     function clearPlayerMap() {
-      sleeperPlayerMap = {};
-      saveJSON(STORAGE_KEYS.playerMap, sleeperPlayerMap);
-      renderMyTeam();
-      showToast('Cleared custom player map.', 'info');
+      sleeperPlayerMap = {}; saveJSON(STORAGE_KEYS.playerMap, sleeperPlayerMap); renderMyTeam(); showToast('Cleared player map.', 'info');
     }
 
-    // Boot Application
+    // Boot
     window.addEventListener('DOMContentLoaded', () => {
       renderMockHighlightSelect();
       renderMyTeam();
       simulateLinearMock();
-      renderProspectDb();
+      renderProspectCurrentView();
       syncLiveLeagueFromSleeper(false);
     });
   </script>
