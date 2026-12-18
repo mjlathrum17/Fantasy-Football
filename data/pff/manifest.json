@@ -1,6 +1,25 @@
 [
-  { "facet": "receiving", "season": "2026", "path": "data/pff/receiving_2026.csv" },
-  { "facet": "receiving", "season": "2025", "path": "data/pff/receiving_2025.csv" },
-  { "facet": "rushing",   "season": "2026", "path": "data/pff/rushing_2026.csv" },
-  { "facet": "passing",   "season": "2026", "path": "data/pff/passing_2026.csv" }
+  { "facet": "passing",   "season": "2020", "path": "data/pff/passing_summary_2020.csv" },
+  { "facet": "passing",   "season": "2021", "path": "data/pff/passing_summary_2021.csv" },
+  { "facet": "passing",   "season": "2022", "path": "data/pff/passing_summary_2022.csv" },
+  { "facet": "passing",   "season": "2023", "path": "data/pff/passing_summary_2023.csv" },
+  { "facet": "passing",   "season": "2024", "path": "data/pff/passing_summary_2024.csv" },
+  { "facet": "passing",   "season": "2025", "path": "data/pff/passing_summary_2025.csv" },
+  { "facet": "passing",   "season": "2026", "path": "data/pff/passing_summary_2026.csv" },
+
+  { "facet": "receiving", "season": "2020", "path": "data/pff/receiving_summary_2020.csv" },
+  { "facet": "receiving", "season": "2021", "path": "data/pff/receiving_summary_2021.csv" },
+  { "facet": "receiving", "season": "2022", "path": "data/pff/receiving_summary_2022.csv" },
+  { "facet": "receiving", "season": "2023", "path": "data/pff/receiving_summary_2023.csv" },
+  { "facet": "receiving", "season": "2024", "path": "data/pff/receiving_summary_2024.csv" },
+  { "facet": "receiving", "season": "2025", "path": "data/pff/receiving_summary_2025.csv" },
+  { "facet": "receiving", "season": "2026", "path": "data/pff/receiving_summary_2026.csv" },
+
+  { "facet": "rushing",   "season": "2020", "path": "data/pff/rushing_summary_2020.csv" },
+  { "facet": "rushing",   "season": "2021", "path": "data/pff/rushing_summary_2021.csv" },
+  { "facet": "rushing",   "season": "2022", "path": "data/pff/rushing_summary_2022.csv" },
+  { "facet": "rushing",   "season": "2023", "path": "data/pff/rushing_summary_2023.csv" },
+  { "facet": "rushing",   "season": "2024", "path": "data/pff/rushing_summary_2024.csv" },
+  { "facet": "rushing",   "season": "2025", "path": "data/pff/rushing_summary_2025.csv" },
+  { "facet": "rushing",   "season": "2026", "path": "data/pff/rushing_summary_2026.csv" }
 ]
