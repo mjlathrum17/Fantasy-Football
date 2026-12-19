@@ -137,6 +137,21 @@ class ProspectCareerFeatureTests(unittest.TestCase):
         self.assertEqual(empty["career_receiving_yards"], "")
         self.assertEqual(empty["cfbd_linkage_disclaimer"], "")
 
+    def test_inferred_rushing_zeros_flow_into_career_totals_with_provenance(self):
+        self.build([self.prospect()], [
+            self.season(2023, rushing_attempts="0", rushing_yards="0",
+                        rushing_touchdowns="0",
+                        rushing_stats_inferred_zero="true"),
+            self.season(2024, rushing_attempts="10", rushing_yards="50",
+                        rushing_touchdowns="1",
+                        rushing_stats_inferred_zero="false"),
+        ])
+        row = read_csv(self.output / "prospect_career_features.csv")[0]
+        self.assertEqual(row["career_rushing_attempts"], "10")
+        self.assertEqual(row["career_rushing_yards"], "50")
+        self.assertEqual(row["career_rushing_touchdowns"], "1")
+        self.assertEqual(row["rushing_stats_inferred_zero_season_count"], "1")
+
     def test_explicit_zero_is_not_treated_as_missing(self):
         self.build([self.prospect()], [
             self.season(2024, rushing_attempts="0", rushing_yards="0",
