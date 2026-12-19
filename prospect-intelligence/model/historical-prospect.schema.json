@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mjlathrum17.github.io/Fantasy-Football/prospect-intelligence/model/historical-prospect.schema.json",
+  "title": "Historical Prospect Record",
+  "description": "Canonical normalized record for one NFL-eligible offensive prospect. Source facts and derived outcomes retain independent provenance.",
+  "type": "object",
+  "required": ["prospectId", "displayName", "position", "draftYear", "sources"],
+  "properties": {
+    "prospectId": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Internal stable ID. Never use a mutable display name as the sole primary key."
+    },
+    "displayName": { "type": "string", "minLength": 1 },
+    "position": { "enum": ["QB", "RB", "WR", "TE"] },
+    "schoolAtDraft": { "type": ["string", "null"] },
+    "birthDate": { "type": ["string", "null"], "format": "date" },
+    "draftYear": { "type": "integer", "minimum": 1936 },
+    "draft": {
+      "type": ["object", "null"],
+      "properties": {
+        "round": { "type": ["integer", "null"], "minimum": 1 },
+        "overallPick": { "type": ["integer", "null"], "minimum": 1 },
+        "team": { "type": ["string", "null"] },
+        "isUndrafted": { "type": "boolean" },
+        "sourceRef": { "type": ["string", "null"] }
+      },
+      "required": ["isUndrafted"]
+    },
+    "collegeSeasons": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["season", "school", "sourceRefs"],
+        "properties": {
+          "season": { "type": "integer", "minimum": 2004 },
+          "school": { "type": "string", "minLength": 1 },
+          "games": { "type": ["integer", "null"], "minimum": 0 },
+          "passing": { "type": ["object", "null"] },
+          "rushing": { "type": ["object", "null"] },
+          "receiving": { "type": ["object", "null"] },
+          "usage": { "type": ["object", "null"] },
+          "sourceRefs": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+        }
+      }
+    },
+    "athleticTesting": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["event", "sourceRefs"],
+        "properties": {
+          "event": { "enum": ["NFL_COMBINE", "PRO_DAY", "OTHER"] },
+          "heightInches": { "type": ["number", "null"], "exclusiveMinimum": 0 },
+          "weightLbs": { "type": ["number", "null"], "exclusiveMinimum": 0 },
+          "fortyYardDashSeconds": { "type": ["number", "null"], "exclusiveMinimum": 0 },
+          "benchPressReps": { "type": ["integer", "null"], "minimum": 0 },
+          "verticalJumpInches": { "type": ["number", "null"], "minimum": 0 },
+          "broadJumpInches": { "type": ["number", "null"], "minimum": 0 },
+          "threeConeSeconds": { "type": ["number", "null"], "exclusiveMinimum": 0 },
+          "shuttleSeconds": { "type": ["number", "null"], "exclusiveMinimum": 0 },
+          "sourceRefs": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+        }
+      }
+    },
+    "nflSeasons": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["season", "sourceRefs"],
+        "properties": {
+          "season": { "type": "integer", "minimum": 1936 },
+          "games": { "type": ["integer", "null"], "minimum": 0 },
+          "starts": { "type": ["integer", "null"], "minimum": 0 },
+          "passing": { "type": ["object", "null"] },
+          "rushing": { "type": ["object", "null"] },
+          "receiving": { "type": ["object", "null"] },
+          "fantasyPoints": {
+            "type": ["object", "null"],
+            "description": "Derived by this project; must include scoring format and model version."
+          },
+          "sourceRefs": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+        }
+      }
+    },
+    "identityLinks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["system", "id", "matchMethod", "confidence"],
+        "properties": {
+          "system": { "enum": ["CFBD", "NFLVERSE_GSIS", "PFR", "ESPN", "OTHER"] },
+          "id": { "type": "string", "minLength": 1 },
+          "matchMethod": { "enum": ["EXACT_SOURCE_ID", "CROSSWALK", "MANUAL_VERIFIED", "NAME_CANDIDATE"] },
+          "confidence": { "enum": ["HIGH", "MEDIUM", "LOW"] }
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["sourceId", "retrievedAt", "recordLocator"],
+        "properties": {
+          "sourceId": { "type": "string", "minLength": 1 },
+          "retrievedAt": { "type": "string", "format": "date-time" },
+          "recordLocator": { "type": "string", "minLength": 1 },
+          "releaseOrApiVersion": { "type": ["string", "null"] },
+          "licenseSnapshot": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "derivedMetrics": {
+      "type": "object",
+      "description": "Never overwrite source facts with derived values. Each metric should record definition, version, and input references.",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["value", "definitionVersion", "inputRefs"],
+        "properties": {
+          "value": {},
+          "definitionVersion": { "type": "string" },
+          "inputRefs": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}
