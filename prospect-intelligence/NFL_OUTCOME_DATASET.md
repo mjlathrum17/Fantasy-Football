@@ -39,10 +39,12 @@ Outputs are written to the git-ignored private-data/features directory:
   reached the positional threshold, and the number of hit seasons.
 - First-three-season and first-five-season totals include PPR/standard points,
   games, seasons with stats, best positional finish, and hit indicators.
-  Windows mean draft year through draft year +2/+4. A window is only populated
-  when the full calendar window is observable through the configured cutoff and
-  the prospect has at least one matched NFL stats season. Incomplete windows and
-  prospects without a matched stats season remain blank, not zero.
+  Windows mean draft year through draft year +2/+4. `complete` means the full
+  calendar window is observable through the configured cutoff; `evaluable`
+  additionally requires a GSIS ID. A resolved prospect with no NFL stat rows
+  during a complete window receives zero production and a fantasy-hit miss.
+  Prospects without a GSIS ID remain blank/unresolved. Incomplete windows remain
+  blank.
 - Existing PPR point thresholds (200 QB; 150 RB/WR/TE) are retained as separate
   descriptive labels, not used as the positional hit definition.
 - The observation window defaults through the 2025 regular season.
@@ -50,9 +52,12 @@ Outputs are written to the git-ignored private-data/features directory:
 ## Missingness and limitations
 
 The career output distinguishes missing GSIS IDs from players with no matching
-regular-season stats in the observation window. A missing stats row is not
-silently converted to a zero-stat career and does not prove the player never
-appeared in the NFL.
+regular-season stats in the observation window. Career totals remain blank when
+there are no matched rows. For fixed-window labels only, a prospect with a GSIS
+ID and a fully observable window is assigned zero production and a hit miss
+when no stat rows exist in that window. A missing stats row does not prove the
+player never appeared in the NFL; this is an operational outcome-label policy
+for the defined observation window.
 
 The selected stats_player_reg schema does not contain games_started, so starts
 are not inferred. NFL fantasy points are the nflverse-provided scoring fields,
