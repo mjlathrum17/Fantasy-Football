@@ -29,8 +29,22 @@ Outputs are written to the git-ignored private-data/features directory:
   nflverse standard/PPR fantasy points are aggregated from source values.
 - Peak fantasy season is the highest single-season fantasy point total; ties
   resolve to the earliest season.
-- Productive-season thresholds are initial descriptive labels, not final model
-  targets: 200 PPR points for QB and 150 PPR points for RB/WR/TE.
+- Each prospect NFL season receives a PPR position rank against **all NFL players**
+  at that fantasy position in that season, not merely the drafted-prospect sample.
+  RB ranks combine RB and FB; ties share competition rank.
+- Positional fantasy-hit thresholds are QB top 12, RB top 24, WR top 24, and
+  TE top 12. These reflect a 12-team, 1QB format and remain explicit, editable
+  outcome definitions rather than claims that every league has identical value.
+- Career output includes best positional finish, whether/when a prospect first
+  reached the positional threshold, and the number of hit seasons.
+- First-three-season and first-five-season totals include PPR/standard points,
+  games, seasons with stats, best positional finish, and hit indicators.
+  Windows mean draft year through draft year +2/+4. A window is only populated
+  when the full calendar window is observable through the configured cutoff and
+  the prospect has at least one matched NFL stats season. Incomplete windows and
+  prospects without a matched stats season remain blank, not zero.
+- Existing PPR point thresholds (200 QB; 150 RB/WR/TE) are retained as separate
+  descriptive labels, not used as the positional hit definition.
 - The observation window defaults through the 2025 regular season.
 
 ## Missingness and limitations
@@ -46,3 +60,6 @@ not customized league scoring. These are regular-season outcomes only.
 
 The outcome tables are labels, not prospect inputs. Keep them separate from
 pre-draft features and use temporal draft-year splits when evaluating models.
+Seasonal position ranks are calculated from the complete NFL player-season
+population in the supplied nflverse files. Players without a fantasy position
+mapping or without games are excluded from that season-position ranking.
