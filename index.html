@@ -170,6 +170,7 @@
 
         <nav class="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0">
           <button data-tab="myteam" onclick="switchTab('myteam')" class="nav-tab active px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition">1. My Team & Lineup</button>
+          <button data-tab="rankings" onclick="switchTab('rankings')" class="nav-tab px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition">Power Rankings</button>
           <button data-tab="mock" onclick="switchTab('mock')" class="nav-tab px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition">2. 2027 Mock Draft</button>
           <button data-tab="prospects" onclick="switchTab('prospects')" class="nav-tab px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition">3. Prospect Model</button>
           <button data-tab="pff" onclick="switchTab('pff')" class="nav-tab px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition">4. PFF Analytics</button>
@@ -320,6 +321,28 @@
       </div>
     </section>
 
+    <section id="tab-rankings" class="tab-panel hidden animate-fade space-y-5">
+      <div class="glass-panel rounded-3xl p-5 space-y-4">
+        <h2 class="text-xl font-extrabold text-[#002c5f]">League Power Rankings</h2>
+        <p class="text-xs text-slate-600">Compare roster value, depth, draft capital and positional strength. Values without an imported KTC value use a coarse starter or depth estimate.</p>
+        <div class="flex flex-wrap gap-3 text-xs font-bold text-[#003B71]">
+          <label>Tier <select id="rank-tier" onchange="renderPowerRankings()" class="rounded-lg border p-2 bg-white"><option value="ALL">All tiers</option><option>Juggernaut</option><option>Strong Contender</option><option>All-In</option><option>Strong Rebuilder</option><option>Purgatory</option><option>Pip-Squeak</option></select></label>
+          <label>Minimum age <input id="rank-min-age" type="number" min="18" max="50" onchange="renderPowerRankings()" class="w-16 rounded-lg border p-2 bg-white" placeholder="Any"></label>
+          <label>Maximum age <input id="rank-max-age" type="number" min="18" max="50" onchange="renderPowerRankings()" class="w-16 rounded-lg border p-2 bg-white" placeholder="Any"></label>
+          <label>Sort <select id="rank-sort" onchange="renderPowerRankings()" class="rounded-lg border p-2 bg-white"><option value="totalValue">Total value</option><option value="starterValue">Starter value</option><option value="depthValue">Depth value</option><option value="pickCapital">Pick capital</option></select></label>
+        </div>
+        <p id="rank-coverage" class="text-xs text-slate-600" aria-live="polite"></p>
+      </div>
+      <div class="glass-panel rounded-3xl p-4 overflow-x-auto">
+        <table class="w-full text-xs text-left text-[#002c5f] whitespace-nowrap"><thead><tr class="border-b border-blue-200"><th class="p-2">Rank</th><th class="p-2">Team / tier</th><th class="p-2">Total</th><th class="p-2">Starters</th><th class="p-2">Depth</th><th class="p-2">Picks</th><th class="p-2">Wt. age</th></tr></thead><tbody id="rank-body"></tbody></table>
+      </div>
+      <div class="glass-panel rounded-3xl p-4 overflow-x-auto">
+        <h3 class="font-extrabold text-[#002c5f] mb-2">Positional ranks</h3>
+        <table class="w-full text-xs text-left text-[#002c5f] whitespace-nowrap"><thead><tr class="border-b border-blue-200"><th class="p-2">Team</th><th class="p-2">QB</th><th class="p-2">RB</th><th class="p-2">WR</th><th class="p-2">TE</th><th class="p-2">Picks</th></tr></thead><tbody id="rank-positions"></tbody></table>
+      </div>
+      <p class="text-xs text-white">Pick values use round, known 2027 slots and a 15% annual discount. Unknown ages are excluded from the weighted average. Tier rules and fallback values are estimates.</p>
+    </section>
+
     <!-- TAB 2: 2027 MOCK DRAFT -->
     <section id="tab-mock" class="tab-panel hidden animate-fade space-y-6">
       <div class="glass-panel rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -350,6 +373,11 @@
         </div>
       </div>
 
+      <div class="glass-panel rounded-2xl p-3 flex flex-wrap items-center gap-3 text-xs text-[#002c5f]">
+        <label class="font-bold" for="mock-mode">Draft strategy</label>
+        <select id="mock-mode" onchange="simulateLinearMock()" class="rounded-lg border p-2 bg-white"><option value="bpa">Best player available</option><option value="need">Need-weighted + variance</option></select>
+        <span>Need mode adds up to 8% for a bottom-two position, with up to 2% random variation.</span>
+      </div>
       <div id="mock-output" class="space-y-6"></div>
     </section>
 
@@ -792,6 +820,7 @@
     </div>
   </div>
 
+  <script src="js/valuation.js"></script>
   <script src="js/pff-loader.js"></script>
   <script src="./js/backtest-model.js"></script>
   <script src="js/config-portability.js"></script>
@@ -882,6 +911,7 @@
       pickOwners: 'ff17_pick_owners',
       tbdSlots: 'ff17_tbd_slots',
       playerMap: 'ff17_player_map',
+      playerAgeSync: 'ff20_player_age_sync',
       customLineups: 'ff17_custom_lineups',
       selectedRoster: 'ff17_selected_roster',
       addedRookies: 'ff17_added_rookies',
@@ -1450,12 +1480,10 @@
         TEAMS.splice(0, TEAMS.length, ...liveTeams);
         saveJSON(STORAGE_KEYS.liveTeams, liveTeams);
 
-        if (force) { customLineups = {}; saveJSON(STORAGE_KEYS.customLineups, customLineups); }
-
         const neededIds = new Set();
         TEAMS.forEach(t => [...t.players, ...t.starters, ...t.reserve, ...t.taxi].forEach(id => neededIds.add(String(id))));
         const missingIds = [...neededIds].filter(id => !sleeperPlayerMap[id] || !sleeperPlayerMap[id].name);
-        if (force || missingIds.length > 0) {
+        if (force || missingIds.length > 0 || !loadJSON(STORAGE_KEYS.playerAgeSync, false)) {
           const playersRes = await fetch('https://api.sleeper.app/v1/players/nfl');
           if (!playersRes.ok) throw new Error('Sleeper players fetch failed');
           const db = await playersRes.json();
@@ -1463,10 +1491,11 @@
             const p = db[id];
             if (p) {
               const name = p.full_name || `${p.first_name || ''} ${p.last_name || ''}`.trim();
-              if (name) sleeperPlayerMap[id] = { name, pos: p.position || '', team: p.team || '', ktc: sleeperPlayerMap[id]?.ktc || 0 };
+              if (name) sleeperPlayerMap[id] = { name, pos: p.position || '', team: p.team || '', age: Number(p.age) || null, ktc: sleeperPlayerMap[id]?.ktc || 0 };
             }
           });
           saveJSON(STORAGE_KEYS.playerMap, sleeperPlayerMap);
+          saveJSON(STORAGE_KEYS.playerAgeSync, true);
         }
 
         const mgrSelect = document.getElementById('manager-select');
@@ -1504,6 +1533,7 @@
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById(`tab-${tabId}`)?.classList.remove('hidden');
       document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+      if (tabId === 'rankings') renderPowerRankings();
       if (tabId === 'mock' && currentMockPicks.length === 0) simulateLinearMock();
       if (tabId === 'prospects') {
         renderProspectCurrentView();
@@ -1518,9 +1548,9 @@
     function formatSleeperId(id) {
       const sId = String(id);
       const rk = ROOKIE_RANKINGS_2027.find(r => r.id === sId);
-      if (rk) return { name: `${rk.name} [27R]`, pos: rk.pos, team: rk.school, ktc: 0, label: `${rk.name} [27R] (${rk.pos})`, resolved: true, isRookie: true };
+      if (rk) return { name: `${rk.name} [27R]`, pos: rk.pos, team: rk.school, rookieRank: rk.rank, ktc: 0, label: `${rk.name} [27R] (${rk.pos})`, resolved: true, isRookie: true };
       const entry = sleeperPlayerMap[sId];
-      if (entry && entry.name) return { name: entry.name, pos: entry.pos || '', team: entry.team || '', ktc: Number(entry.ktc) || 0, label: `${entry.name}${entry.pos ? ` (${entry.pos})` : ''}`, resolved: true, isRookie: false };
+      if (entry && entry.name) return { name: entry.name, pos: entry.pos || '', team: entry.team || '', age: Number(entry.age) || null, ktc: Number(entry.ktc) || 0, label: `${entry.name}${entry.pos ? ` (${entry.pos})` : ''}`, resolved: true, isRookie: false };
       return { name: `Sleeper ID #${sId}`, pos: '', team: '', ktc: 0, label: `Sleeper ID #${sId}`, resolved: false, isRookie: false };
     }
 
@@ -1841,27 +1871,67 @@
       });
       renderMockOutput();
     }
+    function escapeText(value) {
+      return String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function getLeagueValuations() {
+      const picks = Object.fromEntries(TEAMS.map(t => [t.roster_id, []]));
+      for (const original of TEAMS) {
+        const locked = LOCKED_TOP6.find(p => p.roster_id === original.roster_id);
+        for (let round = 1; round <= 3; round++) {
+          const owner = Number(pickOwners[`${round}-${original.roster_id}`] ?? original.roster_id);
+          picks[owner]?.push({ year: 2027, round, slot: locked?.slot });
+          for (const year of [2028, 2029]) {
+            const futureOwner = Number(futurePickOwners[`${year}-${round}-${original.roster_id}`] ?? original.roster_id);
+            picks[futureOwner]?.push({ year, round });
+          }
+        }
+      }
+      return TEAMS.map(team => FFValuation.summarizeTeam(team, getRosterLineupState(team.roster_id),
+        addedRookies[String(team.roster_id)] || [], formatSleeperId, picks[team.roster_id] || []));
+    }
+
+    function renderPowerRankings() {
+      const body = document.getElementById('rank-body');
+      if (!body) return;
+      const sort = document.getElementById('rank-sort').value;
+      const all = FFValuation.rankTeams(getLeagueValuations(), sort);
+      const tier = document.getElementById('rank-tier').value;
+      const min = document.getElementById('rank-min-age').value;
+      const max = document.getElementById('rank-max-age').value;
+      const rows = all.filter(t => (tier === 'ALL' || t.tier === tier) &&
+        (!min || (t.weightedAge !== null && t.weightedAge >= Number(min))) &&
+        (!max || (t.weightedAge !== null && t.weightedAge <= Number(max))))
+        .sort((a, b) => b[sort] - a[sort] || a.rank - b.rank);
+      const mine = TEAMS.find(t => /mjlathrum|matt/i.test(t.name))?.roster_id ?? 6;
+      const num = n => Math.round(n).toLocaleString();
+      const rowClass = t => `border-b border-blue-100 ${t.id === mine ? 'bg-emerald-100' : ''}`;
+      body.innerHTML = rows.map(t => `<tr class="${rowClass(t)}"><td class="p-2 font-bold">#${t.rank}</td><td class="p-2"><strong>${escapeText(t.name)}${t.id === mine ? ' · My Team' : ''}</strong><br><span>${t.tier}</span></td><td class="p-2 font-bold">${num(t.totalValue)}</td><td class="p-2">${num(t.starterValue)}</td><td class="p-2">${num(t.depthValue)}</td><td class="p-2">${num(t.pickCapital)}</td><td class="p-2">${t.weightedAge === null ? '—' : t.weightedAge.toFixed(1)}</td></tr>`).join('') || '<tr><td class="p-3" colspan="7">No teams match these filters.</td></tr>';
+      document.getElementById('rank-positions').innerHTML = rows.map(t => `<tr class="${rowClass(t)}"><td class="p-2 font-bold">${escapeText(t.name)}</td>${FFValuation.POSITIONS.map(p => `<td class="p-2">#${t.positionRanks[p]} <span class="text-slate-500">(${num((sort === 'starterValue' ? t.starterPositional : t.positional)[p])})</span></td>`).join('')}<td class="p-2">#${t.pickRank}</td></tr>`).join('');
+      const estimated = all.reduce((s, t) => s + t.estimated, 0);
+      const unresolved = all.reduce((s, t) => s + t.unresolved, 0);
+      document.getElementById('rank-coverage').textContent = `${estimated} estimated player values · ${unresolved} unresolved player IDs excluded. Sync Sleeper and import KTC values for better coverage.`;
+    }
+
     function simulateLinearMock() {
-      const prospects = ROOKIE_RANKINGS_2027.map(p => ({ ...p }));
       const simTbdOrder = [...tbdSlots];
       for (let i = simTbdOrder.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [simTbdOrder[i], simTbdOrder[j]] = [simTbdOrder[j], simTbdOrder[i]];
       }
-      currentMockPicks = [];
-      let idx = 0;
+      const picks = [];
       for (let rd = 1; rd <= 3; rd++) {
         for (let slot = 1; slot <= 12; slot++) {
           const lockedObj = LOCKED_TOP6.find(x => x.slot === slot);
           const origRosterId = lockedObj ? lockedObj.roster_id : simTbdOrder[slot - 7];
           const currentOwnerId = Number(pickOwners[`${rd}-${origRosterId}`] ?? origRosterId);
-          currentMockPicks.push({
-            round: rd, slot, pickLabel: `${rd}.${String(slot).padStart(2, '0')}`,
-            isLocked: Boolean(lockedObj), origRosterId, currentOwnerId,
-            traded: origRosterId !== currentOwnerId, prospect: prospects[idx++] || prospects[prospects.length - 1]
-          });
+          picks.push({ round: rd, slot, pickLabel: `${rd}.${String(slot).padStart(2, '0')}`,
+            isLocked: Boolean(lockedObj), origRosterId, currentOwnerId, traded: origRosterId !== currentOwnerId });
         }
       }
+      const mode = document.getElementById('mock-mode')?.value || 'bpa';
+      currentMockPicks = FFValuation.simulateDraft(ROOKIE_RANKINGS_2027, picks, getLeagueValuations(), mode);
       renderMockOutput();
     }
     function renderMockOutput() {
