@@ -183,6 +183,7 @@ class ProspectFeatureDatasetTests(unittest.TestCase):
         no_stats = self.prospect(
             draft_key="2025:12:No Stats",
             player_name="No Stats",
+            cfbd_player_id="789",
         )
         wr_season = self.college_season(
             has_rushing_stats="False",
