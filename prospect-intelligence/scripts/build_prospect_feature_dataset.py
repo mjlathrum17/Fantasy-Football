@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Build private, auditable college feature datasets for offensive NFL prospects.
 
-Only the crosswalk's unique school/name candidate pointer (cfbd_player_id) is
-used to attach college seasons. Preferred candidates are retained as metadata
-but never used as joins. Every attached CFBD identity remains review-only.
+The crosswalk's CFBD identity pointer and any explicitly audited multi-ID
+overrides are used to attach college seasons. Preferred candidates are never
+implicit join keys. Every attached CFBD identity remains review-only.
 Raw and normalized player-level data stay local and git-ignored.
 """
 from __future__ import annotations
@@ -303,8 +303,8 @@ def build(
     audit = {
         "draftClassRange": [start_year, end_year],
         "offensiveProspects": len(prospect_index),
-        "prospectsWithUniqueSchoolCandidatePointer": linked_prospect_count,
-        "prospectsWithoutUniqueSchoolCandidatePointer": len(prospect_index) - linked_prospect_count,
+        "prospectsWithCfbdIdentityPointer": linked_prospect_count,
+        "prospectsWithoutCfbdIdentityPointer": len(prospect_index) - linked_prospect_count,
         "prospectsWithMultiIdIdentityOverrides": sum(
             len([v for v in (p.get("cfbd_linked_player_ids") or "").split("|") if v]) > 1
             for p in prospects
