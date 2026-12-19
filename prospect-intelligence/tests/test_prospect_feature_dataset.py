@@ -149,6 +149,29 @@ class ProspectFeatureDatasetTests(unittest.TestCase):
         self.assertEqual(audit["offensiveProspects"], 1)
         self.assertEqual(audit["prospectSeasonFeatureRows"], 1)
 
+    def test_multi_id_override_selects_one_best_record_per_season(self):
+        prospect = self.prospect(
+            cfbd_linked_player_ids="123|456",
+            cfbd_identity_override_status="manual_review_required",
+        )
+        primary = self.college_season(
+            has_stats_data="False", has_usage_data="False",
+            rushing_yards="", receiving_yards="",
+        )
+        alternate = self.college_season(
+            player_id="456", player_name="Nathan Test Player",
+            rushing_yards="80", receiving_yards="900",
+        )
+        self.build([prospect], [primary, alternate], [])
+        index = read_csv(self.output / "prospect_index.csv")
+        seasons = read_csv(self.output / "prospect_season_features.csv")
+
+        self.assertEqual(index[0]["cfbd_linked_player_ids"], "123|456")
+        self.assertEqual(len(seasons), 1)
+        self.assertEqual(seasons[0]["cfbd_source_player_id"], "456")
+        self.assertEqual(seasons[0]["rushing_yards"], "80")
+        self.assertEqual(seasons[0]["receiving_yards"], "900")
+
     def test_preferred_candidate_is_never_used_as_join_key(self):
         prospect = self.prospect(
             cfbd_player_id="",
