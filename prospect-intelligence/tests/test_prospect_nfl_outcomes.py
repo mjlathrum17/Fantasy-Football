@@ -116,6 +116,39 @@ class ProspectNflOutcomeTests(unittest.TestCase):
         self.assertEqual(row["nfl_productive_season_ppr_threshold"], "200")
         self.assertEqual(row["nfl_productive_seasons_count"], "0")
 
+
+    def test_positional_rank_uses_all_nfl_players_and_fixed_windows(self):
+        prospect = self.prospect()
+        prospect_row = self.stat(season="2020", position="WR", games="10",
+                                 fantasy_points_ppr="120", fantasy_points="80")
+        later_row = self.stat(season="2021", position="WR", games="7",
+                              fantasy_points_ppr="160", fantasy_points="100")
+        other_player = self.stat(player_id="00-0000009", season="2020",
+                                 player_name="Veteran", position="WR", games="16",
+                                 fantasy_points_ppr="300", fantasy_points="200")
+        audit = self.build([prospect], [prospect_row, later_row, other_player])
+        seasons = {r["season"]: r for r in read_csv(self.output / "prospect_nfl_season_outcomes.csv")}
+        career = read_csv(self.output / "prospect_nfl_career_outcomes.csv")[0]
+
+        self.assertEqual(seasons["2020"]["nfl_position_ppr_rank"], "2")
+        self.assertEqual(seasons["2020"]["nfl_position_ppr_player_count"], "2")
+        self.assertEqual(seasons["2020"]["nfl_positional_fantasy_hit"], "1")
+        self.assertEqual(career["nfl_first_3_seasons_ppr_points"], "280")
+        self.assertEqual(career["nfl_first_3_seasons_games"], "17")
+        self.assertEqual(career["nfl_first_3_seasons_position_hit"], "1")
+        self.assertEqual(career["nfl_first_5_seasons_complete"], "1")
+        self.assertEqual(audit["prospectsWithMatchedRegularSeasonStats"], 1)
+
+    def test_incomplete_fixed_window_is_blank(self):
+        prospect = self.prospect(draft_year="2024")
+        stat = self.stat(season="2025", position="WR", fantasy_points_ppr="100")
+        self.build([prospect], [stat])
+        career = read_csv(self.output / "prospect_nfl_career_outcomes.csv")[0]
+        self.assertEqual(career["nfl_first_3_seasons_complete"], "0")
+        self.assertEqual(career["nfl_first_3_seasons_ppr_points"], "")
+        self.assertEqual(career["nfl_first_5_seasons_complete"], "0")
+        self.assertEqual(career["nfl_first_5_seasons_position_hit"], "")
+
     def test_duplicate_gsis_across_prospects_rejected(self):
         duplicate = self.prospect(draft_key="2020:11:Duplicate", player_name="Duplicate")
         with self.assertRaisesRegex(ValueError, "GSIS ID maps to multiple prospects"):
