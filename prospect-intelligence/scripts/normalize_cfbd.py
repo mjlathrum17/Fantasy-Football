@@ -30,6 +30,7 @@ METRICS = {
     ("receiving", "TD"): "receiving_touchdowns",
     ("fumbles", "FUM"): "fumbles",
     ("fumbles", "LOST"): "fumbles_lost",
+    ("fumbles", "REC"): "fumbles_recovered",
 }
 METRIC_NAMES = list(dict.fromkeys(METRICS.values()))
 TEAM_STINT_FIELDS = [
@@ -104,9 +105,13 @@ def normalize(input_dir: Path, output_dir: Path, start: int, end: int) -> tuple[
         })
 
     for season in range(start, end + 1):
-        stats_rows = read_json(input_dir / f"player_season_stats_{season}.json")
-        usage_rows = read_json(input_dir / f"player_usage_{season}.json")
-        roster_rows = read_json(input_dir / f"rosters_{season}.json")
+        source_paths = [input_dir / f"player_season_stats_{season}.json", input_dir / f"player_usage_{season}.json", input_dir / f"rosters_{season}.json"]
+        missing = [str(path) for path in source_paths if not path.is_file()]
+        if missing:
+            raise FileNotFoundError(f"Missing required CFBD snapshot(s) for {season}: {missing}")
+        stats_rows = read_json(source_paths[0])
+        usage_rows = read_json(source_paths[1])
+        roster_rows = read_json(source_paths[2])
 
         for row in stats_rows:
             pid = player_id(row.get("playerId"))
