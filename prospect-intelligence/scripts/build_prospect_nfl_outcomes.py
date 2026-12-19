@@ -31,6 +31,15 @@ def read_csv(path: Path) -> list[dict[str, str]]:
         return list(csv.DictReader(handle))
 
 
+def csv_columns(path: Path) -> list[str]:
+    """Read a CSV header even when the file contains no data rows."""
+    if not path.is_file():
+        raise FileNotFoundError(f"Required local input is missing: {path}")
+    with path.open(encoding="utf-8-sig", newline="") as handle:
+        reader = csv.reader(handle)
+        return next(reader, [])
+
+
 def number(value: Any) -> float | None:
     if value is None or str(value).strip() == "":
         return None
@@ -95,9 +104,10 @@ def build(index_path: Path, stats_paths: list[Path], output_dir: Path,
     min_season = None
     for path in stats_paths:
         rows = read_csv(path)
-        if not rows:
-            raise ValueError(f"NFL stats file is empty: {path}")
-        missing = required - set(rows[0])
+        columns = csv_columns(path)
+        if not columns:
+            raise ValueError(f"NFL stats file has no header: {path}")
+        missing = required - set(columns)
         if missing:
             raise ValueError(f"{path.name} missing required columns: {sorted(missing)}")
         source_files.append(path.name)
