@@ -38,6 +38,8 @@
     { "facet": "receiving", "season": "2023", "source": "yprr", "path": "data/pff/receiving_summary_yprr_2023.csv" },
     { "facet": "receiving", "season": "2024", "source": "yprr", "path": "data/pff/receiving_summary_yprr_2024.csv" },
     { "facet": "receiving", "season": "2025", "source": "yprr", "path": "data/pff/receiving_summary_yprr_2025.csv" },
-    { "facet": "receiving", "season": "2026", "source": "yprr", "path": "data/pff/receiving_summary_yprr_2026.csv" }
+    { "facet": "receiving", "season": "2026", "source": "yprr", "path": "data/pff/receiving_summary_yprr_2026.csv" },
+
+    { "facet": "sos",       "season": "all",  "path": "data/pff/sos_team_seasons.csv" }
   ]
 }
