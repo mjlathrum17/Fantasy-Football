@@ -1033,19 +1033,26 @@
     }
     function clamp(v, lo = 0, hi = 100) { return Math.max(lo, Math.min(hi, v)); }
     function getSosMultiplier(entry) {
-      const rawConf = String(entry?.conference || entry?.pff?.conference || '').toLowerCase().trim();
-      if (rawConf && SOS_MULTIPLIERS[rawConf] != null) {
-        return clamp(SOS_MULTIPLIERS[rawConf], 0.80, 1.08);
-      }
-      const school = String(entry?.school || '').toLowerCase();
-      if (/(alabama|georgia|lsu|auburn|texas|oklahoma|tennessee|florida|ole miss|missouri|kentucky|arkansas|south carolina|vanderbilt|ohio state|michigan|penn state|oregon|usc|ucla|washington|indiana|iowa|wisconsin|nebraska|michigan state|maryland|rutgers|purdue|northwestern|illinois|minnesota)/.test(school)) {
-        return 1.05;
-      }
-      if (/(clemson|miami|florida state|louisville|nc state|unc|north carolina|duke|virginia|georgia tech|smu|pittsburgh|syracuse|boston college|tcu|kansas state|oklahoma state|texas tech|baylor|utah|arizona|arizona state|colorado|byu|iowa state|ucf|cincinnati|houston|west virginia|notre dame)/.test(school)) {
-        return 1.00;
-      }
-      return 0.90;
-    }
+  const season = entry?.season || entry?.pff?.latestSeason || '';
+  const sosEntry = window.PffLoader?.getSosEntry?.(entry?.school || entry?.pff?.team_name || '', season);
+  if (sosEntry && Number.isFinite(Number(sosEntry.sos_mult))) {
+    return clamp(Number(sosEntry.sos_mult), 0.90, 1.08);
+  }
+
+  const rawConf = String(entry?.conference || entry?.pff?.conference || '').toLowerCase().trim();
+  if (rawConf && SOS_MULTIPLIERS[rawConf] != null) {
+    return clamp(SOS_MULTIPLIERS[rawConf], 0.90, 1.08);
+  }
+
+  const school = String(entry?.school || '').toLowerCase();
+  if (/(alabama|georgia|lsu|auburn|texas|oklahoma|tennessee|florida|ole miss|missouri|kentucky|arkansas|south carolina|vanderbilt|ohio state|michigan|penn state|oregon|usc|ucla|washington|indiana|iowa|wisconsin|nebraska|michigan state|maryland|rutgers|purdue|northwestern|illinois|minnesota)/.test(school)) {
+    return 1.05;
+  }
+  if (/(clemson|miami|florida state|louisville|nc state|unc|north carolina|duke|virginia|georgia tech|smu|pittsburgh|syracuse|boston college|tcu|kansas state|oklahoma state|texas tech|baylor|utah|arizona|arizona state|colorado|byu|iowa state|ucf|cincinnati|houston|west virginia|notre dame)/.test(school)) {
+    return 1.00;
+  }
+  return 0.90;
+}
     function scoreToTier(s) {
       if (s >= 80) return 'S';
       if (s >= 70) return 'A';
