@@ -25,7 +25,9 @@ class NormalizeCfbdTests(unittest.TestCase):
                 {"playerId": "10", "player": "Test Player", "position": "WR",
                  "team": "School B", "category": "receiving", "statType": "REC", "stat": "10"},
                 {"playerId": "10", "player": "Test Player", "position": "WR",
-                 "team": "School B", "category": "receiving", "statType": "YDS", "stat": "100"}
+                 "team": "School B", "category": "receiving", "statType": "YDS", "stat": "100"},
+                {"playerId": "10", "player": "Test Player", "position": "WR",
+                 "team": "School A", "category": "fumbles", "statType": "REC", "stat": "2"}
             ]))
             (source / "rosters_2024.json").write_text(json.dumps([
                 {"id": 10, "firstName": "Test", "lastName": "Player", "team": "School A",
@@ -44,6 +46,7 @@ class NormalizeCfbdTests(unittest.TestCase):
                 row = next(csv.DictReader(handle))
             self.assertEqual(row["receptions"], "50")
             self.assertEqual(row["receiving_yards"], "600")
+            self.assertEqual(row["fumbles_recovered"], "2")
             self.assertEqual(row["teams"], "School A|School B")
             self.assertEqual(row["season"], "2024")
             self.assertEqual(row["class_year_values"], "4")
@@ -55,6 +58,16 @@ class NormalizeCfbdTests(unittest.TestCase):
             self.assertEqual(len(stints), 2)
             self.assertTrue(all(row["has_roster_record"] == "True" for row in stints))
             self.assertTrue(all(row["has_stats_record"] == "True" for row in stints))
+
+    def test_missing_snapshot_fails_instead_of_becoming_empty_data(self):
+        with tempfile.TemporaryDirectory() as temp:
+            source = Path(temp) / "source"
+            output = Path(temp) / "output"
+            source.mkdir()
+            (source / "player_season_stats_2024.json").write_text("[]")
+            (source / "player_usage_2024.json").write_text("[]")
+            with self.assertRaises(FileNotFoundError):
+                module.normalize(source, output, 2024, 2024)
 
     def test_usage_unavailable_is_not_fabricated_as_zero(self):
         with tempfile.TemporaryDirectory() as temp:
