@@ -186,6 +186,29 @@ class IdentityCrosswalkTest(unittest.TestCase):
                 for m in matches
             ))
 
+
+    def test_single_candidate_with_position_conflict_is_explicitly_flagged(self):
+        with tempfile.TemporaryDirectory() as temp:
+            draft = self.base_draft(
+                pfr_player_name="Position Switch Player", college="Memphis", position="RB"
+            )
+            stint = self.stint(
+                player_name="Position Switch Player", team="Memphis", position="WR"
+            )
+            master, matches = fixture(Path(temp), draft, [stint])
+            self.assertEqual(master["cfbd_match_status"], "position_conflict_review")
+            self.assertEqual(master["cfbd_preferred_candidate_id"], "123456")
+            self.assertEqual(
+                master["cfbd_preferred_candidate_status"],
+                "single_candidate_position_conflict",
+            )
+            self.assertEqual(master["cfbd_verified_player_id"], "")
+            candidate = next(
+                m for m in matches
+                if m.get("target_system") == "cfbd_api"
+            )
+            self.assertEqual(candidate["preference_status"], "single_candidate_position_conflict")
+
     def test_known_incompatible_position_is_not_candidate(self):
         with tempfile.TemporaryDirectory() as temp:
             draft = self.base_draft(pfr_player_name="Christian Watson", college="North Dakota State")
