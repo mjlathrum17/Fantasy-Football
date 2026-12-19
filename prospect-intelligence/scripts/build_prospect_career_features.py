@@ -164,6 +164,10 @@ def build(index_path: Path, seasons_path: Path, output_dir: Path) -> dict[str, A
             "college_usage_season_count": sum(
                 str(item.get("has_usage_data", "")).lower() == "true" for item in rows
             ),
+            "rushing_stats_inferred_zero_season_count": sum(
+                str(item.get("rushing_stats_inferred_zero", "")).lower() == "true"
+                for item in rows
+            ),
             "college_roster_season_count": sum(
                 str(item.get("has_roster_data", "")).lower() == "true" for item in rows
             ),
@@ -289,6 +293,7 @@ def build(index_path: Path, seasons_path: Path, output_dir: Path) -> dict[str, A
     fields = list(INDEX_PASSTHROUGH) + [
         "college_season_count", "college_stats_season_count",
         "college_usage_season_count", "college_roster_season_count",
+        "rushing_stats_inferred_zero_season_count",
         "first_college_season", "last_college_season",
         "years_from_draft_last_college_season",
         "college_height_inches_latest", "college_weight_lbs_latest",
@@ -330,6 +335,7 @@ def build(index_path: Path, seasons_path: Path, output_dir: Path) -> dict[str, A
         "cfbdFeatureLinkStatuses": dict(sorted(linkage_counts.items())),
         "aggregationPolicies": {
             "countingStats": "Sum nonblank season values; all-blank remains blank; explicit zero is retained.",
+            "inferredRushingZeros": "Inferred WR/TE rushing-zero seasons flow into career totals as numeric zeros; their season count is retained separately for provenance.",
             "peakStats": "Maximum observed single-season value; ties resolve to the earliest season.",
             "finalStats": "Value from the latest available college season row; missing stays blank.",
             "development": "Latest two nonblank observations; season gap is recorded and percent change is blank when prior value is zero.",
