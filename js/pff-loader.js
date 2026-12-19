@@ -12,7 +12,7 @@
     },
     rushing: {
       2008: 0.98, 2009: 0.98, 2010: 0.98, 2011: 0.99, 2012: 0.99, 2013: 0.99,
-      2014: 1.00, 2015: 1.00, 2016: 1.00, 2017: 1.00, 2018: 1.00, 2019: 1.00,
+      2014: 1.00, 1.00, 2016: 1.00, 2017: 1.00, 2018: 1.00, 2019: 1.00,
       2020: 1.00, 2021: 1.00, 2022: 1.00, 2023: 1.00, 2024: 1.00, 2025: 1.00, 2026: 1.00
     }
   };
@@ -23,6 +23,19 @@
       .replace(/\b(jr|sr|ii|iii|iv|v)\.?$/g, '')
       .replace(/[^a-z0-9]/g, '')
       .trim();
+  }
+
+  function normTeam(s) {
+    return String(s || '')
+      .toLowerCase()
+      .replace(/&/g, 'and')
+      .replace(/\b(university|college|state\s+univ|the)\b/g, '')
+      .replace(/[^a-z0-9]/g, '')
+      .trim();
+  }
+
+  function clampNum(v, lo, hi) {
+    return Math.max(lo, Math.min(hi, v));
   }
 
   function splitCsvLine(line) {
@@ -67,6 +80,7 @@
 
   function detectFacetFromPath(path, fallback = 'receiving') {
     const p = String(path || '').toLowerCase();
+    if (p.includes('sos')) return 'sos';
     if (p.includes('passing') || p.includes('pass')) return 'passing';
     if (p.includes('rushing') || p.includes('rush')) return 'rushing';
     if (p.includes('receiving') || p.includes('rec') || p.includes('yprr') || p.includes('drop')) return 'receiving';
@@ -90,6 +104,54 @@
     if (map[yr] != null) return map[yr];
     if (yr < 2008) return 0.95;
     return 1.0;
+  }
+
+  function indexSosRows(sosMap, rows, fallbackSeason) {
+    const latestByTeam = new Map();
+
+    rows.forEach((r) => {
+      const team = String(r.team_name || r.team || r.school || '').trim();
+      const tKey = normTeam(team);
+      if (!tKey) return;
+
+      const seasonNum = Number(r.season || fallbackSeason || 0);
+      const seasonKey = seasonNum ? String(seasonNum) : 'all';
+      const rawMult = Number(r.sos_mult);
+      const sosMult = Number.isFinite(rawMult) ? clampNum(rawMult, 0.90, 1.08) : 1.0;
+      const sosRating = Number.isFinite(Number(r.sos_rating)) ? Number(r.sos_rating) : null;
+      const oppPassDefGrade = Number.isFinite(Number(r.opp_pass_def_grade)) ? Number(r.opp_pass_def_grade) : null;
+      const oppRunDefGrade = Number.isFinite(Number(r.opp_run_def_grade)) ? Number(r.opp_run_def_grade) : null;
+
+      const entry = {
+        team_name: team,
+        season: seasonKey,
+        conference: String(r.conference || '').trim(),
+        sos_rating: sosRating,
+        opp_pass_def_grade: oppPassDefGrade,
+        opp_run_def_grade: oppRunDefGrade,
+        sos_mult: sosMult
+      };
+
+      sosMap.set(`${tKey}::${seasonKey}`, entry);
+
+      const prevLatest = latestByTeam.get(tKey);
+      if (!prevLatest || Number(prevLatest.season || 0) <= seasonNum) {
+        latestByTeam.set(tKey, entry);
+      }
+    });
+
+    latestByTeam.forEach((entry, tKey) => {
+      sosMap.set(`${tKey}::latest`, entry);
+    });
+  }
+
+  function getSosEntry(teamName, season) {
+    const map = window.__FF_SOS_MAP__;
+    if (!map || typeof map.get !== 'function') return null;
+    const tKey = normTeam(teamName);
+    if (!tKey) return null;
+    const yr = season != null && season !== '' ? String(season) : '';
+    return (yr && map.get(`${tKey}::${yr}`)) || map.get(`${tKey}::latest`) || null;
   }
 
   function mergeRecord(storeMap, row, facet, season, sourceLabel) {
@@ -132,11 +194,13 @@
   async function loadCommittedPffData(manifestUrl = './data/pff/manifest.json') {
     const sourcesLoaded = [];
     const mergedMap = new Map();
+    const sosByTeamSeason = new Map();
 
     try {
       const res = await fetch(manifestUrl, { cache: 'no-store' });
       if (!res.ok) {
-        return { records: [], sourcesLoaded, mergedAt: new Date().toISOString() };
+        window.__FF_SOS_MAP__ = sosByTeamSeason;
+        return { records: [], sourcesLoaded, sosMap: sosByTeamSeason, mergedAt: new Date().toISOString() };
       }
       const manifest = await res.json();
       const entries = Array.isArray(manifest)
@@ -162,6 +226,12 @@
             const rows = parseSimpleCsv(text);
             if (!rows.length) return;
             sourcesLoaded.push(rawPath);
+
+            if (facet === 'sos') {
+              indexSosRows(sosByTeamSeason, rows, season);
+              return;
+            }
+
             rows.forEach((r) => mergeRecord(mergedMap, r, facet, season, rawPath));
           } catch (err) {
             console.warn('PFF CSV fetch skipped:', rawPath, err);
@@ -172,10 +242,12 @@
       console.warn('PFF manifest load skipped:', err);
     }
 
+    window.__FF_SOS_MAP__ = sosByTeamSeason;
     const records = [...mergedMap.values()];
     return {
       records,
       sourcesLoaded,
+      sosMap: sosByTeamSeason,
       mergedAt: new Date().toISOString()
     };
   }
@@ -220,6 +292,8 @@
     loadCommittedPffData,
     loadCapitalOverrides,
     getEraMultiplier,
-    normName
+    getSosEntry,
+    normName,
+    normTeam
   };
 })();
