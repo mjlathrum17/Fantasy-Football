@@ -36,7 +36,7 @@ Do not put an API key in this repository or call CFBD from browser code. The fir
 
 ## Coverage assessment for 2015–2026 draft classes
 
-A 2015–2026 NFL draft cohort requires college seasons before the draft year. For a full four-year player history, the earliest college season could be 2011 for the 2015 draft class. CFBD's documented player season-stat and roster coverage begins in 2004, so the nominal historical window is sufficient.
+A 2015–2026 NFL draft cohort requires college seasons before the draft year. For a full four-year player history, the earliest college season could be 2011 for the 2015 draft class. CFBD's documented player season-stat and roster coverage begins in 2004, so the nominal historical window is sufficient. CFBD's separate draft-pick endpoint omits 1988 and 1996; the pinned nflverse draft-pick release is a distinct source and should be checked independently.
 
 This is a range-level assessment, not a completeness guarantee. The actual audit must measure, by draft year and position:
 
