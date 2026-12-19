@@ -167,6 +167,7 @@ def build(data_dir: Path, output_dir: Path, start_year: int = 2015, end_year: in
         cfbd_id = ""
         cfbd_candidate_count = 0
         cfbd_match_method = "not_applicable"
+        eligible_rows = []
 
         if draft_position in OFFENSIVE_POSITIONS:
             offensive_count += 1
@@ -192,10 +193,14 @@ def build(data_dir: Path, output_dir: Path, start_year: int = 2015, end_year: in
                 if canonical_school(row.get("team", "")) == draft_school_key
             ]
             school_ids = sorted({row["player_id"] for row, _ in school_rows})
-            unknown_position_ids = sorted({
+            known_compatible_ids = {
+                row["player_id"] for row, compatibility in school_rows
+                if compatibility == "compatible"
+            }
+            unknown_position_ids = {
                 row["player_id"] for row, compatibility in school_rows
                 if compatibility == "unknown"
-            })
+            } - known_compatible_ids
             alias_used = any(
                 norm(row.get("team", "")) != norm(school)
                 for row, _ in school_rows
@@ -287,7 +292,7 @@ def build(data_dir: Path, output_dir: Path, start_year: int = 2015, end_year: in
             candidate_ids = sorted({
                 row["player_id"]
                 for row, compatibility in eligible_rows
-            }) if "eligible_rows" in locals() else []
+            })
             for candidate_id in candidate_ids:
                 matches.append({
                     "draft_key": key, "source": "cfbd_player_team_stints",
