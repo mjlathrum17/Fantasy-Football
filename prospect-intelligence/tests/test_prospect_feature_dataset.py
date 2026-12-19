@@ -172,6 +172,51 @@ class ProspectFeatureDatasetTests(unittest.TestCase):
         self.assertEqual(seasons[0]["rushing_yards"], "80")
         self.assertEqual(seasons[0]["receiving_yards"], "900")
 
+    def test_infers_zero_rushing_for_wr_and_te_with_other_stats(self):
+        wr = self.prospect()
+        te = self.prospect(
+            draft_key="2025:11:Test Tight End",
+            player_name="Test Tight End",
+            position="TE",
+            fantasy_position="TE",
+        )
+        no_stats = self.prospect(
+            draft_key="2025:12:No Stats",
+            player_name="No Stats",
+        )
+        wr_season = self.college_season(
+            has_rushing_stats="False",
+            rushing_attempts="", rushing_yards="", rushing_touchdowns="",
+        )
+        te_season = self.college_season(
+            player_id="456",
+            has_rushing_stats="False",
+            rushing_attempts="", rushing_yards="", rushing_touchdowns="",
+        )
+        no_stats_season = self.college_season(
+            player_id="789",
+            has_stats_data="False",
+            has_rushing_stats="False",
+            has_receiving_stats="False",
+            rushing_attempts="", rushing_yards="", rushing_touchdowns="",
+        )
+        self.build([wr, te, no_stats], [wr_season, te_season, no_stats_season], [])
+        rows = {row["player_name"]: row for row in read_csv(
+            self.output / "prospect_season_features.csv"
+        )}
+
+        for name in ("Test Player", "Test Tight End"):
+            self.assertEqual(rows[name]["rushing_attempts"], "0")
+            self.assertEqual(rows[name]["rushing_yards"], "0")
+            self.assertEqual(rows[name]["rushing_touchdowns"], "0")
+            self.assertEqual(rows[name]["has_rushing_stats"], "False")
+            self.assertEqual(rows[name]["rushing_stats_inferred_zero"], "true")
+
+        self.assertEqual(rows["No Stats"]["rushing_attempts"], "")
+        self.assertEqual(rows["No Stats"]["rushing_yards"], "")
+        self.assertEqual(rows["No Stats"]["rushing_touchdowns"], "")
+        self.assertEqual(rows["No Stats"]["rushing_stats_inferred_zero"], "false")
+
     def test_preferred_candidate_is_never_used_as_join_key(self):
         prospect = self.prospect(
             cfbd_player_id="",
