@@ -90,6 +90,7 @@ def add_team_stint(stints: dict, pid: str, season: int, team: Any,
 def normalize(input_dir: Path, output_dir: Path, start: int, end: int) -> tuple[int, int]:
     players: dict[tuple[str, int], dict[str, Any]] = {}
     stints: dict[tuple[str, int, str], dict[str, Any]] = {}
+    source_record_counts_by_season: dict[str, dict[str, int]] = {}
 
     def get_player(pid: str, season: int) -> dict[str, Any]:
         key = (pid, season)
@@ -112,6 +113,11 @@ def normalize(input_dir: Path, output_dir: Path, start: int, end: int) -> tuple[
         stats_rows = read_json(source_paths[0])
         usage_rows = read_json(source_paths[1])
         roster_rows = read_json(source_paths[2])
+        source_record_counts_by_season[str(season)] = {
+            "player_season_stats": len(stats_rows),
+            "player_usage": len(usage_rows),
+            "rosters": len(roster_rows),
+        }
 
         for row in stats_rows:
             pid = player_id(row.get("playerId"))
@@ -212,6 +218,7 @@ def normalize(input_dir: Path, output_dir: Path, start: int, end: int) -> tuple[
         "seasonRange": [start, end],
         "playerSeasonRows": len(players),
         "playerTeamStintRows": len(stints),
+        "sourceRecordCountsBySeason": source_record_counts_by_season,
         "outputs": [feature_path.name, stint_path.name],
         "rules": [
             "Season comes from the snapshot filename/API request, not roster.year.",
