@@ -13,7 +13,11 @@ SPEC.loader.exec_module(MODULE)
 def write_csv(path, rows):
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
+        fieldnames = list(rows[0]) if rows else [
+            "season", "pfr_id", "ht", "wt", "forty", "bench",
+            "vertical", "broad_jump", "cone", "shuttle",
+        ]
+        writer = csv.DictWriter(handle, fieldnames=fieldnames)
         writer.writeheader()
         writer.writerows(rows)
 
