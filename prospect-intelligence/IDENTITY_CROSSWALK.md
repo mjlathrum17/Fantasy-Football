@@ -52,7 +52,7 @@ For ambiguous and manual-review cases, the matches output retains each candidate
 - observed CFBD position values;
 - whether the candidate is the preferred candidate.
 
-Preference ranking is deterministic and lexicographic: school-match seasons, position-compatible seasons, stats seasons, usage seasons, roster seasons, then total candidate seasons. A preference is emitted only when one candidate has a uniquely highest evidence score. Ties remain `no_unique_preference`. The ranking never promotes a candidate to verified status and does not overwrite `cfbd_player_id`.
+Preference ranking is deterministic and lexicographic: school-match seasons, position-compatible seasons, stats seasons, usage seasons, roster seasons, then total candidate seasons. A preference is emitted only when one candidate has a uniquely highest evidence score. Ties remain `no_unique_preference`. A sole candidate whose known college positions all conflict with the NFL fantasy position is labeled `single_candidate_position_conflict`, rather than the ordinary `single_candidate`; it remains a review candidate, not a resolved identity. The ranking never promotes a candidate to verified status and does not overwrite `cfbd_player_id`.
 
 The audit JSON reports how many players have a preferred candidate, how many have no unique preference, and how many have a verified identity. This pipeline currently verifies none.
 
