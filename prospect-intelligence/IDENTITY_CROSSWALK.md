@@ -34,7 +34,27 @@ Candidate matching:
 - Does not automatically link same-name players found only at a different school. Those candidates are written to the matches audit with `manual_review_not_linked` and remain unassigned in the master file.
 - Does not accept known incompatible positions (for example, a CFBD DB record as an NFL WR prospect). When the school and name align but both records have known offensive positions that differ, the candidate is retained as `position_conflict_review` and is not linked automatically.
 
-Even a unique name-and-school candidate is marked as requiring review, not as a verified identity. Multiple CFBD IDs remain ambiguous. School aliases and position compatibility improve candidate discovery but do not establish identity by themselves.
+Even a unique name-and-school candidate is marked as requiring review, not as a verified identity. School aliases and position compatibility improve candidate discovery but do not establish identity by themselves.
+
+## Candidate, preferred, and verified identity layers
+
+The master output keeps three concepts separate:
+
+- `cfbd_player_id`: the existing unique name/school candidate pointer. It remains review-only and is not a verified identity.
+- `cfbd_preferred_candidate_id`: the strongest candidate when the evidence ranking produces one unique winner. This is a research prioritization field, not an identity link.
+- `cfbd_verified_player_id`: reserved for independently confirmed identities. The current pipeline intentionally leaves this blank.
+
+For ambiguous and manual-review cases, the matches output retains each candidate and adds evidence fields:
+- distinct candidate seasons;
+- seasons at the drafted college (using canonical school aliases);
+- seasons with compatible/unknown college position;
+- seasons with stats, usage, and roster records;
+- observed CFBD position values;
+- whether the candidate is the preferred candidate.
+
+Preference ranking is deterministic and lexicographic: school-match seasons, position-compatible seasons, stats seasons, usage seasons, roster seasons, then total candidate seasons. A preference is emitted only when one candidate has a uniquely highest evidence score. Ties remain `no_unique_preference`. The ranking never promotes a candidate to verified status and does not overwrite `cfbd_player_id`.
+
+The audit JSON reports how many players have a preferred candidate, how many have no unique preference, and how many have a verified identity. This pipeline currently verifies none.
 
 NFL regular-season stats are associated through the draft record's GSIS ID to nflverse `player_id`. Combine records are associated through PFR ID. Missing identifiers and unmatched records are reported separately; a missing NFL stats or combine record does not invalidate a college identity candidate.
 
