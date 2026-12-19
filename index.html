@@ -974,7 +974,7 @@
       capital: {
         summary: 'Draft slot / pick-capital anchor normalized to 0–100.',
         formula: 'clamp(100 - log2(pick + 1) * 12.2, 18, 99)',
-        notes: 'Uses your manual projected pick override if entered; historical players without real draft capital omit this pillar instead of using CSV row order.'
+        notes: 'Uses your manual projected pick override, 2027 mock capital CSV, or historical NFL draft pick CSV; historical rows without real draft capital omit this pillar.'
       },
       efficiency: {
         summary: 'SOS-adjusted PFF efficiency (YPRR, YCO/Att, or Pass Grade).',
@@ -1070,7 +1070,12 @@
 
       // 1. Draft Capital (omit on historical rows without real draftCap so CSV row order never pollutes scores)
       let capitalScore = null;
-      const capNum = parseFloat(p.draftCap);
+      const capMaps = window.__FF_CAPITAL_OVERRIDES__;
+      const capKey = `${normName(p.name)}::${String(p.pos || '').toUpperCase().trim()}`;
+      const histDraftRow = capMaps?.nflDraft?.get(capKey);
+      const mock2027Row = capMaps?.mock2027?.get(capKey);
+      const effectiveDraftCap = p.draftCap || mock2027Row?.proj_pick || histDraftRow?.nfl_draft_pick || '';
+      const capNum = parseFloat(effectiveDraftCap);
       if (!isNaN(capNum) && capNum > 0) {
         capitalScore = clamp(Math.round(100 - Math.log2(capNum + 1) * 12.2), 18, 99);
       } else if (!isHist && p.rank && p.rank <= 36) {
@@ -1167,6 +1172,8 @@
         pillars: rawPillars,
         weights: effectiveWeights,
         sosMult,
+        nflOutcome: histDraftRow || null,
+        mock2027: mock2027Row || null,
         yoyTrend: pf.yoyDelta ?? null,
         pffSummary: pf.summary || 'No PFF match yet'
       };
@@ -3166,6 +3173,11 @@
       renderPffFacetButtons();
       renderPffTab();
       loadCommittedPffData();
+      if (window.PffLoader && typeof window.PffLoader.loadCapitalOverrides === 'function') {
+        window.PffLoader.loadCapitalOverrides().then(() => {
+          renderProspectCurrentView();
+        });
+      }
       syncLiveLeagueFromSleeper(false);
     });
   </script>
