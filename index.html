@@ -190,8 +190,6 @@
           <button data-tab="myteam" onclick="switchTab('myteam')" class="nav-tab active px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition">1. My Team & Lineup</button>
           <button data-tab="rankings" onclick="switchTab('rankings')" class="nav-tab px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition">Power Rankings</button>
           <button data-tab="mock" onclick="switchTab('mock')" class="nav-tab px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition">2. 2027 Mock Draft</button>
-          <button data-tab="prospects" onclick="switchTab('prospects')" class="nav-tab px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition">3. Prospect Model</button>
-          <button data-tab="pff" onclick="switchTab('pff')" class="nav-tab px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition">4. PFF Analytics</button>
         </nav>
 
         <div class="hidden md:flex items-center gap-2">
@@ -411,372 +409,6 @@
       <div id="mock-output" class="space-y-6"></div>
     </section>
 
-    <!-- TAB 3: DYNAMIC PROSPECT MODEL + HISTORICAL DATABASE -->
-    <section id="tab-prospects" class="tab-panel hidden animate-fade space-y-5">
-      <div class="glass-panel rounded-3xl p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div>
-          <h2 class="text-xl font-extrabold text-[#002c5f] flex items-center gap-2">
-            2027 Dynasty Prospect Model & Historical Database
-            <span class="text-[11px] font-bold px-3 py-0.5 rounded-full bg-blue-100 text-[#0057B8] border border-blue-200">PFF + NFL Draft Pedigree</span>
-          </h2>
-          <p class="text-xs text-slate-600 mt-1">Auto-pulls 2020–2026 PFF stats & unified NFL draft picks into position-specific 0–100 models. Main board displays pillar scores (Cap, Eff, Age, Vol, YoY) — click any score for full math.</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <div class="flex items-center gap-1 bg-blue-100/90 p-1 rounded-full border border-blue-200">
-            <button onclick="setProspectView('table')" id="pview-table" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#0057B8] text-white transition">Model Board</button>
-            <button onclick="setProspectView('grid')" id="pview-grid" class="px-3.5 py-1.5 rounded-full text-xs font-bold text-[#003B71] hover:bg-white/70 transition">2×2 Stat Grids</button>
-            <button onclick="setProspectView('database')" id="pview-database" class="px-3.5 py-1.5 rounded-full text-xs font-bold text-[#003B71] hover:bg-white/70 transition">Historical DB</button>
-          </div>
-          <button onclick="toggleModelLab()" id="model-lab-toggle-btn" class="px-4 py-2 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">⚙ Model Lab</button>
-          <button onclick="openCsvImportModal()" class="px-3.5 py-2 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold transition">+ CSV Override</button>
-          <button onclick="exportProspectsCsv()" class="px-3.5 py-2 rounded-full bg-blue-100 hover:bg-blue-200 text-[#003B71] text-xs font-bold transition">Export CSV</button>
-        </div>
-      </div>
-
-      <div id="ff-backtest-summary" class="mb-3"></div>
-
-      <!-- Collapsible Model Lab Drawer -->
-      <div id="model-lab-panel" class="hidden glass-panel rounded-3xl p-5 space-y-4 border-2 border-indigo-200/80">
-        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pb-3 border-b border-blue-100">
-          <div>
-            <h3 class="text-sm font-extrabold text-[#002c5f]">Model Lab — Tune Position Weights (Auto-Normalized to 100%)</h3>
-            <p class="text-[11px] text-slate-600">Click <strong>ⓘ How it works</strong> on any slider to inspect the exact metric formula and caveats.</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-1.5">
-            <span class="text-[10px] font-bold uppercase text-slate-500 mr-1">Presets:</span>
-            <button onclick="applyModelPreset('balanced')" class="px-3 py-1 rounded-full text-[11px] font-bold bg-blue-100 hover:bg-blue-200 text-[#003B71] transition">Balanced Dynasty</button>
-            <button onclick="applyModelPreset('capital')" class="px-3 py-1 rounded-full text-[11px] font-bold bg-amber-100 hover:bg-amber-200 text-amber-800 transition">Capital Anchor</button>
-            <button onclick="applyModelPreset('efficiency')" class="px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-100 hover:bg-emerald-200 text-emerald-800 transition">PFF Efficiency</button>
-            <button onclick="applyModelPreset('riser')" class="px-3 py-1 rounded-full text-[11px] font-bold bg-indigo-100 hover:bg-indigo-200 text-indigo-800 transition">YoY Riser</button>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-1 bg-blue-100/80 p-1 rounded-full border border-blue-200">
-            <button onclick="setModelLabPos('WR')" id="mlpos-WR" class="px-3.5 py-1 rounded-full text-xs font-bold bg-[#0057B8] text-white transition">WR Model</button>
-            <button onclick="setModelLabPos('RB')" id="mlpos-RB" class="px-3.5 py-1 rounded-full text-xs font-bold text-[#003B71] hover:bg-white/70 transition">RB Model</button>
-            <button onclick="setModelLabPos('TE')" id="mlpos-TE" class="px-3.5 py-1 rounded-full text-xs font-bold text-[#003B71] hover:bg-white/70 transition">TE Model</button>
-            <button onclick="setModelLabPos('QB')" id="mlpos-QB" class="px-3.5 py-1 rounded-full text-xs font-bold text-[#003B71] hover:bg-white/70 transition">QB Model (1QB)</button>
-          </div>
-          <div class="flex items-center gap-2 text-[11px]">
-            <span class="font-bold text-slate-600">Tier Cutoffs: S ≥ 80 • A ≥ 70 • B ≥ 58 • C ≥ 46</span>
-            <button onclick="resetModelWeights()" class="px-3 py-1 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold">Reset Defaults</button>
-          </div>
-        </div>
-
-        <div id="model-lab-sliders" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
-        <p id="model-lab-rationale" class="text-[11px] text-slate-600 bg-blue-50/80 rounded-2xl px-4 py-2.5 border border-blue-100"></p>
-      </div>
-
-      <div class="grid grid-cols-2 sm:grid-cols-5 gap-3" id="prospect-tier-summary"></div>
-
-      <!-- Filters + Cross-Year Cohort Scope -->
-      <div class="glass-panel rounded-3xl p-4 flex flex-col gap-3">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <div class="flex flex-wrap items-center gap-2">
-            <input id="prospect-search" oninput="renderProspectCurrentView()" type="text" placeholder="Search name, school, comp..." class="bg-white border border-blue-200 rounded-full px-4 py-1.5 text-xs text-[#002c5f] focus:outline-none focus:ring-2 focus:ring-[#0057B8] w-52" />
-            <div class="flex items-center gap-1 bg-blue-100/80 p-1 rounded-full border border-blue-200">
-              <button onclick="setProspectPosFilter('ALL')" id="ppos-ALL" class="px-3 py-1 rounded-full text-[11px] font-bold bg-[#0057B8] text-white transition">All</button>
-              <button onclick="setProspectPosFilter('QB')" id="ppos-QB" class="px-3 py-1 rounded-full text-[11px] font-bold text-[#003B71] hover:bg-white/70 transition">QB</button>
-              <button onclick="setProspectPosFilter('RB')" id="ppos-RB" class="px-3 py-1 rounded-full text-[11px] font-bold text-[#003B71] hover:bg-white/70 transition">RB</button>
-              <button onclick="setProspectPosFilter('WR')" id="ppos-WR" class="px-3 py-1 rounded-full text-[11px] font-bold text-[#003B71] hover:bg-white/70 transition">WR</button>
-              <button onclick="setProspectPosFilter('TE')" id="ppos-TE" class="px-3 py-1 rounded-full text-[11px] font-bold text-[#003B71] hover:bg-white/70 transition">TE</button>
-            </div>
-            <select id="prospect-tier-filter" onchange="renderProspectCurrentView()" class="bg-white border border-blue-200 rounded-full px-3.5 py-1.5 text-xs font-bold text-[#003B71]">
-              <option value="ALL">All Tiers</option>
-              <option value="S">Tier S</option>
-              <option value="A">Tier A</option>
-              <option value="B">Tier B</option>
-              <option value="C">Tier C</option>
-              <option value="D">Tier D</option>
-            </select>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2">
-            <label class="flex items-center gap-1.5 text-[11px] font-bold text-[#003B71] bg-white/85 px-3 py-1.5 rounded-full border border-blue-200 cursor-pointer">
-              <input id="prospect-auto-comps" type="checkbox" checked onchange="renderProspectCurrentView()" class="rounded border-blue-300" />
-              Auto PFF Comps
-            </label>
-            <label class="flex items-center gap-1.5 text-[11px] font-bold text-[#003B71] bg-white/85 px-3 py-1.5 rounded-full border border-blue-200 cursor-pointer">
-              <input id="prospect-auto-picks" type="checkbox" onchange="renderProspectCurrentView()" class="rounded border-blue-300" />
-              Est. Picks
-            </label>
-            <span class="text-xs font-semibold text-slate-600" id="compare-count-label">0 selected</span>
-            <button onclick="toggleCompareDrawer()" id="compare-btn" class="px-4 py-1.5 rounded-full bg-[#0057B8] hover:bg-[#003B71] disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold transition" disabled>
-              Compare Selected
-            </button>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-blue-100 text-xs">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="text-[11px] font-extrabold uppercase text-[#003B71]">Cohort Scope:</span>
-            <select id="prospect-cohort-mode" onchange="renderProspectCurrentView()" class="bg-white border border-blue-200 rounded-full px-3.5 py-1.5 text-xs font-bold text-[#002c5f]">
-              <option value="2027" selected>2027 Class Board</option>
-              <option value="combined">2027 + Historical (1 Row / Prospect)</option>
-              <option value="cohort_range">2020–2026 Pos Cohort (1 Row / Prospect)</option>
-            </select>
-            <select id="prospect-year-from" onchange="renderProspectCurrentView()" class="bg-white border border-blue-200 rounded-full px-2.5 py-1.5 text-xs font-bold text-[#003B71]">
-              <option value="2020" selected>From 2020</option>
-              <option value="2021">From 2021</option><option value="2022">From 2022</option><option value="2023">From 2023</option>
-              <option value="2024">From 2024</option><option value="2025">From 2025</option><option value="2026">From 2026</option>
-            </select>
-            <select id="prospect-year-to" onchange="renderProspectCurrentView()" class="bg-white border border-blue-200 rounded-full px-2.5 py-1.5 text-xs font-bold text-[#003B71]">
-              <option value="2026" selected>To 2026</option>
-              <option value="2025">To 2025</option><option value="2024">To 2024</option><option value="2023">To 2023</option>
-              <option value="2022">To 2022</option><option value="2021">To 2021</option><option value="2020">To 2020</option>
-            </select>
-          </div>
-          <span id="prospect-cohort-summary" class="text-[11px] font-bold text-[#0057B8]">2027 Class Board (36 prospects)</span>
-        </div>
-      </div>
-
-      <!-- Inline Multi-Year Comparison (2020–2026) -->
-      <div id="compare-panel" class="hidden glass-panel rounded-3xl p-5 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h3 class="text-sm font-extrabold uppercase tracking-wider text-[#0057B8]">Multi-Year Prospect Comparison (2020–2026)</h3>
-            <p class="text-[11px] text-slate-600">Select 2–4 prospects below to compare season-by-season PFF trajectories + model pillars.</p>
-          </div>
-          <div class="flex items-center gap-2">
-            <select id="cmp-metric-select" onchange="renderCompareGrid()" class="bg-white border border-blue-200 rounded-full px-3 py-1 text-xs font-bold text-[#003B71]">
-              <option value="auto">Primary Metric (YPRR / YCO / Pass)</option>
-              <option value="grades_offense">Offense Grade</option>
-              <option value="yprr">YPRR</option>
-              <option value="receptions">Receptions</option>
-              <option value="targets">Targets</option>
-              <option value="routes">Routes</option>
-            </select>
-            <button onclick="clearCompareSelection()" class="text-xs font-bold text-rose-600 hover:underline">Clear</button>
-            <button onclick="document.getElementById('compare-panel').classList.add('hidden')" class="text-slate-500 hover:text-slate-900 px-2 font-bold">✕</button>
-          </div>
-        </div>
-        <div id="compare-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-      </div>
-
-      <!-- Historical Database Sub-View -->
-      <div id="prospect-database-view" class="hidden glass-panel rounded-3xl p-5 space-y-4">
-        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-          <div class="flex flex-wrap items-center gap-3">
-            <label class="flex items-center gap-1.5 text-xs font-bold text-[#002c5f]">
-              <input id="db-merge-historical" type="checkbox" checked onchange="renderHistoricalDatabase()" class="rounded border-blue-300" />
-              Merge Historical Seasons (2020–2026 PFF)
-            </label>
-            <button onclick="resetSeasonModes()" class="px-3 py-1 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 text-[11px] font-bold">Reset Year Modes</button>
-          </div>
-          <span class="text-[11px] font-semibold text-slate-600">Click headers to sort (Shift+Click tie-break) • Click year chips: Neutral → <strong>Include (+)</strong> → <strong>Exclude (−)</strong></span>
-        </div>
-        <div id="db-season-chips" class="flex flex-wrap gap-1.5"></div>
-        <div class="overflow-x-auto max-h-[60vh]">
-          <table class="w-full text-left border-collapse text-xs min-w-[820px]">
-            <thead id="db-hist-thead" class="sticky top-0 bg-blue-50/95 border-b border-blue-200 text-[10px] font-extrabold uppercase text-slate-600"></thead>
-            <tbody id="db-hist-tbody" class="divide-y divide-blue-100"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- 2x2 Grid View -->
-      <div id="prospect-grid-view" class="hidden space-y-5">
-        <div class="glass-panel rounded-3xl p-4 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex flex-wrap items-center gap-3">
-            <div class="flex items-center gap-2">
-              <label class="text-xs font-bold text-[#003B71]">X-Axis:</label>
-              <select id="grid-x-axis" onchange="render2x2Grid()" class="bg-white border border-blue-200 rounded-full px-3 py-1.5 text-xs font-bold text-[#0057B8]">
-                <option value="efficiency">PFF Efficiency Score (0–100)</option>
-                <option value="dominator">Dominator Rating %</option>
-                <option value="breakoutAge">Breakout Age (Lower = Better)</option>
-                <option value="draftCap">Projected Pick # (Lower = Better)</option>
-                <option value="yprr">YPRR</option>
-                <option value="modelScore">Composite Model Score</option>
-              </select>
-            </div>
-            <div class="flex items-center gap-2">
-              <label class="text-xs font-bold text-[#003B71]">Y-Axis:</label>
-              <select id="grid-y-axis" onchange="render2x2Grid()" class="bg-white border border-blue-200 rounded-full px-3 py-1.5 text-xs font-bold text-[#0057B8]">
-                <option value="modelScore" selected>Composite Model Score (0–100)</option>
-                <option value="efficiency">PFF Efficiency Score (0–100)</option>
-                <option value="yprr">YPRR</option>
-                <option value="dominator">Dominator Rating %</option>
-                <option value="breakoutAge">Breakout Age (Lower = Better)</option>
-              </select>
-            </div>
-          </div>
-          <p class="text-[11px] font-medium text-slate-500">Top-Right = Elite Quadrant • Labels shown on top 35 dots • Hover/click any dot.</p>
-        </div>
-
-        <div class="grid-2x2-safe">
-          <div class="glass-panel rounded-3xl p-5 lg:col-span-2">
-            <div id="scatter-chart-container" class="w-full"></div>
-          </div>
-          <div class="glass-panel rounded-3xl p-5 space-y-3">
-            <h4 class="text-xs font-extrabold uppercase tracking-wider text-[#002c5f]">Quadrant Legend</h4>
-            <div class="space-y-2 text-xs">
-              <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-amber-500 shrink-0"></span><span class="font-bold text-slate-700">Tier S (80+)</span></div>
-              <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-emerald-500 shrink-0"></span><span class="font-bold text-slate-700">Tier A (70–79)</span></div>
-              <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-[#0057B8] shrink-0"></span><span class="font-bold text-slate-700">Tier B (58–69)</span></div>
-              <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-indigo-500 shrink-0"></span><span class="font-bold text-slate-700">Tier C (46–57)</span></div>
-              <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-slate-500 shrink-0"></span><span class="font-bold text-slate-700">Tier D (<46)</span></div>
-            </div>
-          </div>
-          <div class="glass-panel rounded-3xl p-5 space-y-2">
-            <p class="text-[11px] font-bold text-[#003B71]">Hovered Prospect</p>
-            <div id="grid-hover-card" class="p-3 rounded-2xl bg-blue-50/90 border border-blue-200 text-xs text-slate-600">
-              Hover over any dot to inspect stats.
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Model Table View -->
-      <div id="prospect-table-view" class="glass-panel rounded-3xl overflow-hidden">
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse min-w-[920px]">
-            <thead>
-              <tr class="bg-blue-50/90 border-b border-blue-200 text-[10px] font-extrabold uppercase tracking-wider text-slate-600">
-                <th class="py-3.5 px-3 w-10 text-center">Cmp</th>
-                <th class="py-3.5 px-3 sortable-th" onclick="sortProspects('modelRank')">Mdl # ↕</th>
-                <th class="py-3.5 px-3 sortable-th" onclick="sortProspects('rank')">Class / # ↕</th>
-                <th class="py-3.5 px-3 sortable-th" onclick="sortProspects('modelTier')">Tier ↕</th>
-                <th class="py-3.5 px-3 sortable-th" onclick="sortProspects('name')">Prospect / School / NFL ↕</th>
-                <th class="py-3.5 px-3 sortable-th" onclick="sortProspects('pos')">Pos ↕</th>
-                <th class="py-3.5 px-3 sortable-th" onclick="sortProspects('modelScore')">Model Score ↕</th>
-                <th class="py-3.5 px-3 sortable-th text-center" onclick="sortProspects('pillar_capital')" title="Draft Capital score (0–100)">Cap ↕</th>
-                <th class="py-3.5 px-3 sortable-th text-center" onclick="sortProspects('pillar_efficiency')" title="PFF Efficiency score (0–100)">Eff ↕</th>
-                <th class="py-3.5 px-3 sortable-th text-center" onclick="sortProspects('pillar_breakout')" title="Age / Breakout score (0–100)">Age ↕</th>
-                <th class="py-3.5 px-3 sortable-th text-center" onclick="sortProspects('pillar_volume')" title="Volume / Share score (0–100)">Vol ↕</th>
-                <th class="py-3.5 px-3 sortable-th text-center" onclick="sortProspects('pillar_trend')" title="YoY Trend score (0–100)">YoY ↕</th>
-              </tr>
-            </thead>
-            <tbody id="prospect-tbody" class="divide-y divide-blue-100 text-xs"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 4: PFF ANALYTICS -->
-    <section id="tab-pff" class="tab-panel hidden animate-fade space-y-6">
-      <div class="glass-panel rounded-3xl p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div>
-          <h2 class="text-xl font-extrabold text-[#002c5f]">PFF Historical & 2026 Analytics (2020–2026+)</h2>
-          <p class="text-xs text-slate-600 mt-1">Click any column header to sort numerically (Shift+Click for secondary tie-break). Filter by receptions, targets, YPRR, drop rate, or sample.</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <select id="pff-upload-season" class="bg-white border border-blue-200 rounded-full px-3.5 py-2 text-xs font-bold text-[#003B71]">
-            <option value="2026" selected>Season: 2026</option>
-            <option value="2025">Season: 2025</option>
-            <option value="2024">Season: 2024</option>
-            <option value="2023">Season: 2023</option>
-            <option value="2022">Season: 2022</option>
-            <option value="2021">Season: 2021</option>
-            <option value="2020">Season: 2020</option>
-          </select>
-          <label class="px-4 py-2 rounded-full bg-[#0057B8] hover:bg-[#003B71] text-white text-xs font-bold cursor-pointer transition">
-            Load CSV Override
-            <input type="file" accept=".csv" multiple class="hidden" onchange="handlePffFileUpload(event)" />
-          </label>
-          <button onclick="syncPffFeaturesToModel(true)" class="px-4 py-2 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold transition">
-            Re-Sync to Model
-          </button>
-        </div>
-      </div>
-
-      <div class="glass-panel rounded-3xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-1.5">
-          <button onclick="setPffFacet('passing')" id="pff-facet-passing" class="px-4 py-2 rounded-full text-xs font-bold bg-white/85 text-[#003B71] hover:bg-white transition">Passing Grades</button>
-          <button onclick="setPffFacet('receiving')" id="pff-facet-receiving" class="px-4 py-2 rounded-full text-xs font-bold bg-[#0057B8] text-white transition">Receiving Grades</button>
-          <button onclick="setPffFacet('rushing')" id="pff-facet-rushing" class="px-4 py-2 rounded-full text-xs font-bold bg-white/85 text-[#003B71] hover:bg-white transition">Rushing Grades</button>
-          <button onclick="setPffFacet('yoy')" id="pff-facet-yoy" class="px-4 py-2 rounded-full text-xs font-bold bg-white/85 text-[#003B71] hover:bg-white transition">YoY Position Compare</button>
-        </div>
-        <div id="pff-dataset-counts" class="flex flex-wrap items-center gap-2 text-[11px] font-bold text-[#003B71]"></div>
-      </div>
-
-      <div id="pff-table-controls" class="glass-panel rounded-3xl p-4 flex flex-col gap-3">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex flex-wrap items-center gap-2">
-            <select id="pff-season-filter" onchange="renderPffTab()" class="bg-white border border-blue-200 rounded-full px-3.5 py-1.5 text-xs font-bold text-[#003B71]">
-              <option value="ALL">All Seasons</option>
-              <option value="2026">2026</option>
-              <option value="2025">2025</option>
-              <option value="2024">2024</option>
-              <option value="2023">2023</option>
-              <option value="2022">2022</option>
-              <option value="2021">2021</option>
-              <option value="2020">2020</option>
-            </select>
-            <input id="pff-search" oninput="renderPffTab()" type="text" placeholder="Filter player or school..." class="bg-white border border-blue-200 rounded-full px-4 py-1.5 text-xs text-[#002c5f] w-44" />
-            <select id="pff-pos" onchange="renderPffTab()" class="bg-white border border-blue-200 rounded-full px-3.5 py-1.5 text-xs font-bold text-[#003B71]">
-              <option value="ALL">All Positions</option>
-              <option value="WR">WR</option>
-              <option value="HB">HB (RB)</option>
-              <option value="TE">TE</option>
-              <option value="QB">QB</option>
-            </select>
-            <select id="pff-conf-filter" onchange="renderPffTab()" class="bg-white border border-blue-200 rounded-full px-3.5 py-1.5 text-xs font-bold text-[#003B71]">
-              <option value="ALL">All Conferences</option>
-            </select>
-            <input id="pff-min-grade" type="number" min="0" max="100" step="1" oninput="renderPffTab()" placeholder="Min grade" class="bg-white border border-blue-200 rounded-full px-3 py-1.5 text-xs font-bold text-[#003B71] w-24" />
-            <input id="pff-min-sample" type="number" min="0" value="0" oninput="renderPffTab()" title="Min routes / attempts / games" placeholder="Min sample" class="bg-white border border-blue-200 rounded-full px-3 py-1.5 text-xs font-bold text-[#003B71] w-28" />
-            <input id="pff-min-rec" type="number" min="0" value="0" oninput="renderPffTab()" title="Minimum receptions" placeholder="Min rec" class="bg-white border border-blue-200 rounded-full px-3 py-1.5 text-xs font-bold text-[#003B71] w-24" />
-            <input id="pff-min-tgt" type="number" min="0" value="0" oninput="renderPffTab()" title="Minimum targets" placeholder="Min tgt" class="bg-white border border-blue-200 rounded-full px-3 py-1.5 text-xs font-bold text-[#003B71] w-24" />
-            <input id="pff-min-yprr" type="number" step="0.1" min="0" oninput="renderPffTab()" title="Minimum YPRR" placeholder="Min YPRR" class="bg-white border border-blue-200 rounded-full px-3 py-1.5 text-xs font-bold text-[#003B71] w-24" />
-            <input id="pff-max-drop" type="number" step="0.5" min="0" oninput="renderPffTab()" title="Maximum drop rate %" placeholder="Max drop%" class="bg-white border border-blue-200 rounded-full px-3 py-1.5 text-xs font-bold text-[#003B71] w-28" />
-            <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-700 ml-1">
-              <input id="pff-hide-empty" type="checkbox" checked onchange="renderPffTab()" class="rounded border-blue-300" />
-              Hide Empty
-            </label>
-            <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-700 ml-1">
-              <input id="pff-board-only" type="checkbox" onchange="renderPffTab()" class="rounded border-blue-300" />
-              2027 Board Only
-            </label>
-          </div>
-          <span id="pff-row-count" class="text-xs font-bold text-[#0057B8]">0 rows loaded</span>
-        </div>
-        <div id="pff-col-toggles" class="flex flex-wrap items-center gap-1.5 text-[11px]"></div>
-      </div>
-
-      <div id="pff-table-panel" class="glass-panel rounded-3xl overflow-hidden">
-        <div class="overflow-x-auto max-h-[70vh]">
-          <table class="w-full text-left border-collapse text-xs">
-            <thead id="pff-thead" class="sticky top-0 bg-blue-50/95 border-b border-blue-200 text-[10px] font-extrabold uppercase text-slate-600 z-20"></thead>
-            <tbody id="pff-tbody" class="divide-y divide-blue-100"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div id="pff-yoy-panel" class="hidden space-y-5">
-        <div class="glass-panel rounded-3xl p-4 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex flex-wrap items-center gap-2">
-            <select id="yoy-pos" onchange="renderPoyComparison()" class="bg-white border border-blue-200 rounded-full px-3.5 py-1.5 text-xs font-bold text-[#003B71]">
-              <option value="WR">WR (Receiving)</option>
-              <option value="TE">TE (Receiving)</option>
-              <option value="RB">RB / HB (Rushing + Receiving)</option>
-              <option value="QB">QB (Passing)</option>
-            </select>
-            <select id="yoy-metric" onchange="renderPoyComparison()" class="bg-white border border-blue-200 rounded-full px-3.5 py-1.5 text-xs font-bold text-[#003B71]">
-              <option value="auto">Primary Facet Metric (YPRR / YCO/Att / Pass Grade)</option>
-              <option value="grades_offense">Offense Grade</option>
-              <option value="yprr">YPRR (Rec)</option>
-              <option value="avg_depth_of_target">aDOT (Rec)</option>
-              <option value="avoided_tackles">Avoided Tackles</option>
-            </select>
-            <input id="yoy-search" oninput="renderPoyComparison()" type="text" placeholder="Filter prospect name..." class="bg-white border border-blue-200 rounded-full px-4 py-1.5 text-xs text-[#002c5f] w-52" />
-          </div>
-          <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-700">
-            <input id="yoy-board-only" type="checkbox" checked onchange="renderPoyComparison()" class="rounded border-blue-300" />
-            2027 Board Only
-          </label>
-        </div>
-
-        <div class="glass-panel rounded-3xl overflow-hidden">
-          <div class="overflow-x-auto max-h-[70vh]">
-            <table class="w-full text-left border-collapse text-xs min-w-[960px]">
-              <thead id="yoy-thead" class="sticky top-0 bg-blue-50/95 border-b border-blue-200 text-[10px] font-extrabold uppercase text-slate-600 z-20"></thead>
-              <tbody id="yoy-tbody" class="divide-y divide-blue-100"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </section>
 
   </main>
 
@@ -851,8 +483,6 @@
   </div>
 
   <script src="js/valuation.js"></script>
-  <script src="js/pff-loader.js"></script>
-  <script src="./js/backtest-model.js"></script>
   <script src="js/config-portability.js"></script>
   <script>
     const LEAGUE_ID = '1312192672621936640';
@@ -1014,7 +644,7 @@
       renderMockHighlightSelect();
       renderMyTeam();
       simulateLinearMock();
-      renderProspectCurrentView();
+
       renderModelLab();
     }
 
@@ -1328,7 +958,7 @@
       modelWeights[modelLabPos][key] = Number(val);
       saveJSON(STORAGE_KEYS.modelWeights, modelWeights);
       renderModelLab();
-      renderProspectCurrentView();
+
     }
 
     function applyModelPreset(name) {
@@ -1341,7 +971,7 @@
       modelWeights = JSON.parse(JSON.stringify(presets[name] || DEFAULT_MODEL_WEIGHTS));
       saveJSON(STORAGE_KEYS.modelWeights, modelWeights);
       renderModelLab();
-      renderProspectCurrentView();
+
       showToast(`Applied "${name}" model preset!`, 'success');
     }
 
@@ -1349,7 +979,7 @@
       modelWeights = JSON.parse(JSON.stringify(DEFAULT_MODEL_WEIGHTS));
       saveJSON(STORAGE_KEYS.modelWeights, modelWeights);
       renderModelLab();
-      renderProspectCurrentView();
+
       showToast('Reset model weights to defaults.', 'info');
     }
 
@@ -1567,7 +1197,7 @@
       if (tabId === 'rankings') renderPowerRankings();
       if (tabId === 'mock' && currentMockPicks.length === 0) simulateLinearMock();
       if (tabId === 'prospects') {
-        renderProspectCurrentView();
+
         window.FFBacktest?.renderBacktestSummary?.();
       }
       if (tabId === 'pff') renderPffTab();
@@ -2116,7 +1746,7 @@
       document.getElementById('prospect-table-view').classList.toggle('hidden', view !== 'table');
       document.getElementById('prospect-grid-view').classList.toggle('hidden', view !== 'grid');
       document.getElementById('prospect-database-view').classList.toggle('hidden', view !== 'database');
-      renderProspectCurrentView();
+
     }
 
     function buildPositionalCohortProspects(posFilter, yearFrom, yearTo) {
@@ -2463,7 +2093,7 @@
           ? 'px-3 py-1 rounded-full text-[11px] font-bold bg-[#0057B8] text-white transition'
           : 'px-3 py-1 rounded-full text-[11px] font-bold text-[#003B71] hover:bg-white/70 transition';
       });
-      renderProspectCurrentView();
+
     }
 
     function sortProspects(col) {
@@ -2710,7 +2340,7 @@
       }
       document.getElementById('compare-count-label').textContent = `${compareIds.size} selected`;
       document.getElementById('compare-btn').disabled = compareIds.size < 2;
-      renderProspectCurrentView();
+
       if (!document.getElementById('compare-panel').classList.contains('hidden')) {
         if (compareIds.size < 2) document.getElementById('compare-panel').classList.add('hidden');
         else renderCompareGrid();
@@ -2726,7 +2356,7 @@
       document.getElementById('compare-count-label').textContent = '0 selected';
       document.getElementById('compare-btn').disabled = true;
       document.getElementById('compare-panel').classList.add('hidden');
-      renderProspectCurrentView();
+
     }
     function renderCompareGrid() {
       const enriched = getEnrichedProspects();
@@ -2816,7 +2446,7 @@
       });
       saveProspectDb();
       closeCsvImportModal();
-      renderProspectCurrentView();
+
       showToast(`Imported overrides for ${updated} prospect(s)!`, updated > 0 ? 'success' : 'warning');
     }
     function exportProspectsCsv() {
@@ -2961,7 +2591,7 @@
 
           populatePffConferenceSelect();
           syncPffFeaturesToModel(false);
-          renderPffFacetButtons();
+
           if (activePffFacet === 'yoy') renderPoyComparison();
           else { renderPffColToggles(); renderPffTab(); }
           showToast(`Loaded ${stamped.length} ${season} ${facet} (${sourceTag}) rows.`, 'success');
@@ -3034,13 +2664,13 @@
         matched++;
       });
       saveProspectDb();
-      renderProspectCurrentView();
+
       if (showMsg) showToast(`Synced PFF features to ${matched} / ${prospectDb.length} prospects!`, 'success');
     }
 
     function setPffFacet(facet) {
       activePffFacet = facet;
-      renderPffFacetButtons();
+
       const isYoy = facet === 'yoy';
       document.getElementById('pff-table-controls').classList.toggle('hidden', isYoy);
       document.getElementById('pff-table-panel').classList.toggle('hidden', isYoy);
@@ -3086,7 +2716,7 @@
         if (cols.length > 2) pffActiveCols[activePffFacet] = cols.filter(c => c !== col);
       } else cols.push(col);
       renderPffColToggles();
-      renderPffTab();
+
     }
 
     function sortPffBy(col, shiftKey = false) {
@@ -3098,11 +2728,11 @@
         pffSortCol = col;
         pffSortDir = 'desc';
       }
-      renderPffTab();
+
     }
 
     function renderPffTab() {
-      renderPffFacetButtons();
+
       if (activePffFacet === 'yoy') { renderPoyComparison(); return; }
       const thead = document.getElementById('pff-thead');
       const tbody = document.getElementById('pff-tbody');
@@ -3294,9 +2924,9 @@
           });
           populatePffConferenceSelect();
           syncPffFeaturesToModel(false);
-          renderPffFacetButtons();
+
           renderPffColToggles();
-          renderPffTab();
+
           window.FFBacktest?.runDraftBacktest?.();
           window.FFBacktest?.renderBacktestSummary?.();
           showToast(`Merged ${loaderRes.records.length} PFF rows across ${loaderRes.sourcesLoaded.length} file(s)!`, 'success');
@@ -3341,9 +2971,9 @@
         if (loadedFiles > 0) {
           populatePffConferenceSelect();
           syncPffFeaturesToModel(false);
-          renderPffFacetButtons();
+
           renderPffColToggles();
-          renderPffTab();
+
           window.FFBacktest?.runDraftBacktest?.();
           window.FFBacktest?.renderBacktestSummary?.();
           showToast(`Auto-loaded ${loadedFiles} PFF CSV file(s) into the model!`, 'success');
@@ -3440,13 +3070,10 @@
       renderMockHighlightSelect();
       renderMyTeam();
       simulateLinearMock();
-      renderProspectCurrentView();
-      renderPffFacetButtons();
-      renderPffTab();
-      loadCommittedPffData();
+
       if (window.PffLoader && typeof window.PffLoader.loadCapitalOverrides === 'function') {
         window.PffLoader.loadCapitalOverrides().then(() => {
-          renderProspectCurrentView();
+
           window.FFBacktest?.runDraftBacktest?.();
           window.FFBacktest?.renderBacktestSummary?.();
         });
@@ -3466,7 +3093,7 @@
         statusEl.textContent = `Pedigree: ${pedigreeMap.size} NFL players loaded`;
       }
       if (typeof renderProspectCurrentView === 'function') {
-        renderProspectCurrentView();
+
       }
       window.FFBacktest?.runDraftBacktest?.();
       window.FFBacktest?.renderBacktestSummary?.();
