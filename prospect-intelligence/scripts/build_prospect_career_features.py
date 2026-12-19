@@ -53,7 +53,8 @@ RATE_FIELDS = [
 INDEX_PASSTHROUGH = [
     "draft_key", "player_name", "position", "fantasy_position", "draft_year",
     "draft_round", "overall_pick", "draft_team", "college", "nfl_gsis_id",
-    "nfl_pfr_id", "nflverse_cfb_slug", "cfbd_player_id", "cfbd_match_status",
+    "nfl_pfr_id", "nflverse_cfb_slug", "cfbd_player_id",
+    "cfbd_linked_player_ids", "cfbd_identity_override_status", "cfbd_match_status",
     "cfbd_match_method", "cfbd_candidate_count", "cfbd_preferred_candidate_id",
     "cfbd_preferred_candidate_status", "cfbd_preferred_candidate_reason",
     "cfbd_verified_player_id", "cfbd_feature_link_status",
