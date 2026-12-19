@@ -10,6 +10,7 @@ import argparse
 import csv
 import json
 import re
+import unicodedata
 from collections import defaultdict
 from pathlib import Path
 
@@ -45,6 +46,7 @@ SCHOOL_ALIAS_GROUPS = [
     ("app state", ["appalachian st.", "appalachian st", "app state"]),
     ("uab", ["ala-birmingham", "alabama-birmingham", "uab"]),
     ("san jose state", ["san jose st.", "san jose st", "san jose state"]),
+    ("grambling", ["grambling st.", "grambling st", "grambling"]),
     ("utah state", ["utah st.", "utah st", "utah state"]),
     ("north dakota state", ["north dakota st.", "north dakota st", "north dakota state"]),
     ("utsa", ["texas-san antonio", "utsa"]),
@@ -66,7 +68,9 @@ SCHOOL_ALIAS_GROUPS = [
 
 def norm(value: str) -> str:
     """General punctuation-insensitive normalization."""
-    return re.sub(r"[^a-z0-9]", "", (value or "").lower())
+    value = unicodedata.normalize("NFKD", value or "")
+    value = "".join(char for char in value if not unicodedata.combining(char))
+    return re.sub(r"[^a-z0-9]", "", value.lower())
 
 
 def norm_name(value: str) -> str:
@@ -172,6 +176,7 @@ def build(data_dir: Path, output_dir: Path, start_year: int = 2015, end_year: in
         if draft_position in OFFENSIVE_POSITIONS:
             offensive_count += 1
             eligible_rows = []
+            position_conflict_rows = []
             for row in cfbd_by_name.get(norm_name(name), []):
                 season = row.get("season", "")
                 if not season.isdigit() or not (year - 4 <= int(season) < year):
@@ -179,6 +184,9 @@ def build(data_dir: Path, output_dir: Path, start_year: int = 2015, end_year: in
                 compatibility = position_compatibility(draft_position, row.get("position", ""))
                 if compatibility != "incompatible":
                     eligible_rows.append((row, compatibility))
+                elif (row.get("position", "").strip().upper() in OFFENSIVE_POSITIONS
+                      and fantasy_position(row.get("position", "")) != fantasy_position(draft_position)):
+                    position_conflict_rows.append(row)
 
             # Deduplicate repeated records for the same CFBD player/team/season.
             unique_rows = {}
@@ -225,6 +233,31 @@ def build(data_dir: Path, output_dir: Path, start_year: int = 2015, end_year: in
                 cfbd_status = "ambiguous_multiple_cfbd_ids"
                 cfbd_candidate_count = len(school_ids)
                 cfbd_match_method = "multiple_name_school_candidates"
+            elif not school_ids and position_conflict_rows:
+                conflict_school_rows = [
+                    row for row in position_conflict_rows
+                    if canonical_school(row.get("team", "")) == draft_school_key
+                ]
+                if conflict_school_rows:
+                    conflict_ids = sorted({row["player_id"] for row in conflict_school_rows})
+                    cfbd_candidate_count = len(conflict_ids)
+                    cfbd_status = "position_conflict_review"
+                    cfbd_match_method = "same_name_school_offensive_position_conflict"
+                    review_candidate_players += 1
+                else:
+                    other_school_ids = sorted({row["player_id"] for row, _ in eligible_rows})
+                    cfbd_candidate_count = len(other_school_ids)
+                    if len(other_school_ids) == 1:
+                        cfbd_status = "different_school_review"
+                        cfbd_match_method = "same_name_compatible_position_different_school"
+                        review_candidate_players += 1
+                    elif len(other_school_ids) > 1:
+                        cfbd_status = "ambiguous_different_school_review"
+                        cfbd_match_method = "multiple_same_name_position_candidates_different_schools"
+                        review_candidate_players += 1
+                    else:
+                        cfbd_status = "unmatched"
+                        cfbd_match_method = "no_eligible_candidate"
             else:
                 other_school_ids = sorted({
                     row["player_id"] for row, _ in eligible_rows
@@ -289,9 +322,15 @@ def build(data_dir: Path, output_dir: Path, start_year: int = 2015, end_year: in
         elif draft_position in OFFENSIVE_POSITIONS:
             # Keep different-school candidates visible without assigning them
             # to the master identity record.
+            candidate_rows = eligible_rows
+            if cfbd_status == "position_conflict_review":
+                candidate_rows = [
+                    (row, "position_conflict") for row in position_conflict_rows
+                    if canonical_school(row.get("team", "")) == canonical_school(school)
+                ]
             candidate_ids = sorted({
                 row["player_id"]
-                for row, compatibility in eligible_rows
+                for row, compatibility in candidate_rows
             })
             for candidate_id in candidate_ids:
                 matches.append({
