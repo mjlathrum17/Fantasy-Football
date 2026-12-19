@@ -53,6 +53,15 @@ class NormalizeCfbdTests(unittest.TestCase):
             self.assertEqual(row["passing_yards"], "")
             self.assertEqual(row["has_receiving_stats"], "True")
 
+            manifest = json.loads((output / "normalization_manifest.json").read_text())
+            self.assertEqual(manifest["sourceRecordCountsBySeason"]["2024"], {
+                "player_season_stats": 5,
+                "player_usage": 0,
+                "rosters": 2,
+            })
+            self.assertEqual(manifest["playerSeasonRows"], 1)
+            self.assertEqual(manifest["playerTeamStintRows"], 2)
+
             with (output / "player_team_stints.csv").open() as handle:
                 stints = list(csv.DictReader(handle))
             self.assertEqual(len(stints), 2)
