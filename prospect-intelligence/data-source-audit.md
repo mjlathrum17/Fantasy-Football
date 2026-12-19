@@ -2,7 +2,7 @@
 
 **Reviewed:** 2026-12-19  
 **Target historical draft classes:** 2015–2026  
-**Status:** Source research and data-contract design only. No third-party player data has been ingested by this change.
+**Status:** Source research, schema, and local ingestion adapters implemented. No third-party player data has been ingested or committed.
 
 ## Executive recommendation
 
@@ -99,3 +99,4 @@ The JSON contract in `model/historical-prospect.schema.json` defines the first n
 ## Important boundary
 
 This project is designed around independently sourced college and NFL data. Do not import PFF data, PFF-derived grades, PFF-trained outputs, or other restricted datasets into this public repository or public product without explicit rights covering that use.
+\n\n## Implemented adapter status\n\n- `scripts/ingest_cfbd.py` fetches season player stats, player usage, and rosters using a server/local environment variable. It retries transient failures and writes raw snapshots plus checksums to the git-ignored `private-data` directory. Default seasons are 2011–2025.\n- `scripts/audit_nflverse_inputs.py` inspects local CSV headers and sample rows only after exact release/license metadata is supplied. It rejects CC BY-SA data by default.\n- `tests/test_ingestion_adapters.py` covers bearer authentication, missing-key behavior, CSV intake metadata, and default share-alike exclusion.\n- These scripts are not yet a normalized historical player database. The next phase is identity resolution and normalization after source files exist.\n
