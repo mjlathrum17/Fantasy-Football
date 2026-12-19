@@ -1,0 +1,10 @@
+{
+  "dataset": "draft_picks | combine | player_stats",
+  "release_url": "https://github.com/nflverse/nflverse-data/releases",
+  "license_url": "https://github.com/nflverse/nflverse",
+  "license": "CC-BY-4.0",
+  "attribution": "nflverse; include any upstream provider identified for this dataset",
+  "upstreamProvider": "Record the provider named in the selected dataset documentation",
+  "reviewedAt": "YYYY-MM-DD",
+  "reviewNotes": "Confirm this exact dataset/release is not FTN charting or otherwise separately licensed before changing this template."
+}
