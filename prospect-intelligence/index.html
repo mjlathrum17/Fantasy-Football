@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prospect Intelligence | Fantasy Football</title>
+  <style>
+    :root { color-scheme: dark; font-family: Inter, ui-sans-serif, system-ui, sans-serif; background:#0b1120; color:#e5edf8; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:radial-gradient(circle at 80% 0%,#1a2a45 0,transparent 34%),#0b1120; }
+    main { max-width:1180px; margin:0 auto; padding:42px 24px 64px; }
+    a { color:#9dc5ff; text-decoration:none; }
+    .topline { display:flex; justify-content:space-between; align-items:center; gap:16px; color:#91a4c1; font-size:13px; }
+    h1 { font-size:clamp(32px,5vw,48px); letter-spacing:-1.8px; margin:34px 0 8px; }
+    .sub { color:#9aabc4; max-width:720px; line-height:1.6; margin:0 0 28px; }
+    .notice { border:1px solid #344765; background:#142238; border-radius:12px; padding:14px 16px; color:#c5d5eb; font-size:13px; line-height:1.5; margin-bottom:22px; }
+    .toolbar { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:18px; }
+    input,select { background:#111c2e; color:#edf4ff; border:1px solid #344765; border-radius:9px; padding:11px 13px; font:inherit; }
+    input { flex:1; min-width:220px; }
+    .summary { display:flex; justify-content:space-between; color:#8fa2bd; font-size:13px; margin:16px 2px 10px; }
+    .table-wrap { overflow-x:auto; border:1px solid #273852; border-radius:14px; background:#101a2b; }
+    table { border-collapse:collapse; width:100%; min-width:620px; text-align:left; }
+    th,td { padding:14px 16px; border-bottom:1px solid #23334a; }
+    th { color:#8fa5c4; font-size:11px; text-transform:uppercase; letter-spacing:.09em; }
+    td { font-size:14px; }
+    tr:last-child td { border-bottom:0; }
+    .name { font-weight:650; color:#f0f5fd; }
+    .pos { display:inline-block; min-width:34px; text-align:center; padding:4px 7px; border-radius:6px; background:#20334d; color:#c9dcf8; font-size:11px; font-weight:700; }
+    .pick { font-variant-numeric:tabular-nums; font-weight:700; }
+    .muted { color:#8fa2bd; }
+    .empty { padding:30px; text-align:center; color:#9aabc4; }
+    footer { color:#71839e; font-size:12px; margin-top:20px; line-height:1.6; }
+    @media(max-width:600px){ main{padding:26px 14px 44px}.topline{align-items:flex-start} }
+  </style>
+</head>
+<body>
+<main>
+  <div class="topline"><a href="../index.html">← Main dynasty app</a><span>FOUNDATION BUILD · 2027 CLASS</span></div>
+  <h1>Prospect Intelligence</h1>
+  <p class="sub">A dedicated workspace for evaluating incoming NFL talent, tracking draft capital, comparing prospects, and connecting prospect research to dynasty decisions.</p>
+  <div class="notice"><strong>Data note:</strong> This first build displays the repository’s existing projected draft-capital list as a dated reference input. It is not a player grade, a final ranking, or a validated projection. No PFF data or PFF-derived scoring is used here.</div>
+  <div class="toolbar">
+    <input id="search" type="search" placeholder="Search prospects…" aria-label="Search prospects">
+    <select id="position" aria-label="Filter by position"><option value="ALL">All positions</option><option>QB</option><option>RB</option><option>WR</option><option>TE</option></select>
+    <select id="sort" aria-label="Sort prospects"><option value="pick">Projected draft pick</option><option value="name">Player name</option><option value="position">Position</option></select>
+  </div>
+  <div class="summary"><span id="count">Loading prospect inputs…</span><span id="updated"></span></div>
+  <div class="table-wrap"><table><thead><tr><th>Prospect</th><th>Position</th><th>Projected pick</th><th>Input date</th></tr></thead><tbody id="prospects"><tr><td colspan="4" class="empty">Loading…</td></tr></tbody></table></div>
+  <footer>Next development layers: normalized prospect profiles, sourced college production/athletic data, position-specific evaluation, transparent tiers, historical validation, and dynasty-value integration. Each metric will carry source and date metadata before it is used in a model.</footer>
+</main>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
