@@ -105,6 +105,88 @@ def position_compatibility(draft_position: str, cfbd_position: str) -> str:
     return "compatible" if fantasy_position(draft_position) == fantasy_position(cfbd) else "incompatible"
 
 
+def candidate_evidence(rows, draft_school_key: str, draft_position: str):
+    """Summarize evidence per candidate without treating it as identity verification."""
+    grouped = defaultdict(list)
+    for item in rows:
+        row = item[0] if isinstance(item, tuple) else item
+        grouped[row["player_id"]].append(row)
+
+    evidence = {}
+    for player_id, records in grouped.items():
+        unique = {
+            (r.get("season", ""), r.get("team", "")): r
+            for r in records
+        }
+        values = list(unique.values())
+        seasons = {r.get("season", "") for r in values if r.get("season", "")}
+        school_seasons = {
+            r.get("season", "") for r in values
+            if r.get("season", "") and canonical_school(r.get("team", "")) == draft_school_key
+        }
+        stats_seasons = {
+            r.get("season", "") for r in values
+            if str(r.get("has_stats_record", "")).strip().lower() in {"true", "1", "yes"}
+        }
+        usage_seasons = {
+            r.get("season", "") for r in values
+            if str(r.get("has_usage_record", "")).strip().lower() in {"true", "1", "yes"}
+        }
+        roster_seasons = {
+            r.get("season", "") for r in values
+            if str(r.get("has_roster_record", "")).strip().lower() in {"true", "1", "yes"}
+        }
+        positions = sorted({
+            (r.get("position") or "").strip().upper() or "UNKNOWN"
+            for r in values
+        })
+        compatible_seasons = {
+            r.get("season", "") for r in values
+            if r.get("season", "")
+            and position_compatibility(draft_position, r.get("position", "")) != "incompatible"
+        }
+        evidence[player_id] = {
+            "candidate_seasons": len(seasons),
+            "school_match_seasons": len(school_seasons),
+            "stats_seasons": len(stats_seasons),
+            "usage_seasons": len(usage_seasons),
+            "roster_seasons": len(roster_seasons),
+            "compatible_position_seasons": len(compatible_seasons),
+            "position_values": "|".join(positions),
+        }
+    return evidence
+
+
+def preferred_candidate(evidence):
+    """Return a uniquely strongest candidate; ties intentionally remain unresolved."""
+    if not evidence:
+        return "", "no_candidate", "No CFBD candidate records were found."
+
+    def score(item):
+        values = item[1]
+        return (
+            values["school_match_seasons"],
+            values["compatible_position_seasons"],
+            values["stats_seasons"],
+            values["usage_seasons"],
+            values["roster_seasons"],
+            values["candidate_seasons"],
+        )
+
+    ranked = sorted(evidence.items(), key=score, reverse=True)
+    if len(ranked) == 1:
+        return ranked[0][0], "single_candidate", "Only one candidate ID was found."
+    best_score = score(ranked[0])
+    tied = [item for item in ranked if score(item) == best_score]
+    if len(tied) > 1:
+        return "", "no_unique_preference", "Top candidates have identical evidence scores."
+    return (
+        ranked[0][0],
+        "preferred_by_evidence",
+        "Highest evidence score: school coverage, position compatibility, stats, usage, roster, then seasons.",
+    )
+
+
 def read_csv(path: Path):
     if not path.is_file():
         raise FileNotFoundError(f"Required local input is missing: {path}")
@@ -172,6 +254,11 @@ def build(data_dir: Path, output_dir: Path, start_year: int = 2015, end_year: in
         cfbd_candidate_count = 0
         cfbd_match_method = "not_applicable"
         eligible_rows = []
+        candidate_rows_for_evidence = []
+        cfbd_preferred_candidate_id = ""
+        cfbd_preferred_candidate_status = "no_candidate"
+        cfbd_preferred_candidate_reason = "No CFBD candidate records were found."
+        candidate_evidence_by_id = {}
 
         if draft_position in OFFENSIVE_POSITIONS:
             offensive_count += 1
@@ -275,6 +362,25 @@ def build(data_dir: Path, output_dir: Path, start_year: int = 2015, end_year: in
                     cfbd_status = "unmatched"
                     cfbd_match_method = "no_eligible_candidate"
 
+            if cfbd_id:
+                candidate_rows_for_evidence = school_rows
+            elif cfbd_status == "position_conflict_review":
+                candidate_rows_for_evidence = [
+                    (row, "position_conflict") for row in position_conflict_rows
+                    if canonical_school(row.get("team", "")) == draft_school_key
+                ]
+            else:
+                candidate_rows_for_evidence = eligible_rows
+
+            candidate_evidence_by_id = candidate_evidence(
+                candidate_rows_for_evidence, draft_school_key, draft_position
+            )
+            (
+                cfbd_preferred_candidate_id,
+                cfbd_preferred_candidate_status,
+                cfbd_preferred_candidate_reason,
+            ) = preferred_candidate(candidate_evidence_by_id)
+
         key = f"{year}:{draft.get('pick', '')}:{name}"
         master.append({
             "draft_key": key,
@@ -293,6 +399,10 @@ def build(data_dir: Path, output_dir: Path, start_year: int = 2015, end_year: in
             "cfbd_match_status": cfbd_status,
             "cfbd_match_method": cfbd_match_method,
             "cfbd_candidate_count": cfbd_candidate_count,
+            "cfbd_preferred_candidate_id": cfbd_preferred_candidate_id,
+            "cfbd_preferred_candidate_status": cfbd_preferred_candidate_status,
+            "cfbd_preferred_candidate_reason": cfbd_preferred_candidate_reason,
+            "cfbd_verified_player_id": "",
             "combine_record_count": len(combine_rows),
             "combine_match_status": combine_status,
             "nfl_stats_seasons": len(nfl_seasons),
@@ -314,10 +424,14 @@ def build(data_dir: Path, output_dir: Path, start_year: int = 2015, end_year: in
             })
 
         if cfbd_id:
+            evidence = candidate_evidence_by_id.get(cfbd_id, {})
             matches.append({
                 "draft_key": key, "source": "cfbd_player_team_stints", "source_id": cfbd_id,
                 "target_system": "cfbd_api", "target_id": cfbd_id,
                 "match_method": cfbd_match_method, "status": "candidate_requires_review",
+                **evidence,
+                "is_preferred_candidate": cfbd_preferred_candidate_id == cfbd_id,
+                "preference_status": cfbd_preferred_candidate_status,
             })
         elif draft_position in OFFENSIVE_POSITIONS:
             # Keep different-school candidates visible without assigning them
@@ -333,11 +447,15 @@ def build(data_dir: Path, output_dir: Path, start_year: int = 2015, end_year: in
                 for row, compatibility in candidate_rows
             })
             for candidate_id in candidate_ids:
+                evidence = candidate_evidence_by_id.get(candidate_id, {})
                 matches.append({
                     "draft_key": key, "source": "cfbd_player_team_stints",
                     "source_id": candidate_id, "target_system": "cfbd_api",
                     "target_id": candidate_id, "match_method": cfbd_match_method,
                     "status": "manual_review_not_linked",
+                    **evidence,
+                    "is_preferred_candidate": cfbd_preferred_candidate_id == candidate_id,
+                    "preference_status": cfbd_preferred_candidate_status,
                 })
             unmatched.append({
                 "draft_key": key, "player_name": name, "college": school,
@@ -377,6 +495,16 @@ def build(data_dir: Path, output_dir: Path, start_year: int = 2015, end_year: in
         ),
         "differentSchoolReviewPlayers": review_candidate_players,
         "cfbdIdCollisionsAcrossDraftedPlayers": collisions,
+        "playersWithPreferredCfbdCandidate": sum(
+            bool(row["cfbd_preferred_candidate_id"]) for row in master
+        ),
+        "playersWithoutUniquePreferredCfbdCandidate": sum(
+            row["cfbd_preferred_candidate_status"] == "no_unique_preference"
+            for row in master
+        ),
+        "playersWithVerifiedCfbdIdentity": sum(
+            bool(row["cfbd_verified_player_id"]) for row in master
+        ),
         "warning": (
             "CFBD links are review candidates, never verified identity links. "
             "Different-school candidates are reported for manual review and are "
@@ -402,7 +530,13 @@ def build(data_dir: Path, output_dir: Path, start_year: int = 2015, end_year: in
     write_csv("player_identity_master.csv", master, list(master[0]) if master else ["draft_key"])
     write_csv(
         "player_identity_matches.csv", matches,
-        ["draft_key", "source", "source_id", "target_system", "target_id", "match_method", "status"],
+        [
+            "draft_key", "source", "source_id", "target_system", "target_id",
+            "match_method", "status", "candidate_seasons", "school_match_seasons",
+            "compatible_position_seasons", "stats_seasons", "usage_seasons",
+            "roster_seasons", "position_values", "is_preferred_candidate",
+            "preference_status",
+        ],
     )
     write_csv(
         "player_identity_unmatched.csv", unmatched,
