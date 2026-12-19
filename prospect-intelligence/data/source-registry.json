@@ -34,7 +34,7 @@
       ],
       "attribution": "Attribution is appreciated but not required; recommended wording: Data provided by CollegeFootballData.com.",
       "integrationStatus": "approved-for-prototype-subject-to-current-terms",
-      "notes": "Coverage verified against CFBD Data Availability page last modified 2026-12-11. Ranges do not guarantee every player or field is complete. Empty responses must not be treated as zero."
+      "notes": "Coverage ranges verified against CFBD Data Availability page last modified 2026-12-11. CFBD's own NFL draft-pick endpoint has no records for 1988 or 1996; nflverse draft picks are separately sourced. Ranges do not guarantee every player or field is complete. Empty responses must not be treated as zero."
     },
     {
       "id": "nflverse_draft_picks",
@@ -45,11 +45,7 @@
       "licenseUrl": "https://github.com/nflverse/nflverse",
       "licenseStatus": "CC-BY-4.0-per-nflverse-data-license-overview; confirm release notes and upstream provider before use",
       "coverage": {
-        "draftPicks": "1980-present",
-        "knownMissingDraftYears": [
-          1988,
-          1996
-        ]
+        "draftPicks": "1980-present"
       },
       "intendedFields": [
         "draft_year",
