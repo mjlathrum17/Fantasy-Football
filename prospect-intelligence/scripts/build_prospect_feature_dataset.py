@@ -56,7 +56,7 @@ SEASON_FIELDS = [
     "cfbd_linkage_disclaimer", "season", "college_player_name",
     "college_position", "college_teams", "class_year_values",
     "height_inches", "weight_lbs", *AVAILABILITY_FIELDS,
-    *COLLEGE_METRICS, *USAGE_METRICS,
+    "rushing_stats_inferred_zero", *COLLEGE_METRICS, *USAGE_METRICS,
     "passing_completion_pct", "passing_yards_per_attempt",
     "passing_td_rate", "passing_interception_rate",
     "rushing_yards_per_attempt", "receiving_yards_per_reception",
@@ -265,6 +265,21 @@ def build(
             for field in AVAILABILITY_FIELDS + COLLEGE_METRICS + USAGE_METRICS:
                 row[field] = college.get(field, "")
 
+            # CFBD emits no rushing category record when a player-season has
+            # no recorded rushing production. For WR/TE seasons with other
+            # statistical records, represent that absence as inferred zeros;
+            # retain the source availability flag and an explicit indicator.
+            inferred_rushing_zero = (
+                str(prospect.get("fantasy_position", "")).upper() in {"WR", "TE"}
+                and str(college.get("has_stats_data", "")).lower() == "true"
+                and str(college.get("has_rushing_stats", "")).lower() == "false"
+            )
+            row["rushing_stats_inferred_zero"] = str(inferred_rushing_zero).lower()
+            if inferred_rushing_zero:
+                for field in ("rushing_attempts", "rushing_yards", "rushing_touchdowns"):
+                    if numeric(row.get(field)) is None:
+                        row[field] = "0"
+
             row["passing_completion_pct"] = safe_ratio(
                 college.get("passing_completions"), college.get("passing_attempts"), 100
             )
@@ -327,8 +342,12 @@ def build(
             "as confirmed or using them for model training."
         ),
         "missingDataPolicy": (
-            "Blank source values remain blank. Missing categories and unavailable "
-            "usage years are not converted to zero."
+            "Source values remain unchanged in normalized inputs. In prospect-season "
+            "features, WR/TE rushing attempts, yards, and touchdowns are set to "
+            "inferred zero only when has_stats_data is true and has_rushing_stats "
+            "is false; the source flag is retained and rushing_stats_inferred_zero "
+            "identifies the inference. Seasons without any stats record remain blank. "
+            "Other missing categories and unavailable usage years remain blank."
         ),
         "combinePolicy": (
             "Combine features are populated only when exactly one record matches "
