@@ -250,14 +250,24 @@ def build(index_path: Path, stats_paths: list[Path], output_dir: Path,
                            if number(r.get("nfl_position_ppr_rank")) is not None
                            and number(r.get("nfl_position_ppr_rank")) <= POSITION_FINISH_THRESHOLD[position]]
             prefix = f"nfl_first_{window}_seasons"
+            evaluable = complete and bool(gsis)
             out[f"{prefix}_complete"] = int(complete)
-            out[f"{prefix}_ppr_points"] = career_sum_window(window_rows, "fantasy_points_ppr") if complete and rows else ""
-            out[f"{prefix}_standard_points"] = career_sum_window(window_rows, "fantasy_points") if complete and rows else ""
-            out[f"{prefix}_games"] = career_sum_window(window_rows, "games") if complete and rows else ""
-            out[f"{prefix}_seasons_with_stats"] = len(window_rows) if complete and rows else ""
-            out[f"{prefix}_best_ppr_position_rank"] = min((rank for _, rank in window_hits), default="") if complete and rows else ""
-            out[f"{prefix}_position_hit"] = int(bool(window_hits)) if complete and rows else ""
-            out[f"{prefix}_position_hit_seasons"] = len(window_hits) if complete and rows else ""
+            out[f"{prefix}_evaluable"] = int(evaluable)
+            if evaluable:
+                # A resolved prospect with no NFL stat rows in a fully observed
+                # window receives zero production and a fantasy-hit miss.
+                # Prospects without a GSIS ID remain unresolved (blank).
+                out[f"{prefix}_ppr_points"] = career_sum_window(window_rows, "fantasy_points_ppr") if window_rows else "0"
+                out[f"{prefix}_standard_points"] = career_sum_window(window_rows, "fantasy_points") if window_rows else "0"
+                out[f"{prefix}_games"] = career_sum_window(window_rows, "games") if window_rows else "0"
+                out[f"{prefix}_seasons_with_stats"] = len(window_rows)
+                out[f"{prefix}_best_ppr_position_rank"] = min((rank for _, rank in window_hits), default="")
+                out[f"{prefix}_position_hit"] = int(bool(window_hits))
+                out[f"{prefix}_position_hit_seasons"] = len(window_hits)
+            else:
+                for suffix in ("ppr_points", "standard_points", "games", "seasons_with_stats",
+                               "best_ppr_position_rank", "position_hit", "position_hit_seasons"):
+                    out[f"{prefix}_{suffix}"] = ""
         for field in ADDITIVE_STATS:
             out[f"nfl_career_{field}"] = career_sum(field)
         career_output.append(out)
@@ -283,7 +293,7 @@ def build(index_path: Path, stats_paths: list[Path], output_dir: Path,
         "nfl_positional_fantasy_hit", "nfl_positional_fantasy_hit_seasons",
         "nfl_first_positional_fantasy_hit_season", "nfl_years_to_first_positional_fantasy_hit",
         *[f"nfl_first_{window}_seasons_{suffix}" for window in (3, 5) for suffix in (
-            "complete", "ppr_points", "standard_points", "games", "seasons_with_stats",
+            "complete", "evaluable", "ppr_points", "standard_points", "games", "seasons_with_stats",
             "best_ppr_position_rank", "position_hit", "position_hit_seasons")],
         *[f"nfl_career_{field}" for field in ADDITIVE_STATS],
     ]
@@ -308,7 +318,7 @@ def build(index_path: Path, stats_paths: list[Path], output_dir: Path,
         "identityPolicy": "Exact nfl_gsis_id to nflverse player_id match only; no name fallback.",
         "teamAggregationPolicy": "Additive player-team rows summed to one player-season; team names and source row count retained.",
         "positionRankPolicy": "Seasonal PPR ranks use all NFL players with games at the same fantasy position, not only drafted prospects; FB is grouped with RB; ties share competition rank.",
-        "windowPolicy": "First three/five NFL seasons mean draft year through draft year +2/+4. Window labels are populated only when the full calendar window is observable through the configured cutoff and the prospect has at least one matched NFL stats season.",
+        "windowPolicy": "First three/five NFL seasons mean draft year through draft year +2/+4. Complete means the calendar window is observable through the configured cutoff. Evaluable additionally requires a GSIS ID; resolved prospects with no stat rows in a complete window receive zero production and a miss, while prospects without a GSIS ID remain blank/unresolved.",
         "seasonPolicy": "Regular season only; seasons before draft year excluded; observation cutoff explicit.",
         "missingnessPolicy": "No matching row is not asserted to be a verified zero-stat NFL career.",
         "limitations": [
