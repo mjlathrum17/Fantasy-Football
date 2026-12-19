@@ -201,7 +201,13 @@ def read_csv(path: Path):
         return list(csv.DictReader(f))
 
 
-def build(data_dir: Path, output_dir: Path, start_year: int = 2015, end_year: int = 2025):
+def build(
+    data_dir: Path,
+    output_dir: Path,
+    start_year: int = 2015,
+    end_year: int = 2025,
+    identity_overrides_path: Path | None = None,
+):
     drafts = [
         r for r in read_csv(data_dir / "draft_picks.csv")
         if r.get("season", "").isdigit() and start_year <= int(r["season"]) <= end_year
@@ -211,6 +217,17 @@ def build(data_dir: Path, output_dir: Path, start_year: int = 2015, end_year: in
     for path in sorted(data_dir.glob("stats_player_reg_*.csv")):
         nfl_rows.extend(read_csv(path))
     stints = read_csv(data_dir.parent / "normalized" / "player_team_stints.csv")
+    if identity_overrides_path is None:
+        identity_overrides_path = (
+            Path(__file__).resolve().parents[1]
+            / "identity"
+            / "cfbd_identity_overrides.csv"
+        )
+    overrides = {
+        row["draft_key"]: row
+        for row in read_csv(identity_overrides_path)
+        if row.get("draft_key")
+    } if identity_overrides_path.is_file() else {}
 
     # NFL regular-season statistics use GSIS IDs; keep presence/seasons separate
     # from college identity matching.
@@ -389,6 +406,52 @@ def build(data_dir: Path, output_dir: Path, start_year: int = 2015, end_year: in
             ) = preferred_candidate(candidate_evidence_by_id)
 
         key = f"{year}:{draft.get('pick', '')}:{name}"
+        linked_cfbd_ids = [cfbd_id] if cfbd_id else []
+        override = overrides.get(key)
+        if override:
+            override_ids = [
+                value.strip()
+                for value in (override.get("cfbd_player_ids") or "").split("|")
+                if value.strip()
+            ]
+            if not override_ids or len(set(override_ids)) != len(override_ids):
+                raise ValueError(f"Invalid CFBD identity override IDs for {key}")
+            eligible_override_ids = {
+                row["player_id"] for row in stints
+                if row.get("player_id") in set(override_ids)
+                and row.get("season", "").isdigit()
+                and year - 4 <= int(row["season"]) < year
+            }
+            missing_ids = sorted(set(override_ids) - eligible_override_ids)
+            if missing_ids:
+                raise ValueError(
+                    f"CFBD identity override IDs missing eligible season rows for {key}: "
+                    + ", ".join(missing_ids)
+                )
+            linked_cfbd_ids = override_ids
+            cfbd_id = override_ids[0]
+            cfbd_status = "manual_identity_override_requires_review"
+            cfbd_match_method = "audited_manual_multi_id_identity_override"
+            cfbd_candidate_count = len(override_ids)
+            cfbd_preferred_candidate_id = cfbd_id
+            cfbd_preferred_candidate_status = "manual_override_primary_candidate"
+            cfbd_preferred_candidate_reason = (
+                override.get("evidence", "").strip()
+                or "Explicitly reviewed source-ID reconciliation; still requires independent verification."
+            )
+            override_rows = [
+                (row, position_compatibility(draft_position, row.get("position", "")))
+                for row in stints
+                if row.get("player_id") in set(override_ids)
+                and row.get("season", "").isdigit()
+                and year - 4 <= int(row["season"]) < year
+            ]
+            candidate_evidence_by_id = candidate_evidence(
+                override_rows, canonical_school(school), draft_position
+            )
+            for override_id in override_ids:
+                cfbd_id_to_draft[override_id].add(key)
+
         master.append({
             "draft_key": key,
             "player_name": name,
@@ -403,6 +466,10 @@ def build(data_dir: Path, output_dir: Path, start_year: int = 2015, end_year: in
             "nfl_pfr_id": pfr,
             "nflverse_cfb_slug": cfb_slug,
             "cfbd_player_id": cfbd_id,
+            "cfbd_linked_player_ids": "|".join(linked_cfbd_ids),
+            "cfbd_identity_override_status": (
+                "manual_review_required" if override else ""
+            ),
             "cfbd_match_status": cfbd_status,
             "cfbd_match_method": cfbd_match_method,
             "cfbd_candidate_count": cfbd_candidate_count,
@@ -430,16 +497,21 @@ def build(data_dir: Path, output_dir: Path, start_year: int = 2015, end_year: in
                 "match_method": "slug_alias_only_not_cfbd_api_id", "status": "source_alias",
             })
 
-        if cfbd_id:
-            evidence = candidate_evidence_by_id.get(cfbd_id, {})
-            matches.append({
-                "draft_key": key, "source": "cfbd_player_team_stints", "source_id": cfbd_id,
-                "target_system": "cfbd_api", "target_id": cfbd_id,
-                "match_method": cfbd_match_method, "status": "candidate_requires_review",
-                **evidence,
-                "is_preferred_candidate": cfbd_preferred_candidate_id == cfbd_id,
-                "preference_status": cfbd_preferred_candidate_status,
-            })
+        if linked_cfbd_ids:
+            for linked_id in linked_cfbd_ids:
+                evidence = candidate_evidence_by_id.get(linked_id, {})
+                matches.append({
+                    "draft_key": key, "source": "cfbd_player_team_stints",
+                    "source_id": linked_id, "target_system": "cfbd_api",
+                    "target_id": linked_id, "match_method": cfbd_match_method,
+                    "status": (
+                        "manual_override_requires_review" if override
+                        else "candidate_requires_review"
+                    ),
+                    **evidence,
+                    "is_preferred_candidate": cfbd_preferred_candidate_id == linked_id,
+                    "preference_status": cfbd_preferred_candidate_status,
+                })
         elif draft_position in OFFENSIVE_POSITIONS:
             # Keep different-school candidates visible without assigning them
             # to the master identity record.
@@ -511,6 +583,10 @@ def build(data_dir: Path, output_dir: Path, start_year: int = 2015, end_year: in
         ),
         "playersWithVerifiedCfbdIdentity": sum(
             bool(row["cfbd_verified_player_id"]) for row in master
+        ),
+        "playersWithManualIdentityOverrides": sum(
+            row.get("cfbd_identity_override_status") == "manual_review_required"
+            for row in master
         ),
         "warning": (
             "CFBD links are review candidates, never verified identity links. "

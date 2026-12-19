@@ -60,17 +60,27 @@ calculated in this phase.
 
 ## Identity and data-quality rules
 
-**No CFBD identity is verified yet.** The current crosswalk's
-`cfbd_player_id` is a unique name/school candidate pointer, not proof that the
-CFBD record belongs to the drafted NFL player. Every resulting college season
-row is explicitly marked as unverified and requires review.
+**No CFBD identity is verified yet.** The crosswalk's
+`cfbd_player_id` is normally a unique name/school candidate pointer, or the
+primary ID from an explicitly documented multi-ID override. Neither is proof
+that the CFBD record belongs to the drafted NFL player. Every resulting college
+season row is explicitly marked as unverified and requires review.
 
-The builder intentionally does **not** join on
-`cfbd_preferred_candidate_id`. Evidence-ranked preferences for ambiguous
-players remain metadata only. Ambiguous, position-conflict, different-school,
-and unmatched prospects remain in the prospect index but do not receive
-college-season rows unless the crosswalk's unique candidate pointer is present.
-Do not treat candidate-linked rows as verified training examples.
+The builder never uses `cfbd_preferred_candidate_id` as an implicit join
+key. A separate, tracked, auditable override manifest at
+`prospect-intelligence/identity/cfbd_identity_overrides.csv` can explicitly
+reconcile multiple CFBD API IDs for one drafted player. Each override records
+the draft key, ordered source IDs, supporting evidence, and a
+`manual_review_required` status. These links remain unverified and must not be
+treated as confirmed training identities.
+
+When multiple IDs are listed, the first is the primary source ID. For each
+prospect-season, the builder selects one source row (preferring available stats,
+then usage, then roster data, with manifest order breaking ties) so the same
+season is never counted twice. The season output records both the linked ID set
+and the source ID selected for that season. Prospects without a unique
+name/school candidate or explicit override remain in the index without
+college-season rows.
 
 The crosswalk's NFL fantasy position is retained separately from CFBD's college
 position. The model cohort is limited to QB/RB/WR/TE, with FB mapped to RB for
@@ -96,9 +106,50 @@ and explicit linkage/missingness policies.
 
 ## Current limitations / next phase
 
-1. Review and independently verify CFBD identities before model training.
+1. Independently verify manual CFBD ID reconciliations and other candidate identities before model training.
 2. Add recruiting data only after its source, schema, and licensing are audited.
 3. Build prospect-level career/development aggregates from the season table.
 4. Add NFL outcomes using the GSIS identity mapping and pinned regular-season
    nflverse files; keep labels separate from pre-draft features.
 5. Evaluate with draft-year temporal splits and leakage checks.
+
+
+## Prospect-level career features
+
+After building the prospect index and season table, run:
+
+```bash
+python3 prospect-intelligence/scripts/build_prospect_career_features.py
+```
+
+This creates two additional local, git-ignored outputs:
+
+- `private-data/features/prospect_career_features.csv`
+- `private-data/features/prospect_career_feature_audit.json`
+
+The career file has exactly one row per prospect in the index, including prospects
+with no linked college seasons. It carries forward draft/identity metadata and
+combine measurements, then adds career totals, final-season values, peak-season
+values and seasons, counts of populated seasons, and latest-versus-previous
+observed production changes. It also includes latest available college roster
+height/weight.
+
+Career rates are recalculated from career numerators and denominators (for
+example, total passing completions divided by total passing attempts). Season
+rates are never averaged to create career rates. Counting statistics sum only
+nonblank source values; an all-blank career metric remains blank, while an
+explicit source zero remains zero. Peak values use the maximum observed value;
+ties resolve to the earliest season. Development comparisons use the latest
+two nonblank observations and include the season gap.
+
+Usage features are summarized as average, maximum, and latest-season available
+values; they are never summed. Position-specific core metrics follow the
+fantasy position (QB, RB, WR, TE), so fullbacks already mapped to RB use the RB
+feature set. A position-total yardage/TD summary combines the relevant passing
+and rushing totals for QBs, and rushing and receiving totals for RB/WR/TE.
+
+The builder validates unique prospect keys and prospect-season keys, rejects
+unknown prospects and seasons outside the pre-draft four-season window, and
+does not read NFL outcome data. CFBD candidate links remain unverified and are
+clearly marked; this output is not ready to treat as verified model training
+data until identities are independently reviewed.

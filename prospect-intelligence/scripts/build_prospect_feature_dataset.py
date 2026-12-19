@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Build private, auditable college feature datasets for offensive NFL prospects.
 
-Only the crosswalk's unique school/name candidate pointer (cfbd_player_id) is
-used to attach college seasons. Preferred candidates are retained as metadata
-but never used as joins. Every attached CFBD identity remains review-only.
+The crosswalk's CFBD identity pointer and any explicitly audited multi-ID
+overrides are used to attach college seasons. Preferred candidates are never
+implicit join keys. Every attached CFBD identity remains review-only.
 Raw and normalized player-level data stay local and git-ignored.
 """
 from __future__ import annotations
@@ -38,7 +38,8 @@ COMBINE_SOURCE_FIELDS = [
 PROSPECT_FIELDS = [
     "draft_key", "player_name", "position", "fantasy_position", "draft_year",
     "draft_round", "overall_pick", "draft_team", "college", "nfl_gsis_id",
-    "nfl_pfr_id", "nflverse_cfb_slug", "cfbd_player_id", "cfbd_match_status",
+    "nfl_pfr_id", "nflverse_cfb_slug", "cfbd_player_id",
+    "cfbd_linked_player_ids", "cfbd_identity_override_status", "cfbd_match_status",
     "cfbd_match_method", "cfbd_candidate_count",
     "cfbd_preferred_candidate_id", "cfbd_preferred_candidate_status",
     "cfbd_preferred_candidate_reason", "cfbd_verified_player_id",
@@ -49,7 +50,8 @@ PROSPECT_FIELDS = [
 SEASON_FIELDS = [
     "draft_key", "player_name", "fantasy_position", "draft_year",
     "draft_round", "overall_pick", "college", "cfbd_player_id",
-    "cfbd_match_status", "cfbd_match_method",
+    "cfbd_linked_player_ids", "cfbd_source_player_id",
+    "cfbd_identity_override_status", "cfbd_match_status", "cfbd_match_method",
     "cfbd_preferred_candidate_id", "cfbd_preferred_candidate_status",
     "cfbd_linkage_disclaimer", "season", "college_player_name",
     "college_position", "college_teams", "class_year_values",
@@ -142,11 +144,12 @@ def build(
 
     prospect_index: list[dict[str, Any]] = []
     season_output: list[dict[str, Any]] = []
-    college_by_id_season = {
-        ((row.get("player_id") or "").strip(), (row.get("season") or "").strip()): row
-        for row in college_rows
-        if (row.get("player_id") or "").strip() and (row.get("season") or "").isdigit()
-    }
+    college_by_id_season = defaultdict(list)
+    for source_row in college_rows:
+        source_id = (source_row.get("player_id") or "").strip()
+        source_season = (source_row.get("season") or "").strip()
+        if source_id and source_season.isdigit():
+            college_by_id_season[(source_id, source_season)].append(source_row)
     linked_prospect_count = 0
     unlinked_statuses = Counter()
     combine_statuses = Counter()
@@ -178,6 +181,13 @@ def build(
         combine_statuses[combine_status] += 1
 
         cfbd_id = (prospect.get("cfbd_player_id") or "").strip()
+        linked_cfbd_ids = [
+            value.strip()
+            for value in (prospect.get("cfbd_linked_player_ids") or cfbd_id).split("|")
+            if value.strip()
+        ]
+        if cfbd_id and cfbd_id not in linked_cfbd_ids:
+            linked_cfbd_ids.insert(0, cfbd_id)
         feature_link_status = (
             "candidate_linked_requires_review" if cfbd_id
             else "no_unique_school_candidate_not_linked"
@@ -203,10 +213,28 @@ def build(
         if not cfbd_id:
             continue
 
+        duplicate_source_seasons_resolved = 0
         for season in range(max(2011, draft_year - 4), draft_year):
-            college = college_by_id_season.get((cfbd_id, str(season)))
-            if college is None:
+            candidates = []
+            for source_rank, source_id in enumerate(linked_cfbd_ids):
+                candidates.extend(
+                    (source_rank, source_id, source_row)
+                    for source_row in college_by_id_season.get((source_id, str(season)), [])
+                )
+            if not candidates:
                 continue
+            candidates.sort(
+                key=lambda item: (
+                    str(item[2].get("has_stats_data", "")).lower() == "true",
+                    str(item[2].get("has_usage_data", "")).lower() == "true",
+                    str(item[2].get("has_roster_data", "")).lower() == "true",
+                    -item[0],
+                ),
+                reverse=True,
+            )
+            _, selected_source_id, college = candidates[0]
+            if len(candidates) > 1:
+                duplicate_source_seasons_resolved += 1
             row: dict[str, Any] = {
                 "draft_key": prospect.get("draft_key", ""),
                 "player_name": prospect.get("player_name", ""),
@@ -216,6 +244,9 @@ def build(
                 "overall_pick": prospect.get("overall_pick", ""),
                 "college": prospect.get("college", ""),
                 "cfbd_player_id": cfbd_id,
+                "cfbd_linked_player_ids": "|".join(linked_cfbd_ids),
+                "cfbd_source_player_id": selected_source_id,
+                "cfbd_identity_override_status": prospect.get("cfbd_identity_override_status", ""),
                 "cfbd_match_status": prospect.get("cfbd_match_status", ""),
                 "cfbd_match_method": prospect.get("cfbd_match_method", ""),
                 "cfbd_preferred_candidate_id": prospect.get("cfbd_preferred_candidate_id", ""),
@@ -272,8 +303,12 @@ def build(
     audit = {
         "draftClassRange": [start_year, end_year],
         "offensiveProspects": len(prospect_index),
-        "prospectsWithUniqueSchoolCandidatePointer": linked_prospect_count,
-        "prospectsWithoutUniqueSchoolCandidatePointer": len(prospect_index) - linked_prospect_count,
+        "prospectsWithCfbdIdentityPointer": linked_prospect_count,
+        "prospectsWithoutCfbdIdentityPointer": len(prospect_index) - linked_prospect_count,
+        "prospectsWithMultiIdIdentityOverrides": sum(
+            len([v for v in (p.get("cfbd_linked_player_ids") or "").split("|") if v]) > 1
+            for p in prospects
+        ),
         "unlinkedProspectStatuses": dict(sorted(unlinked_statuses.items())),
         "combineFeatureStatuses": dict(sorted(combine_statuses.items())),
         "prospectSeasonFeatureRows": len(season_output),
@@ -281,8 +316,10 @@ def build(
         "seasonFeatureRowsByDraftYear": dict(sorted(season_rows_by_draft_year.items())),
         "collegeSeasonWindow": "draft_year - 4 through draft_year - 1",
         "collegeJoinPolicy": (
-            "Only player_identity_master.cfbd_player_id is used. "
-            "cfbd_preferred_candidate_id is metadata only and is never joined."
+            "Use cfbd_linked_player_ids when present; otherwise use cfbd_player_id. "
+            "For multiple source IDs, select one record per prospect-season by "
+            "stats, usage, roster availability, then manifest ID priority. "
+            "cfbd_preferred_candidate_id is never an implicit join key."
         ),
         "identityWarning": (
             "All CFBD links are unverified candidates. Unique name/school matching "
