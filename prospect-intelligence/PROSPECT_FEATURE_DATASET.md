@@ -60,10 +60,11 @@ calculated in this phase.
 
 ## Identity and data-quality rules
 
-**No CFBD identity is verified yet.** The current crosswalk's
-`cfbd_player_id` is a unique name/school candidate pointer, not proof that the
-CFBD record belongs to the drafted NFL player. Every resulting college season
-row is explicitly marked as unverified and requires review.
+**No CFBD identity is verified yet.** The crosswalk's
+`cfbd_player_id` is normally a unique name/school candidate pointer, or the
+primary ID from an explicitly documented multi-ID override. Neither is proof
+that the CFBD record belongs to the drafted NFL player. Every resulting college
+season row is explicitly marked as unverified and requires review.
 
 The builder never uses `cfbd_preferred_candidate_id` as an implicit join
 key. A separate, tracked, auditable override manifest at
