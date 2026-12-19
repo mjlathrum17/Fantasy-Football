@@ -22,6 +22,8 @@ INDEX_FIELDS = [
     "draft_round", "overall_pick", "draft_team", "college", "nfl_gsis_id", "nfl_pfr_id",
 ]
 PRODUCTIVE_PPR_THRESHOLD = {"QB": 200.0, "RB": 150.0, "WR": 150.0, "TE": 150.0}
+POSITION_FINISH_THRESHOLD = {"QB": 12, "RB": 24, "WR": 24, "TE": 12}
+FANTASY_POSITION_MAP = {"QB": "QB", "RB": "RB", "FB": "RB", "WR": "WR", "TE": "TE"}
 
 
 def read_csv(path: Path) -> list[dict[str, str]]:
@@ -99,6 +101,7 @@ def build(index_path: Path, stats_paths: list[Path], output_dir: Path,
     required = {"player_id", "season", "season_type", "games",
                 "fantasy_points", "fantasy_points_ppr"}
     player_seasons: dict[tuple[str, int], list[dict[str, str]]] = defaultdict(list)
+    all_player_seasons: dict[tuple[str, int], list[dict[str, str]]] = defaultdict(list)
     source_files, source_row_count = [], 0
     ignored_non_regular = ignored_after_cutoff = 0
     min_season = None
@@ -125,12 +128,36 @@ def build(index_path: Path, stats_paths: list[Path], output_dir: Path,
                 ignored_after_cutoff += 1
                 continue
             min_season = season if min_season is None else min(min_season, season)
+            all_player_seasons[(player_id, season)].append(row)
             if player_id not in gsis_to_prospect:
                 continue
             prospect = prospect_by_key[gsis_to_prospect[player_id]]
             if season < int(prospect["draft_year"]):
                 continue
             player_seasons[(player_id, season)].append(row)
+
+    # Rank all NFL players at each fantasy position, not just drafted prospects.
+    position_rank_lookup: dict[tuple[str, int], tuple[int, int]] = {}
+    ranked_by_season_position: dict[tuple[int, str], list[tuple[str, float]]] = defaultdict(list)
+    for (player_id, season), rows in all_player_seasons.items():
+        positions = {FANTASY_POSITION_MAP.get((r.get("position") or "").strip().upper()) for r in rows}
+        positions.discard(None)
+        if len(positions) != 1:
+            continue
+        position = next(iter(positions))
+        points = sum_values(rows, "fantasy_points_ppr")
+        games_played = sum_values(rows, "games")
+        if points is None or not games_played:
+            continue
+        ranked_by_season_position[(season, position)].append((player_id, points))
+    for (season, position), players in ranked_by_season_position.items():
+        players.sort(key=lambda item: item[1], reverse=True)
+        previous_points = None
+        previous_rank = 0
+        for index, (player_id, points) in enumerate(players, start=1):
+            rank = previous_rank if points == previous_points else index
+            position_rank_lookup[(player_id, season)] = (rank, len(players))
+            previous_points, previous_rank = points, rank
 
     season_output: list[dict[str, Any]] = []
     season_rows_by_key: dict[str, list[dict[str, Any]]] = defaultdict(list)
@@ -147,6 +174,12 @@ def build(index_path: Path, stats_paths: list[Path], output_dir: Path,
         }
         for field in ADDITIVE_STATS + ["fantasy_points", "fantasy_points_ppr"]:
             out[field] = fmt(sum_values(rows, field))
+        rank_info = position_rank_lookup.get((gsis, season))
+        finish_threshold = POSITION_FINISH_THRESHOLD[prospect["fantasy_position"].upper()]
+        out["nfl_position_ppr_rank"] = rank_info[0] if rank_info else ""
+        out["nfl_position_ppr_player_count"] = rank_info[1] if rank_info else ""
+        out["nfl_position_finish_threshold"] = finish_threshold
+        out["nfl_positional_fantasy_hit"] = int(rank_info[0] <= finish_threshold) if rank_info else ""
         season_output.append(out)
         season_rows_by_key[key].append(out)
 
@@ -168,9 +201,16 @@ def build(index_path: Path, stats_paths: list[Path], output_dir: Path,
         peak_ppr = max(ppr, key=lambda x: (x[1], -x[0])) if ppr else None
         peak_standard = max(standard, key=lambda x: (x[1], -x[0])) if standard else None
         productive = [(year, points) for year, points in ppr if points >= threshold]
+        ranked_rows = [(int(r["season"]), number(r.get("nfl_position_ppr_rank")))
+                       for r in rows if number(r.get("nfl_position_ppr_rank")) is not None]
+        hits = [(year, rank) for year, rank in ranked_rows
+                if rank <= POSITION_FINISH_THRESHOLD[position]]
 
         def career_sum(field: str) -> str:
             return fmt(sum_values(rows, field))
+
+        def career_sum_window(window_rows: list[dict[str, Any]], field: str) -> str:
+            return fmt(sum_values(window_rows, field))
 
         games = career_sum("games")
         out: dict[str, Any] = {field: prospect.get(field, "") for field in INDEX_FIELDS}
@@ -193,6 +233,31 @@ def build(index_path: Path, stats_paths: list[Path], output_dir: Path,
             "nfl_first_productive_season": productive[0][0] if productive else "",
             "nfl_years_to_first_productive_season": productive[0][0] - int(prospect["draft_year"]) if productive else "",
         })
+        out.update({
+            "nfl_position_finish_threshold": POSITION_FINISH_THRESHOLD[position],
+            "nfl_best_position_ppr_rank": min((rank for _, rank in ranked_rows), default=""),
+            "nfl_positional_fantasy_hit": int(bool(hits)) if rows else "",
+            "nfl_positional_fantasy_hit_seasons": len(hits),
+            "nfl_first_positional_fantasy_hit_season": hits[0][0] if hits else "",
+            "nfl_years_to_first_positional_fantasy_hit": hits[0][0] - int(prospect["draft_year"]) if hits else "",
+        })
+        for window in (3, 5):
+            window_end = int(prospect["draft_year"]) + window - 1
+            complete = through_year >= window_end
+            window_rows = [r for r in rows if int(r["season"]) <= window_end]
+            window_hits = [(int(r["season"]), number(r.get("nfl_position_ppr_rank")))
+                           for r in window_rows
+                           if number(r.get("nfl_position_ppr_rank")) is not None
+                           and number(r.get("nfl_position_ppr_rank")) <= POSITION_FINISH_THRESHOLD[position]]
+            prefix = f"nfl_first_{window}_seasons"
+            out[f"{prefix}_complete"] = int(complete)
+            out[f"{prefix}_ppr_points"] = career_sum_window(window_rows, "fantasy_points_ppr") if complete and rows else ""
+            out[f"{prefix}_standard_points"] = career_sum_window(window_rows, "fantasy_points") if complete and rows else ""
+            out[f"{prefix}_games"] = career_sum_window(window_rows, "games") if complete and rows else ""
+            out[f"{prefix}_seasons_with_stats"] = len(window_rows) if complete and rows else ""
+            out[f"{prefix}_best_ppr_position_rank"] = min((rank for _, rank in window_hits), default="") if complete and rows else ""
+            out[f"{prefix}_position_hit"] = int(bool(window_hits)) if complete and rows else ""
+            out[f"{prefix}_position_hit_seasons"] = len(window_hits) if complete and rows else ""
         for field in ADDITIVE_STATS:
             out[f"nfl_career_{field}"] = career_sum(field)
         career_output.append(out)
@@ -212,6 +277,12 @@ def build(index_path: Path, stats_paths: list[Path], output_dir: Path,
         "nfl_peak_fantasy_points_ppr", "nfl_peak_fantasy_points_ppr_season",
         "nfl_productive_season_ppr_threshold", "nfl_productive_seasons_count",
         "nfl_first_productive_season", "nfl_years_to_first_productive_season",
+        "nfl_position_finish_threshold", "nfl_best_position_ppr_rank",
+        "nfl_positional_fantasy_hit", "nfl_positional_fantasy_hit_seasons",
+        "nfl_first_positional_fantasy_hit_season", "nfl_years_to_first_positional_fantasy_hit",
+        *[f"nfl_first_{window}_seasons_{suffix}" for window in (3, 5) for suffix in (
+            "complete", "ppr_points", "standard_points", "games", "seasons_with_stats",
+            "best_ppr_position_rank", "position_hit", "position_hit_seasons")],
         *[f"nfl_career_{field}" for field in ADDITIVE_STATS],
     ]
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -229,9 +300,13 @@ def build(index_path: Path, stats_paths: list[Path], output_dir: Path,
         "fantasyScoringFields": {
             "standard": "nflverse fantasy_points", "ppr": "nflverse fantasy_points_ppr",
             "productiveSeasonThresholdsPpr": PRODUCTIVE_PPR_THRESHOLD,
+            "positionFinishThresholds": POSITION_FINISH_THRESHOLD,
+            "positionRanks": "PPR rank among all nflverse players at the same fantasy position; FB grouped with RB; ties share competition rank.",
         },
         "identityPolicy": "Exact nfl_gsis_id to nflverse player_id match only; no name fallback.",
         "teamAggregationPolicy": "Additive player-team rows summed to one player-season; team names and source row count retained.",
+        "positionRankPolicy": "Seasonal PPR ranks use all NFL players with games at the same fantasy position, not only drafted prospects; FB is grouped with RB; ties share competition rank.",
+        "windowPolicy": "First three/five NFL seasons mean draft year through draft year +2/+4. Window labels are populated only when the full calendar window is observable through the configured cutoff and the prospect has at least one matched NFL stats season.",
         "seasonPolicy": "Regular season only; seasons before draft year excluded; observation cutoff explicit.",
         "missingnessPolicy": "No matching row is not asserted to be a verified zero-stat NFL career.",
         "limitations": [
