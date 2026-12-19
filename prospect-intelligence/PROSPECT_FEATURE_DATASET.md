@@ -102,3 +102,44 @@ and explicit linkage/missingness policies.
 4. Add NFL outcomes using the GSIS identity mapping and pinned regular-season
    nflverse files; keep labels separate from pre-draft features.
 5. Evaluate with draft-year temporal splits and leakage checks.
+
+
+## Prospect-level career features
+
+After building the prospect index and season table, run:
+
+```bash
+python3 prospect-intelligence/scripts/build_prospect_career_features.py
+```
+
+This creates two additional local, git-ignored outputs:
+
+- `private-data/features/prospect_career_features.csv`
+- `private-data/features/prospect_career_feature_audit.json`
+
+The career file has exactly one row per prospect in the index, including prospects
+with no linked college seasons. It carries forward draft/identity metadata and
+combine measurements, then adds career totals, final-season values, peak-season
+values and seasons, counts of populated seasons, and latest-versus-previous
+observed production changes. It also includes latest available college roster
+height/weight.
+
+Career rates are recalculated from career numerators and denominators (for
+example, total passing completions divided by total passing attempts). Season
+rates are never averaged to create career rates. Counting statistics sum only
+nonblank source values; an all-blank career metric remains blank, while an
+explicit source zero remains zero. Peak values use the maximum observed value;
+ties resolve to the earliest season. Development comparisons use the latest
+two nonblank observations and include the season gap.
+
+Usage features are summarized as average, maximum, and latest-season available
+values; they are never summed. Position-specific core metrics follow the
+fantasy position (QB, RB, WR, TE), so fullbacks already mapped to RB use the RB
+feature set. A position-total yardage/TD summary combines the relevant passing
+and rushing totals for QBs, and rushing and receiving totals for RB/WR/TE.
+
+The builder validates unique prospect keys and prospect-season keys, rejects
+unknown prospects and seasons outside the pre-draft four-season window, and
+does not read NFL outcome data. CFBD candidate links remain unverified and are
+clearly marked; this output is not ready to treat as verified model training
+data until identities are independently reviewed.
