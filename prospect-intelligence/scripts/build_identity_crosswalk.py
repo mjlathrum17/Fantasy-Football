@@ -246,12 +246,16 @@ def build(
     # Index all CFBD stints by normalized name and season. School and position
     # evidence are evaluated separately so transfer candidates can be surfaced
     # for manual review without being silently accepted.
-    cfbd_by_name = defaultdict(list)
+    cfbd_by_name = defaultdict(set)
+    cfbd_by_id = defaultdict(list)
     for row in stints:
         name = norm_name(row.get("player_name", ""))
         season = row.get("season", "")
-        if name and season.isdigit() and (row.get("player_id") or "").strip():
-            cfbd_by_name[name].append(row)
+        player_id = (row.get("player_id") or "").strip()
+        if player_id and season.isdigit():
+            cfbd_by_id[player_id].append(row)
+            if name:
+                cfbd_by_name[name].add(player_id)
 
     master, matches, unmatched = [], [], []
     cfbd_id_to_draft = defaultdict(set)
@@ -288,16 +292,33 @@ def build(
             offensive_count += 1
             eligible_rows = []
             position_conflict_rows = []
-            for row in cfbd_by_name.get(norm_name(name), []):
-                season = row.get("season", "")
-                if not season.isdigit() or not (year - 4 <= int(season) < year):
-                    continue
-                compatibility = position_compatibility(draft_position, row.get("position", ""))
-                if compatibility != "incompatible":
-                    eligible_rows.append((row, compatibility))
-                elif (row.get("position", "").strip().upper() in OFFENSIVE_POSITIONS
-                      and fantasy_position(row.get("position", "")) != fantasy_position(draft_position)):
-                    position_conflict_rows.append(row)
+
+            # nflverse's CFB slug can preserve a commonly used name that differs
+            # from the draft/PFR display name (for example, Mitch vs Mitchell
+            # Trubisky). Use both independently sourced name keys to discover
+            # candidate CFBD IDs, then evaluate every pre-draft stint for those
+            # IDs. This avoids dropping a player's statistical seasons merely
+            # because CFBD changed the display name between seasons.
+            name_keys = {norm_name(name)}
+            slug_name = re.sub(r"-\\d+$", "", (cfb_slug or "").strip().lower())
+            slug_key = norm_name(slug_name.replace("-", " "))
+            if slug_key:
+                name_keys.add(slug_key)
+            candidate_ids = set()
+            for name_key in name_keys:
+                candidate_ids.update(cfbd_by_name.get(name_key, set()))
+
+            for candidate_id in candidate_ids:
+                for row in cfbd_by_id.get(candidate_id, []):
+                    season = row.get("season", "")
+                    if not season.isdigit() or not (year - 4 <= int(season) < year):
+                        continue
+                    compatibility = position_compatibility(draft_position, row.get("position", ""))
+                    if compatibility != "incompatible":
+                        eligible_rows.append((row, compatibility))
+                    elif (row.get("position", "").strip().upper() in OFFENSIVE_POSITIONS
+                          and fantasy_position(row.get("position", "")) != fantasy_position(draft_position)):
+                        position_conflict_rows.append(row)
 
             # Deduplicate repeated records for the same CFBD player/team/season.
             unique_rows = {}
