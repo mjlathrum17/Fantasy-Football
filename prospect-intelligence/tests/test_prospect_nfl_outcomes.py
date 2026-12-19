@@ -9,7 +9,9 @@ SPEC.loader.exec_module(MODULE)
 
 def write_csv(path, rows):
     path.parent.mkdir(parents=True, exist_ok=True)
-    fields = list(rows[0]) if rows else [
+    fields = list(dict.fromkeys(
+        field for row in rows for field in row
+    )) if rows else [
         "player_id", "season", "season_type", "games",
         "fantasy_points", "fantasy_points_ppr"
     ]
