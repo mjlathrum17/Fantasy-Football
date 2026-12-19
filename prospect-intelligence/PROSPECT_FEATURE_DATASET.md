@@ -1,0 +1,104 @@
+# Prospect Feature Dataset
+
+This phase builds a **local, private, auditable** feature dataset from the existing
+CFBD normalization, NFL identity crosswalk, and nflverse combine files.
+
+## Build locally
+
+After the CFBD normalization and identity crosswalk scripts have been run, execute:
+
+```bash
+python3 prospect-intelligence/scripts/build_prospect_feature_dataset.py
+```
+
+Defaults read from `prospect-intelligence/private-data/` and write to:
+
+- `private-data/features/prospect_index.csv`
+- `private-data/features/prospect_season_features.csv`
+- `private-data/features/feature_dataset_audit.json`
+
+No raw, normalized, or player-level private data is added to Git.
+
+## Output grain
+
+### `prospect_index.csv`
+
+One row for every drafted offensive prospect in the selected draft-year range.
+The initial cohort is 2015–2025 and includes QB, RB, WR, and TE. NFL fullbacks
+are mapped to fantasy RB by the identity crosswalk.
+
+The index preserves every prospect, including players without a usable CFBD
+candidate. It includes draft capital, source identifiers, identity/candidate
+statuses, and combine measurements where a unique PFR-ID + draft-year record
+exists.
+
+Combine height is converted from feet-inches to total inches. Weight is pounds.
+Combine numeric values are preserved in their source units (for example,
+40-yard dash seconds, vertical/broad jump inches, bench reps, cone/shuttle
+seconds). Missing and ambiguous measurements remain blank.
+
+### `prospect_season_features.csv`
+
+One row per candidate-linked prospect per CFBD college season, restricted to
+the four seasons before the NFL draft year (draft year minus four through draft
+year minus one). Multi-school CFBD player-season records are already aggregated
+by CFBD player ID in the normalized source; the source team list is preserved.
+
+The dataset includes source counting statistics, availability flags, CFBD
+usage metrics, roster measurements, and derived rates:
+
+- Passing completion percentage
+- Passing yards per attempt
+- Passing touchdown rate and interception rate per attempt
+- Rushing yards per attempt
+- Receiving yards per reception
+
+Rates are blank when the numerator/denominator is missing or the denominator is
+zero. Usage fields remain source percentages/rates; they are not summed across
+seasons. No career totals, best-season summaries, or NFL outcome labels are
+calculated in this phase.
+
+## Identity and data-quality rules
+
+**No CFBD identity is verified yet.** The current crosswalk's
+`cfbd_player_id` is a unique name/school candidate pointer, not proof that the
+CFBD record belongs to the drafted NFL player. Every resulting college season
+row is explicitly marked as unverified and requires review.
+
+The builder intentionally does **not** join on
+`cfbd_preferred_candidate_id`. Evidence-ranked preferences for ambiguous
+players remain metadata only. Ambiguous, position-conflict, different-school,
+and unmatched prospects remain in the prospect index but do not receive
+college-season rows unless the crosswalk's unique candidate pointer is present.
+Do not treat candidate-linked rows as verified training examples.
+
+The crosswalk's NFL fantasy position is retained separately from CFBD's college
+position. The model cohort is limited to QB/RB/WR/TE, with FB mapped to RB for
+fantasy purposes.
+
+Blank source values are missing or unavailable, not zero. In particular:
+
+- CFBD usage is unavailable for 2011–2012.
+- CFBD fumbles data is not available in the source categories before 2016.
+- Not every player has every statistical category or roster record.
+- The presence of a season row does not imply that all categories were recorded.
+
+The NFL draft year is excluded from the college-season window to prevent
+post-draft college/NFL data leakage. NFL outcomes will be added separately in
+a later phase and will be joined using NFL identifiers, not college candidate
+IDs.
+
+## Audit output
+
+The JSON audit reports cohort size, unique-candidate linkage counts, unlinked
+crosswalk statuses, combine match statuses, season-row counts, output window,
+and explicit linkage/missingness policies.
+
+## Current limitations / next phase
+
+1. Review and independently verify CFBD identities before model training.
+2. Add recruiting data only after its source, schema, and licensing are audited.
+3. Build prospect-level career/development aggregates from the season table.
+4. Add NFL outcomes using the GSIS identity mapping and pinned regular-season
+   nflverse files; keep labels separate from pre-draft features.
+5. Evaluate with draft-year temporal splits and leakage checks.
