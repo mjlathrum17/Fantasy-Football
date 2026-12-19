@@ -266,6 +266,8 @@ def build(index_path: Path, stats_paths: list[Path], output_dir: Path,
     season_fields = [
         "draft_key", "player_name", "fantasy_position", "draft_year", "nfl_gsis_id",
         "season", "years_from_draft", "teams", "team_stint_row_count",
+        "nfl_position_ppr_rank", "nfl_position_ppr_player_count",
+        "nfl_position_finish_threshold", "nfl_positional_fantasy_hit",
         *ADDITIVE_STATS, "fantasy_points", "fantasy_points_ppr",
     ]
     career_fields = INDEX_FIELDS + [
