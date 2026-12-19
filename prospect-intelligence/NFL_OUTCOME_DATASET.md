@@ -75,3 +75,31 @@ pre-draft features and use temporal draft-year splits when evaluating models.
 Seasonal position ranks are calculated from the complete NFL player-season
 population in the supplied nflverse files. Players without a fantasy position
 mapping or without games are excluded from that season-position ranking.
+
+
+## Historical outcome baselines
+
+Build chronological position and draft-round benchmarks after generating the NFL
+career outcome file:
+
+~~~bash
+python3 prospect-intelligence/scripts/build_prospect_nfl_outcome_baselines.py
+~~~
+
+The builder writes the local/private
+`prospect_nfl_outcome_baselines.csv` file. Each row represents one evaluation
+window, chronological cohort, fantasy position, draft-round grouping, and
+applicable positional outcome tier. Draft round `ALL` is the position-level
+benchmark; rounds `1` through `7` provide position-by-round benchmarks.
+
+The baseline includes eligible and successful prospect counts, the observed hit
+rate, and a 95% Wilson score confidence interval. Only complete, evaluable
+outcomes with a binary tier label are included. Non-applicable position tiers
+are not emitted.
+
+Cohorts are fixed chronologically: training (2015-2019), validation (2020-2021),
+and holdout (2022-2023). The holdout is emitted only for three-year outcomes;
+five-year outcomes are not yet fully observable for those classes. These are
+descriptive benchmarks, not individualized predictions or a trained model.
+Keep the cohorts separate when evaluating predictive models to avoid temporal
+information leakage.
