@@ -16,7 +16,7 @@
         "playerUsage": "2013-present",
         "rosters": "2004-present",
         "recruiting": "2000-current-recruiting-cycle",
-        "draftPicks": "1967-latest-draft"
+        "nflDraftPicks": "1967-latest-draft (CFBD draft endpoint; not used as primary NFL outcomes source)"
       },
       "intendedFields": [
         "college_season_stats",
@@ -34,7 +34,7 @@
       ],
       "attribution": "Attribution is appreciated but not required; recommended wording: Data provided by CollegeFootballData.com.",
       "integrationStatus": "approved-for-prototype-subject-to-current-terms",
-      "notes": "Coverage ranges are source-documented ranges, not a guarantee that every player, team, season, or field is complete. Empty responses must not be treated as zero."
+      "notes": "Coverage verified against CFBD Data Availability page last modified 2026-12-11. Ranges do not guarantee every player or field is complete. Empty responses must not be treated as zero."
     },
     {
       "id": "nflverse_draft_picks",
@@ -46,7 +46,10 @@
       "licenseStatus": "dataset-specific-license-review-required",
       "coverage": {
         "draftPicks": "1980-present",
-        "knownMissingDraftYears": [1988, 1996]
+        "knownMissingDraftYears": [
+          1988,
+          1996
+        ]
       },
       "intendedFields": [
         "draft_year",
