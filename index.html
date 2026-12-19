@@ -375,6 +375,8 @@
         </div>
       </div>
 
+      <div id="ff-backtest-summary" class="mb-3"></div>
+
       <!-- Collapsible Model Lab Drawer -->
       <div id="model-lab-panel" class="hidden glass-panel rounded-3xl p-5 space-y-4 border-2 border-indigo-200/80">
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pb-3 border-b border-blue-100">
@@ -787,6 +789,7 @@
   </div>
 
   <script src="js/pff-loader.js"></script>
+  <script src="./js/backtest-model.js"></script>
   <script src="js/config-portability.js"></script>
   <script>
     const LEAGUE_ID = '1312192672621936640';
@@ -1297,6 +1300,9 @@
         `;
       }).join('');
 
+      const impliedPick = window.FFBacktest?.runDraftBacktest?.()?.predictPick?.(m.pillars?.efficiency, p.pos);
+      const impliedLine = impliedPick ? `<p>Implied Pick: <strong>#${impliedPick}</strong></p>` : '';
+
       document.getElementById('bd-body').innerHTML = `
         <div class="p-3.5 rounded-2xl bg-blue-50/90 border border-blue-200 flex items-center justify-between">
           <div>
@@ -1306,6 +1312,7 @@
           <div class="text-right text-[11px] text-slate-600">
             <p>Rank: <strong>#${m.modelRank || p.rank || '—'}</strong></p>
             <p>SOS Mult: <strong>${Number(m.sosMult || 1).toFixed(2)}x</strong></p>
+            ${impliedLine}
             <p>YoY Trend: <strong>${m.yoyTrend !== null ? (m.yoyTrend >= 0 ? `+${m.yoyTrend.toFixed(2)}` : m.yoyTrend.toFixed(2)) : '—'}</strong></p>
           </div>
         </div>
@@ -1467,7 +1474,10 @@
       document.getElementById(`tab-${tabId}`)?.classList.remove('hidden');
       document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
       if (tabId === 'mock' && currentMockPicks.length === 0) simulateLinearMock();
-      if (tabId === 'prospects') renderProspectCurrentView();
+      if (tabId === 'prospects') {
+        renderProspectCurrentView();
+        window.FFBacktest?.renderBacktestSummary?.();
+      }
       if (tabId === 'pff') renderPffTab();
     }
 
@@ -2051,6 +2061,7 @@
       if (currentProspectView === 'grid') render2x2Grid();
       else if (currentProspectView === 'database') renderHistoricalDatabase();
       else renderProspectDb();
+      window.FFBacktest?.renderBacktestSummary?.();
     }
 
     function getHistoricalPool() {
@@ -3030,6 +3041,8 @@
           renderPffFacetButtons();
           renderPffColToggles();
           renderPffTab();
+          window.FFBacktest?.runDraftBacktest?.();
+          window.FFBacktest?.renderBacktestSummary?.();
           showToast(`Merged ${loaderRes.records.length} PFF rows across ${loaderRes.sourcesLoaded.length} file(s)!`, 'success');
           return;
         }
@@ -3075,6 +3088,8 @@
           renderPffFacetButtons();
           renderPffColToggles();
           renderPffTab();
+          window.FFBacktest?.runDraftBacktest?.();
+          window.FFBacktest?.renderBacktestSummary?.();
           showToast(`Auto-loaded ${loadedFiles} PFF CSV file(s) into the model!`, 'success');
         }
       } catch (e) {
@@ -3176,6 +3191,8 @@
       if (window.PffLoader && typeof window.PffLoader.loadCapitalOverrides === 'function') {
         window.PffLoader.loadCapitalOverrides().then(() => {
           renderProspectCurrentView();
+          window.FFBacktest?.runDraftBacktest?.();
+          window.FFBacktest?.renderBacktestSummary?.();
         });
       }
       syncLiveLeagueFromSleeper(false);
