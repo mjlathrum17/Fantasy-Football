@@ -18,7 +18,7 @@ def write_csv(path, rows):
         writer.writerows(rows)
 
 
-def fixture(tmp_path, draft, stints):
+def fixture(tmp_path, draft, stints, overrides=None):
     root = tmp_path / "private-data"
     nfl = root / "nflverse"
     normalized = root / "normalized"
@@ -36,7 +36,13 @@ def fixture(tmp_path, draft, stints):
         "season": "2025",
     }])
     write_csv(normalized / "player_team_stints.csv", stints)
-    MODULE.build(nfl, output, int(draft["season"]), int(draft["season"]))
+    override_path = root / "overrides.csv"
+    if overrides:
+        write_csv(override_path, overrides)
+    MODULE.build(
+        nfl, output, int(draft["season"]), int(draft["season"]),
+        identity_overrides_path=override_path,
+    )
 
     with (output / "player_identity_master.csv").open(encoding="utf-8", newline="") as handle:
         master = next(csv.DictReader(handle))
@@ -63,6 +69,40 @@ class IdentityCrosswalkTest(unittest.TestCase):
         }
         row.update(overrides)
         return row
+
+    def test_manual_multi_id_override_is_audited_and_remains_review_only(self):
+        with tempfile.TemporaryDirectory() as temp:
+            draft = self.base_draft(pfr_player_name="Alias Player")
+            stints = [
+                self.stint(
+                    player_id="123", player_name="Alias Player", team="Alabama",
+                    has_roster_record="True", has_stats_record="False",
+                    has_usage_record="False",
+                ),
+                self.stint(
+                    player_id="456", player_name="Different College Name",
+                    team="Alabama", has_roster_record="True",
+                    has_stats_record="True", has_usage_record="True",
+                ),
+            ]
+            override = [{
+                "draft_key": "2025:10:Alias Player",
+                "cfbd_player_ids": "456|123",
+                "evidence": "Reviewed source-ID alias evidence.",
+                "status": "manual_review_required",
+            }]
+            master, matches = fixture(Path(temp), draft, stints, override)
+            self.assertEqual(master["cfbd_player_id"], "456")
+            self.assertEqual(master["cfbd_linked_player_ids"], "456|123")
+            self.assertEqual(
+                master["cfbd_match_status"],
+                "manual_identity_override_requires_review",
+            )
+            self.assertEqual(master["cfbd_verified_player_id"], "")
+            self.assertEqual(
+                {m["target_id"] for m in matches if m.get("target_system") == "cfbd_api"},
+                {"123", "456"},
+            )
 
     def test_normalizes_names_and_suffixes(self):
         self.assertEqual(MODULE.norm("A.J. Brown"), "ajbrown")
