@@ -67,3 +67,30 @@ The CSVs and checksum receipt are written to the git-ignored `prospect-intellige
 
 To inspect the downloaded CSV columns and sample rows, use `scripts/audit_nflverse_inputs.py` with the matching release metadata. The audit utility inspects file headers and a small sample only; it does not prove completeness or legal rights.
 
+
+### 3. Normalize CFBD player-season records
+
+After collecting the raw CFBD snapshots, run:
+
+```sh
+python prospect-intelligence/scripts/normalize_cfbd.py
+```
+
+The normalizer writes two private local CSVs under
+`prospect-intelligence/private-data/normalized/`:
+
+- `player_season_features.csv`: one row per CFBD player ID and requested season.
+- `player_team_stints.csv`: one row per player, season, and school association.
+
+The normalizer uses the season in each input filename as the authoritative season.
+It preserves raw roster class-year values without assuming their historical
+meaning, keeps transfer/team associations, and sums counting statistics across
+team stints. It does not sum averages or rates. Missing metrics remain blank;
+availability flags distinguish missing source coverage from observed records.
+The raw CFBD snapshots are not modified, uploaded, or committed.
+
+Run the focused tests with:
+
+```sh
+python -m unittest prospect-intelligence/tests/test_normalize_cfbd.py
+```
