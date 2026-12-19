@@ -87,6 +87,23 @@
     }).sort((a, b) => a.rank - b.rank || a.id - b.id);
   }
 
+  // Rank each distinct player against the league using the same values as team totals.
+  function rankRosterPlayers(rosters) {
+    const unique = new Map();
+    for (const roster of rosters) for (const player of roster.players) {
+      if (!POSITIONS.includes(player.pos)) continue;
+      const prior = unique.get(player.id);
+      if (!prior || player.value > prior.value) unique.set(player.id, player);
+    }
+    const all = [...unique.values()].sort((a, b) => b.value - a.value);
+    const byPosition = Object.fromEntries(POSITIONS.map(p => [p, all.filter(x => x.pos === p)]));
+    const rankAt = (list, value) => 1 + list.filter(p => p.value > value).length;
+    return rosters.map(roster => ({ ...roster, players: roster.players.map(player => ({ ...player,
+      positionRank: POSITIONS.includes(player.pos) ? rankAt(byPosition[player.pos], player.value) : null,
+      overallRank: POSITIONS.includes(player.pos) ? rankAt(all, player.value) : null
+    })).sort((a, b) => b.value - a.value || String(a.name).localeCompare(String(b.name))) }));
+  }
+
   function simulateDraft(prospects, picks, teamSummaries, mode = 'bpa', random = Math.random) {
     const pool = [...prospects].sort((a, b) => a.rank - b.rank);
     const teams = teamSummaries.map(t => ({ id: t.id, positional: { ...t.positional } }));
@@ -115,5 +132,5 @@
       return { ...pick, prospect };
     });
   }
-  return { POSITIONS, playerValue, pickValue, summarizeTeam, rankTeams, simulateDraft };
+  return { POSITIONS, playerValue, pickValue, summarizeTeam, rankTeams, rankRosterPlayers, simulateDraft };
 });

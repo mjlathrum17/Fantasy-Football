@@ -45,3 +45,16 @@ test('BPA preserves custom board and need mode selects from the remaining pool',
   assert.equal(teams[0].positional.RB, 0);
   assert.equal(prospects.length, 3);
 });
+
+test('player ranks are league-wide by position, with shared ranks for ties', () => {
+  const rosters = [
+    {id: 1, players: [{id: 'a', name: 'A', pos: 'WR', value: 5000}, {id: 'b', name: 'B', pos: 'QB', value: 6000}]},
+    {id: 2, players: [{id: 'c', name: 'C', pos: 'WR', value: 5000}, {id: 'd', name: 'D', pos: 'WR', value: 3000}]}
+  ];
+  const ranked = V.rankRosterPlayers(rosters);
+  assert.equal(ranked[0].players.find(p => p.id === 'a').positionRank, 1);
+  assert.equal(ranked[1].players.find(p => p.id === 'c').positionRank, 1);
+  assert.equal(ranked[1].players.find(p => p.id === 'd').positionRank, 3);
+  assert.equal(ranked[0].players.find(p => p.id === 'b').positionRank, 1);
+  assert.equal(rosters[0].players[0].positionRank, undefined);
+});

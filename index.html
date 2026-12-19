@@ -141,6 +141,24 @@
     .animate-fade { animation: fadeIn 0.2s ease-out; }
     .sortable-th { cursor: pointer; user-select: none; }
     .sortable-th:hover { color: #003B71; }
+    .roster-card { background: #142234; color: #e8eff8; border: 1px solid #35465b; border-radius: 14px; padding: 12px; }
+    .roster-card summary { cursor: pointer; list-style: none; }
+    .roster-card summary::-webkit-details-marker { display: none; }
+    .roster-card summary:focus-visible { outline: 2px solid #65c7ff; outline-offset: 4px; }
+    .roster-bar { display: flex; gap: 2px; height: 18px; margin-top: 8px; background: #0b1420; border-radius: 5px; overflow: hidden; }
+    .roster-bar span { display: grid; place-items: center; color: #08121c; font-size: 10px; font-weight: 800; min-width: 0; overflow: hidden; }
+    .roster-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+    .roster-grid.single { grid-template-columns: minmax(0, 1fr); }
+    .roster-group { background: #0b1420; border-radius: 9px; padding: 8px; min-width: 0; }
+    .roster-group h4 { margin: 0 0 6px; font-size: 12px; font-weight: 800; }
+    .roster-player { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 7px; padding: 6px 2px; border-top: 1px solid #27374a; font-size: 12px; }
+    .roster-player .name { overflow-wrap: anywhere; }
+    .roster-player .value { font-variant-numeric: tabular-nums; color: #c9d7e6; }
+    .roster-player .rank { font-variant-numeric: tabular-nums; font-weight: 800; color: #fff; background: #34465b; border-radius: 5px; padding: 2px 5px; }
+    .roster-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .roster-controls button, .roster-controls select { border: 1px solid #a8bed3; border-radius: 8px; background: white; color: #002c5f; padding: 6px 10px; font-size: 12px; font-weight: 700; }
+    @media (max-width: 1100px) { .roster-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 600px) { .roster-grid { grid-template-columns: minmax(0, 1fr); } }
   </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-blue-200 selection:text-blue-900">
@@ -332,6 +350,18 @@
           <label>Sort <select id="rank-sort" onchange="renderPowerRankings()" class="rounded-lg border p-2 bg-white"><option value="totalValue">Total value</option><option value="starterValue">Starter value</option><option value="depthValue">Depth value</option><option value="pickCapital">Pick capital</option></select></label>
         </div>
         <p id="rank-coverage" class="text-xs text-slate-600" aria-live="polite"></p>
+      </div>
+      <div class="glass-panel rounded-3xl p-5 space-y-3">
+        <h3 class="text-lg font-extrabold text-[#002c5f]">League roster breakdown</h3>
+        <p class="text-xs text-slate-600">Expand a team to see player values and positional ranks across rostered league players. Values marked estimated use the Phase 1 model.</p>
+        <div class="roster-controls">
+          <label for="roster-position" class="text-xs font-bold text-[#002c5f]">Position</label>
+          <select id="roster-position" onchange="renderLeagueRosters()"><option value="ALL">All positions</option><option>QB</option><option>RB</option><option>WR</option><option>TE</option><option value="PICKS">Picks</option></select>
+          <button type="button" onclick="setAllLeagueRosters(true)">Expand all</button>
+          <button type="button" onclick="setAllLeagueRosters(false)">Collapse all</button>
+        </div>
+        <p class="text-xs text-slate-600">Bar segments show roster value by position and picks. Numbers on bars are team positional ranks. Player rows show value and league positional rank.</p>
+        <div id="league-roster-cards" class="space-y-2"></div>
       </div>
       <div class="glass-panel rounded-3xl p-4 overflow-x-auto">
         <table class="w-full text-xs text-left text-[#002c5f] whitespace-nowrap"><thead><tr class="border-b border-blue-200"><th class="p-2">Rank</th><th class="p-2">Team / tier</th><th class="p-2">Total</th><th class="p-2">Starters</th><th class="p-2">Depth</th><th class="p-2">Picks</th><th class="p-2">Wt. age</th></tr></thead><tbody id="rank-body"></tbody></table>
@@ -1505,6 +1535,7 @@
         renderMockHighlightSelect();
         renderMyTeam();
         simulateLinearMock();
+        if (!document.getElementById('tab-rankings')?.classList.contains('hidden')) renderPowerRankings();
         showToast('Synced live rosters, traded picks & player names!', 'success');
       } catch (e) {
         if (force) showToast('Could not reach Sleeper API.', 'warning');
@@ -1875,21 +1906,91 @@
       return String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
 
-    function getLeagueValuations() {
+    function getLeaguePickInventory() {
       const picks = Object.fromEntries(TEAMS.map(t => [t.roster_id, []]));
       for (const original of TEAMS) {
         const locked = LOCKED_TOP6.find(p => p.roster_id === original.roster_id);
         for (let round = 1; round <= 3; round++) {
           const owner = Number(pickOwners[`${round}-${original.roster_id}`] ?? original.roster_id);
-          picks[owner]?.push({ year: 2027, round, slot: locked?.slot });
+          picks[owner]?.push({ year: 2027, round, slot: locked?.slot, originalId: original.roster_id });
           for (const year of [2028, 2029]) {
             const futureOwner = Number(futurePickOwners[`${year}-${round}-${original.roster_id}`] ?? original.roster_id);
-            picks[futureOwner]?.push({ year, round });
+            picks[futureOwner]?.push({ year, round, originalId: original.roster_id });
           }
         }
       }
+      return picks;
+    }
+
+    function getLeagueValuations() {
+      const picks = getLeaguePickInventory();
       return TEAMS.map(team => FFValuation.summarizeTeam(team, getRosterLineupState(team.roster_id),
         addedRookies[String(team.roster_id)] || [], formatSleeperId, picks[team.roster_id] || []));
+    }
+
+    const ROSTER_COLORS = { QB: '#19c5a5', RB: '#30a9ed', WR: '#fb3970', TE: '#e744e8', PICKS: '#ffb51a' };
+    let rosterOpenIds = null;
+
+    function getLeagueRosterDetails() {
+      const picks = getLeaguePickInventory();
+      const rosters = TEAMS.map(team => {
+        const state = getRosterLineupState(team.roster_id);
+        const starters = new Set((state.starters || []).filter(Boolean).map(String));
+        const ids = new Set([...(team.players || []), ...starters, ...(state.reserve || []),
+          ...(state.taxi || []), ...(addedRookies[String(team.roster_id)] || [])].filter(Boolean).map(String));
+        const players = [...ids].map(id => {
+          const info = formatSleeperId(id);
+          const result = FFValuation.playerValue(info, starters.has(id));
+          return { id, name: info.name, pos: info.pos, value: result.value, estimated: result.estimated,
+            resolved: info.resolved, starter: starters.has(id) };
+        });
+        return { id: team.roster_id, name: team.name, players, picks: picks[team.roster_id] || [] };
+      });
+      return FFValuation.rankRosterPlayers(rosters);
+    }
+
+    function setAllLeagueRosters(open) {
+      document.querySelectorAll('#league-roster-cards details').forEach(el => { el.open = open; });
+    }
+
+    function renderLeagueRosters() {
+      const container = document.getElementById('league-roster-cards');
+      if (!container) return;
+      const existing = [...container.querySelectorAll('details')];
+      if (existing.length) rosterOpenIds = new Set(existing.filter(el => el.open).map(el => Number(el.dataset.rosterId)));
+      const filter = document.getElementById('roster-position')?.value || 'ALL';
+      const summaries = FFValuation.rankTeams(getLeagueValuations());
+      const details = new Map(getLeagueRosterDetails().map(r => [r.id, r]));
+      const pickValues = [...details.values()].flatMap(r => r.picks.map(p => FFValuation.pickValue(p.year, p.round, p.slot)));
+      const maxValue = Math.max(1, ...summaries.map(t => t.totalValue));
+      const format = n => Math.round(n).toLocaleString();
+      if (rosterOpenIds === null) rosterOpenIds = new Set(summaries.length ? [summaries[0].id] : []);
+      container.innerHTML = summaries.map(team => {
+        const roster = details.get(team.id);
+        const values = { ...team.positional, PICKS: team.pickCapital };
+        const ranks = { ...team.positionRanks, PICKS: team.pickRank };
+        const segments = Object.keys(ROSTER_COLORS).filter(p => values[p] > 0).map(p =>
+          `<span title="${p} rank ${ranks[p]} · ${format(values[p])}" style="background:${ROSTER_COLORS[p]};width:${values[p] / maxValue * 100}%">${ranks[p]}</span>`).join('');
+        const groups = (filter === 'ALL' ? [...FFValuation.POSITIONS, 'PICKS'] : [filter]).map(pos => {
+          let rows;
+          if (pos === 'PICKS') {
+            rows = [...roster.picks].sort((a, b) => a.year - b.year || a.round - b.round || (a.slot || 99) - (b.slot || 99)).map(p => {
+              const label = `${p.year} ${p.slot ? `${p.round}.${String(p.slot).padStart(2, '0')}` : `Round ${p.round}`}`;
+              const via = p.originalId !== team.id ? ` · via ${teamLabel(p.originalId)}` : '';
+              const value = FFValuation.pickValue(p.year, p.round, p.slot);
+              const rank = 1 + pickValues.filter(v => v > value).length;
+              return `<div class="roster-player"><span class="name">${escapeText(label + via)}</span><span class="value">${format(value)}</span><span class="rank" title="League pick value rank">#${rank}</span></div>`;
+            }).join('');
+          } else {
+            rows = roster.players.filter(p => p.pos === pos).map(p =>
+              `<div class="roster-player"><span class="name" title="${p.starter ? 'Starter' : 'Depth'}${p.estimated ? ' · Estimated value' : ' · Imported value'}">${escapeText(p.name)}${p.estimated ? ' <small>est.</small>' : ''}</span><span class="value">${format(p.value)}</span><span class="rank" title="League ${pos} rank">#${p.positionRank}</span></div>`).join('');
+          }
+          return `<div class="roster-group"><h4 style="color:${ROSTER_COLORS[pos]}">${pos === 'PICKS' ? 'Picks' : pos} · Team #${ranks[pos]}</h4><div class="roster-player text-[10px]" aria-hidden="true"><span>${pos === 'PICKS' ? 'Pick' : 'Player'}</span><span>Value</span><span>Rank</span></div>${rows || '<p class="text-xs">No entries</p>'}</div>`;
+        }).join('');
+        const unknown = filter === 'ALL' ? roster.players.filter(p => !p.pos || !FFValuation.POSITIONS.includes(p.pos)) : [];
+        const unresolved = unknown.length ? `<p class="text-xs mt-2">Unranked: ${unknown.map(p => escapeText(p.name)).join(', ')}</p>` : '';
+        return `<details class="roster-card" data-roster-id="${team.id}" ${rosterOpenIds.has(team.id) ? 'open' : ''}><summary><strong>#${team.rank} ${escapeText(team.name)}</strong> <span class="text-xs">· ${format(team.totalValue)} total · ${team.tier}</span><div class="roster-bar" aria-label="Team positional value breakdown">${segments}</div></summary><div class="roster-grid ${filter === 'ALL' ? '' : 'single'}">${groups}</div>${unresolved}</details>`;
+      }).join('');
     }
 
     function renderPowerRankings() {
@@ -1912,6 +2013,7 @@
       const estimated = all.reduce((s, t) => s + t.estimated, 0);
       const unresolved = all.reduce((s, t) => s + t.unresolved, 0);
       document.getElementById('rank-coverage').textContent = `${estimated} estimated player values · ${unresolved} unresolved player IDs excluded. Sync Sleeper and import KTC values for better coverage.`;
+      renderLeagueRosters();
     }
 
     function simulateLinearMock() {
