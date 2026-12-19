@@ -1,0 +1,3108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FF Tool v2.0 — All 3 No D Dynasty Edition</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            mayo: {
+              deep: '#002c5f',
+              navy: '#003B71',
+              blue: '#0057B8',
+              bright: '#1d74d6',
+              ice: '#eaf3fc'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background: linear-gradient(145deg, #002c5f 0%, #003B71 45%, #0057B8 100%);
+      background-attachment: fixed;
+      color: #0f2942;
+      font-family: 'Inter', sans-serif;
+    }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: rgba(0, 44, 95, 0.25); }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.55); }
+
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow: 0 12px 32px rgba(0, 28, 61, 0.22);
+      min-width: 0;
+    }
+    .glass-header {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.7);
+      box-shadow: 0 6px 24px rgba(0, 28, 61, 0.18);
+    }
+    .player-row {
+      background: linear-gradient(90deg, rgba(224, 239, 255, 0.92) 0%, rgba(240, 247, 255, 0.9) 100%);
+      border: 1px solid rgba(0, 87, 184, 0.14);
+      border-radius: 9999px;
+      transition: all 0.16s ease;
+    }
+    .player-row:hover {
+      background: linear-gradient(90deg, rgba(207, 230, 255, 0.98) 0%, rgba(232, 243, 255, 0.98) 100%);
+      border-color: rgba(0, 87, 184, 0.42);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 14px rgba(0, 59, 113, 0.12);
+    }
+    .pick-pill {
+      background: linear-gradient(90deg, rgba(232, 243, 255, 0.95) 0%, rgba(246, 250, 255, 0.95) 100%);
+      border: 1px solid rgba(0, 87, 184, 0.18);
+      border-radius: 9999px;
+      min-height: 40px;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      text-align: left;
+      padding: 0 16px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #003B71;
+      transition: all 0.15s ease;
+    }
+    .pick-pill.traded {
+      background: linear-gradient(90deg, rgba(255, 235, 238, 0.95) 0%, rgba(255, 245, 247, 0.95) 100%);
+      border-color: rgba(225, 29, 72, 0.28);
+      color: #9f1239;
+    }
+    .pick-pill.locked {
+      background: linear-gradient(90deg, rgba(254, 243, 199, 0.95) 0%, rgba(255, 251, 235, 0.95) 100%);
+      border-color: rgba(217, 119, 6, 0.3);
+      color: #92400e;
+    }
+    .pick-pill.future {
+      background: linear-gradient(90deg, rgba(226, 232, 240, 0.88) 0%, rgba(241, 245, 249, 0.92) 100%);
+      border-color: rgba(71, 85, 105, 0.22);
+      color: #334155;
+    }
+
+    .nav-tab { color: #334155; }
+    .nav-tab:hover { background: rgba(0, 87, 184, 0.08); color: #003B71; }
+    .nav-tab.active {
+      background: linear-gradient(135deg, #0057B8 0%, #1d74d6 100%);
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(0, 87, 184, 0.35);
+    }
+
+    .season-chip {
+      border-radius: 9999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      border: 1px solid #bfdbfe;
+      background: #ffffff;
+      color: #003B71;
+      cursor: pointer;
+    }
+    .season-chip.include { background: #dcfce7; border-color: #16a34a; color: #166534; }
+    .season-chip.exclude { background: #fee2e2; border-color: #dc2626; color: #991b1b; }
+
+    .grid-2x2-safe {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    @media (max-width: 768px) {
+      .grid-2x2-safe { grid-template-columns: minmax(0, 1fr); }
+    }
+    .grid-2x2-safe > * {
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      overflow-wrap: anywhere;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade { animation: fadeIn 0.2s ease-out; }
+    .sortable-th { cursor: pointer; user-select: none; }
+    .sortable-th:hover { color: #003B71; }
+    .roster-card { background: #142234; color: #e8eff8; border: 1px solid #35465b; border-radius: 14px; padding: 12px; }
+    .roster-card summary { cursor: pointer; list-style: none; }
+    .roster-card summary::-webkit-details-marker { display: none; }
+    .roster-card summary:focus-visible { outline: 2px solid #65c7ff; outline-offset: 4px; }
+    .roster-bar { display: flex; gap: 2px; height: 18px; margin-top: 8px; background: #0b1420; border-radius: 5px; overflow: hidden; }
+    .roster-bar span { display: grid; place-items: center; color: #08121c; font-size: 10px; font-weight: 800; min-width: 0; overflow: hidden; }
+    .roster-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+    .roster-grid.single { grid-template-columns: minmax(0, 1fr); }
+    .roster-group { background: #0b1420; border-radius: 9px; padding: 8px; min-width: 0; }
+    .roster-group h4 { margin: 0 0 6px; font-size: 12px; font-weight: 800; }
+    .roster-player { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 7px; padding: 6px 2px; border-top: 1px solid #27374a; font-size: 12px; }
+    .roster-player .name { overflow-wrap: anywhere; }
+    .roster-player .value { font-variant-numeric: tabular-nums; color: #c9d7e6; }
+    .roster-player .rank { font-variant-numeric: tabular-nums; font-weight: 800; color: #fff; background: #34465b; border-radius: 5px; padding: 2px 5px; }
+    .roster-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .roster-controls button, .roster-controls select { border: 1px solid #a8bed3; border-radius: 8px; background: white; color: #002c5f; padding: 6px 10px; font-size: 12px; font-weight: 700; }
+    @media (max-width: 1100px) { .roster-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 600px) { .roster-grid { grid-template-columns: minmax(0, 1fr); } }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-blue-200 selection:text-blue-900">
+
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 pointer-events-none"></div>
+
+  <header class="sticky top-0 z-40 glass-header">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#0057B8] to-[#00a3a6] flex items-center justify-center shadow-lg shadow-blue-900/25">
+              <span class="text-white font-black text-sm tracking-tight">FF</span>
+            </div>
+            <div>
+              <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-[#002c5f] flex items-center gap-2">
+                All 3 No D Dynasty 🏈
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#0057B8]/12 text-[#0057B8] border border-[#0057B8]/25">v2.0</span>
+              </h1>
+              <p class="text-[11px] text-slate-500 font-medium">League ID: <span class="font-mono text-slate-700">1312192672621936640</span> • 12-Team 1QB • Linear 3-Rd</p>
+            </div>
+          </div>
+          <button onclick="openOwnershipModal()" class="md:hidden px-3 py-1.5 rounded-full bg-amber-400/25 border border-amber-500/40 text-amber-800 text-xs font-bold">
+            Edit Picks
+          </button>
+        </div>
+
+        <nav class="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0">
+          <button data-tab="myteam" onclick="switchTab('myteam')" class="nav-tab active px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition">1. My Team & Lineup</button>
+          <button data-tab="rankings" onclick="switchTab('rankings')" class="nav-tab px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition">Power Rankings</button>
+          <button data-tab="mock" onclick="switchTab('mock')" class="nav-tab px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition">2. 2027 Mock Draft</button>
+        </nav>
+
+        <div class="hidden md:flex items-center gap-2">
+          <button onclick="exportToolConfig()" class="px-3 py-1.5 rounded-full bg-white/90 hover:bg-white border border-blue-200 text-[#003B71] text-xs font-bold shadow-sm transition">
+            Export JSON
+          </button>
+          <label class="px-3 py-1.5 rounded-full bg-white/90 hover:bg-white border border-blue-200 text-[#003B71] text-xs font-bold shadow-sm transition cursor-pointer">
+            Import JSON
+            <input id="header-import-config-input" type="file" accept="application/json" class="hidden" />
+          </label>
+          <button onclick="syncLiveLeagueFromSleeper(true)" id="sync-names-btn" class="px-3.5 py-1.5 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold shadow-sm transition">
+            Sync Live Sleeper
+          </button>
+          <button onclick="openOwnershipModal()" class="px-3.5 py-1.5 rounded-full bg-amber-400 hover:bg-amber-500 text-amber-950 text-xs font-bold shadow-sm transition">
+            Edit 2027 Picks
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- TAB 1: MY TEAM & LINEUP -->
+    <section id="tab-myteam" class="tab-panel animate-fade space-y-6">
+      <div class="glass-panel rounded-3xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <h2 class="text-xl font-extrabold text-[#002c5f]" id="mt-team-name">Matt (mjlathrum17)</h2>
+            <span id="mt-slot-badge" class="text-[11px] font-bold px-3 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">Locked Slot .01</span>
+          </div>
+          <p class="text-xs text-slate-600">Click any starter row to swap with an eligible player. Right panel shows your uniform draft pick stack.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="manager-select" onchange="onSelectRoster(this.value)" class="bg-white/95 border border-blue-200 rounded-full px-4 py-2 text-xs sm:text-sm font-bold text-[#002c5f] focus:outline-none focus:ring-2 focus:ring-[#0057B8]"></select>
+          <button onclick="resetRosterLineup()" class="px-4 py-2 rounded-full bg-blue-100 hover:bg-blue-200 text-[#003B71] text-xs font-bold transition">Reset Lineup</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+        <div class="glass-panel rounded-3xl p-4">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Roster Depth</p>
+          <p class="text-xl font-extrabold text-[#002c5f] mt-1" id="mt-depth-count">0 IDs</p>
+          <p class="text-[11px] text-teal-700 font-semibold mt-0.5" id="mt-depth-sub">10 St • 0 BN • 0 IR • 0 Tx</p>
+        </div>
+        <div class="glass-panel rounded-3xl p-4">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Lineup KTC</p>
+          <p class="text-xl font-extrabold text-[#0057B8] mt-1" id="mt-ktc-total">0</p>
+          <p class="text-[11px] text-slate-500 font-medium mt-0.5" id="mt-ktc-delta">vs default: 0</p>
+        </div>
+        <div class="glass-panel rounded-3xl p-4">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">2027 Picks Owned</p>
+          <p class="text-xl font-extrabold text-amber-600 mt-1" id="mt-picks-count">0</p>
+          <p class="text-[11px] text-slate-500 font-medium mt-0.5">Linear 3-Round Order</p>
+        </div>
+        <div class="glass-panel rounded-3xl p-4">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">IDs Mapped</p>
+          <p class="text-xl font-extrabold text-emerald-600 mt-1" id="mt-resolved-count">0</p>
+          <p class="text-[11px] text-slate-500 font-medium mt-0.5">Saved in localStorage</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-8 space-y-5">
+          <div class="glass-panel rounded-3xl p-5 space-y-3">
+            <div class="flex items-center justify-between px-1">
+              <h3 class="text-sm font-extrabold uppercase tracking-wider text-[#002c5f]">Starting Lineup (10)</h3>
+              <span class="text-[11px] font-semibold text-[#0057B8]">Click any row to swap ⇄</span>
+            </div>
+            <div id="starters-container" class="space-y-2.5"></div>
+          </div>
+
+          <div class="glass-panel rounded-3xl p-5 space-y-3">
+            <div class="flex items-center justify-between px-1">
+              <h3 class="text-sm font-extrabold uppercase tracking-wider text-[#002c5f]">Bench (<span id="bn-count">0</span>)</h3>
+              <span class="text-[11px] text-slate-500 font-medium">Click row or "Start" to promote</span>
+            </div>
+            <div id="bench-container" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div class="glass-panel rounded-3xl p-5 space-y-3">
+              <h3 class="text-sm font-extrabold uppercase tracking-wider text-rose-700">IR / Reserve (<span id="ir-count">0</span>)</h3>
+              <div id="ir-container" class="space-y-2"></div>
+            </div>
+            <div class="glass-panel rounded-3xl p-5 space-y-3">
+              <h3 class="text-sm font-extrabold uppercase tracking-wider text-amber-700">Taxi Squad (<span id="taxi-count">0</span>)</h3>
+              <div id="taxi-container" class="space-y-2"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-4 space-y-5">
+          <div class="glass-panel rounded-3xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold uppercase tracking-wider text-[#002c5f]">Draft Picks (2027–2029)</h3>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-[#0057B8]">1-Col</span>
+            </div>
+            <div id="picks-container" class="flex flex-col gap-2 w-full"></div>
+          </div>
+
+          <div class="glass-panel rounded-3xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold uppercase tracking-wider text-emerald-700">Add 2027 Rookie</h3>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Plan Ahead</span>
+            </div>
+            <p class="text-[11px] text-slate-600">Insert any 2027 prospect onto this roster's bench or starting lineup.</p>
+            <div class="flex flex-col gap-2.5">
+              <select id="add-rookie-select" class="w-full bg-white border border-blue-200 rounded-full px-3.5 py-2 text-xs font-semibold text-[#002c5f] focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+              <div class="flex gap-2">
+                <button onclick="addRookieToSelectedRoster('bench')" class="flex-1 px-3 py-2 rounded-full bg-blue-100 hover:bg-blue-200 text-[#003B71] text-xs font-bold transition">+ Bench</button>
+                <button onclick="addRookieToSelectedRoster('start')" class="flex-1 px-3 py-2 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold transition">+ Start</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-panel rounded-3xl p-5 space-y-4">
+        <div>
+          <h3 class="text-sm font-extrabold text-[#002c5f]">Resolve Sleeper Player IDs (<code class="text-[#0057B8]">/v1/players/nfl</code> JSON or CSV)</h3>
+          <p class="text-xs text-slate-600 mt-0.5">Paste trimmed Sleeper JSON or CSV lines (<code class="text-slate-800">player_id,Full Name,POS,TEAM,KTC</code>). Saved automatically in browser storage.</p>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-8 space-y-2">
+            <textarea id="bulk-id-input" rows="4" placeholder='Paste JSON {"8183":{"full_name":"Brock Purdy","position":"QB","team":"SF"}} or CSV lines...' class="w-full bg-white/95 border border-blue-200 rounded-2xl p-3 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0057B8]"></textarea>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="saveBulkPlayerMap()" class="px-4 py-2 rounded-full bg-[#0057B8] hover:bg-[#003B71] text-white text-xs font-bold transition">Save Player ID Map</button>
+              <button onclick="clearPlayerMap()" class="px-4 py-2 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition">Clear Map</button>
+            </div>
+          </div>
+          <div class="lg:col-span-4 space-y-2 bg-blue-50/80 border border-blue-200/80 rounded-2xl p-4">
+            <p class="text-xs font-bold text-[#002c5f]">Quick Single-ID Resolver</p>
+            <input id="single-id" type="text" placeholder="Sleeper ID (e.g. 8183)" class="w-full bg-white border border-blue-200 rounded-full px-3.5 py-1.5 text-xs text-slate-800" />
+            <input id="single-name" type="text" placeholder="Full Name" class="w-full bg-white border border-blue-200 rounded-full px-3.5 py-1.5 text-xs text-slate-800" />
+            <div class="flex gap-2">
+              <select id="single-pos" class="bg-white border border-blue-200 rounded-full px-3 py-1.5 text-xs text-slate-800 font-semibold">
+                <option value="QB">QB</option><option value="RB">RB</option><option value="WR">WR</option><option value="TE">TE</option>
+              </select>
+              <input id="single-ktc" type="number" placeholder="KTC (opt)" class="flex-1 bg-white border border-blue-200 rounded-full px-3.5 py-1.5 text-xs text-slate-800" />
+            </div>
+            <button onclick="saveSingleIdMapping()" class="w-full py-2 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold transition">Save ID Mapping</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-rankings" class="tab-panel hidden animate-fade space-y-5">
+      <div class="glass-panel rounded-3xl p-5 space-y-4">
+        <h2 class="text-xl font-extrabold text-[#002c5f]">League Power Rankings</h2>
+        <p class="text-xs text-slate-600">Compare roster value, depth, draft capital and positional strength. Values without an imported KTC value use a coarse starter or depth estimate.</p>
+        <div class="flex flex-wrap gap-3 text-xs font-bold text-[#003B71]">
+          <label>Tier <select id="rank-tier" onchange="renderPowerRankings()" class="rounded-lg border p-2 bg-white"><option value="ALL">All tiers</option><option>Juggernaut</option><option>Strong Contender</option><option>All-In</option><option>Strong Rebuilder</option><option>Purgatory</option><option>Pip-Squeak</option></select></label>
+          <label>Minimum age <input id="rank-min-age" type="number" min="18" max="50" onchange="renderPowerRankings()" class="w-16 rounded-lg border p-2 bg-white" placeholder="Any"></label>
+          <label>Maximum age <input id="rank-max-age" type="number" min="18" max="50" onchange="renderPowerRankings()" class="w-16 rounded-lg border p-2 bg-white" placeholder="Any"></label>
+          <label>Sort <select id="rank-sort" onchange="renderPowerRankings()" class="rounded-lg border p-2 bg-white"><option value="totalValue">Total value</option><option value="starterValue">Starter value</option><option value="depthValue">Depth value</option><option value="pickCapital">Pick capital</option></select></label>
+        </div>
+        <p id="rank-coverage" class="text-xs text-slate-600" aria-live="polite"></p>
+      </div>
+      <div class="glass-panel rounded-3xl p-5 space-y-3">
+        <h3 class="text-lg font-extrabold text-[#002c5f]">League roster breakdown</h3>
+        <p class="text-xs text-slate-600">Expand a team to see player values and positional ranks across rostered league players. Values marked estimated use the Phase 1 model.</p>
+        <div class="roster-controls">
+          <label for="roster-position" class="text-xs font-bold text-[#002c5f]">Position</label>
+          <select id="roster-position" onchange="renderLeagueRosters()"><option value="ALL">All positions</option><option>QB</option><option>RB</option><option>WR</option><option>TE</option><option value="PICKS">Picks</option></select>
+          <button type="button" onclick="setAllLeagueRosters(true)">Expand all</button>
+          <button type="button" onclick="setAllLeagueRosters(false)">Collapse all</button>
+        </div>
+        <p class="text-xs text-slate-600">Bar segments show roster value by position and picks. Numbers on bars are team positional ranks. Player rows show value and league positional rank.</p>
+        <div id="league-roster-cards" class="space-y-2"></div>
+      </div>
+      <div class="glass-panel rounded-3xl p-4 overflow-x-auto">
+        <table class="w-full text-xs text-left text-[#002c5f] whitespace-nowrap"><thead><tr class="border-b border-blue-200"><th class="p-2">Rank</th><th class="p-2">Team / tier</th><th class="p-2">Total</th><th class="p-2">Starters</th><th class="p-2">Depth</th><th class="p-2">Picks</th><th class="p-2">Wt. age</th></tr></thead><tbody id="rank-body"></tbody></table>
+      </div>
+      <div class="glass-panel rounded-3xl p-4 overflow-x-auto">
+        <h3 class="font-extrabold text-[#002c5f] mb-2">Positional ranks</h3>
+        <table class="w-full text-xs text-left text-[#002c5f] whitespace-nowrap"><thead><tr class="border-b border-blue-200"><th class="p-2">Team</th><th class="p-2">QB</th><th class="p-2">RB</th><th class="p-2">WR</th><th class="p-2">TE</th><th class="p-2">Picks</th></tr></thead><tbody id="rank-positions"></tbody></table>
+      </div>
+      <p class="text-xs text-white">Pick values use round, known 2027 slots and a 15% annual discount. Unknown ages are excluded from the weighted average. Tier rules and fallback values are estimates.</p>
+    </section>
+
+    <!-- TAB 2: 2027 MOCK DRAFT -->
+    <section id="tab-mock" class="tab-panel hidden animate-fade space-y-6">
+      <div class="glass-panel rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-extrabold text-[#002c5f] flex items-center gap-2">
+            2027 3-Round Linear Mock Draft
+            <span class="text-[11px] font-bold px-3 py-0.5 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200">Custom 1QB Board</span>
+          </h2>
+          <p class="text-xs text-slate-600 mt-1">Slots 1–6 locked in linear order. Uses strictly your 36-prospect 1QB rankings.</p>
+        </div>
+        <button onclick="simulateLinearMock()" class="px-5 py-2.5 rounded-full bg-[#0057B8] hover:bg-[#003B71] text-white text-xs font-bold shadow-sm transition">
+          Re-Simulate Mock
+        </button>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="setMockRound(0)" id="mock-btn-0" class="px-4 py-1.5 rounded-full text-xs font-bold bg-[#0057B8] text-white transition">All 3 Rounds (36)</button>
+          <button onclick="setMockRound(1)" id="mock-btn-1" class="px-4 py-1.5 rounded-full text-xs font-bold bg-white/85 text-[#003B71] hover:bg-white transition">Round 1</button>
+          <button onclick="setMockRound(2)" id="mock-btn-2" class="px-4 py-1.5 rounded-full text-xs font-bold bg-white/85 text-[#003B71] hover:bg-white transition">Round 2</button>
+          <button onclick="setMockRound(3)" id="mock-btn-3" class="px-4 py-1.5 rounded-full text-xs font-bold bg-white/85 text-[#003B71] hover:bg-white transition">Round 3</button>
+        </div>
+        <div class="flex items-center gap-2 bg-white/80 px-3 py-1.5 rounded-full border border-white/70">
+          <label for="mock-highlight-select" class="text-[11px] font-bold text-[#003B71]">Highlight Picks:</label>
+          <select id="mock-highlight-select" onchange="onMockHighlightChange(this.value)" class="bg-transparent text-xs font-bold text-[#0057B8] focus:outline-none">
+            <option value="0">None</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="glass-panel rounded-2xl p-3 flex flex-wrap items-center gap-3 text-xs text-[#002c5f]">
+        <label class="font-bold" for="mock-mode">Draft strategy</label>
+        <select id="mock-mode" onchange="simulateLinearMock()" class="rounded-lg border p-2 bg-white"><option value="bpa">Best player available</option><option value="need">Need-weighted + variance</option></select>
+        <span>Need mode adds up to 8% for a bottom-two position, with up to 2% random variation.</span>
+      </div>
+      <div id="mock-output" class="space-y-6"></div>
+    </section>
+
+
+  </main>
+
+  <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pb-6 text-center text-[11px] text-blue-100/80">
+    Draft pick pedigree includes data from Pro-Football-Reference.com (Sports Reference) • <span id="draft-pedigree-status">Pedigree: loading…</span>
+  </footer>
+
+  <!-- Score Breakdown Modal -->
+  <div id="breakdown-modal" class="hidden fixed inset-0 z-50 bg-[#001c3d]/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeBreakdownModal()">
+    <div class="glass-panel rounded-3xl w-full max-w-lg max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="p-5 border-b border-blue-200 flex items-center justify-between bg-blue-50/70">
+        <div>
+          <h3 class="text-base font-extrabold text-[#002c5f]" id="bd-title">Prospect Breakdown</h3>
+          <p class="text-xs text-slate-600" id="bd-sub">Exact weighted formula & PFF inputs</p>
+        </div>
+        <button onclick="closeBreakdownModal()" class="w-8 h-8 rounded-full bg-white/80 hover:bg-white text-slate-600 font-bold">✕</button>
+      </div>
+      <div id="bd-body" class="p-5 overflow-y-auto space-y-3 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- Click-to-Swap Starter Modal -->
+  <div id="swap-modal" class="hidden fixed inset-0 z-50 bg-[#001c3d]/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeSwapModal()">
+    <div class="glass-panel rounded-3xl w-full max-w-md max-h-[82vh] flex flex-col overflow-hidden">
+      <div class="p-5 border-b border-blue-200/80 flex items-center justify-between bg-blue-50/70">
+        <div>
+          <h3 class="text-base font-extrabold text-[#002c5f]" id="swap-modal-title">Swap Starter</h3>
+          <p class="text-xs text-slate-600" id="swap-modal-sub">Select an eligible player to insert</p>
+        </div>
+        <button onclick="closeSwapModal()" class="w-8 h-8 rounded-full bg-white/80 hover:bg-white text-slate-600 font-bold">✕</button>
+      </div>
+      <div id="swap-modal-body" class="p-4 overflow-y-auto space-y-2 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- Pick Ownership Modal -->
+  <div id="ownership-modal" class="hidden fixed inset-0 z-50 bg-[#001c3d]/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeOwnershipModal()">
+    <div class="glass-panel rounded-3xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="p-5 border-b border-blue-200 flex items-center justify-between bg-blue-50/70">
+        <div>
+          <h3 class="text-base font-extrabold text-[#002c5f]">Edit 2027 Locked Pick Ownership</h3>
+          <p class="text-xs text-slate-600">Assign the current owner of each locked slot (1.01–3.06).</p>
+        </div>
+        <button onclick="closeOwnershipModal()" class="w-8 h-8 rounded-full bg-white/80 hover:bg-white text-slate-600 font-bold">✕</button>
+      </div>
+      <div id="ownership-modal-body" class="p-5 overflow-y-auto space-y-2 flex-1"></div>
+      <div class="p-4 border-t border-blue-200 flex justify-end bg-blue-50/50">
+        <button onclick="closeOwnershipModal()" class="px-5 py-2 rounded-full bg-[#0057B8] hover:bg-[#003B71] text-white text-xs font-bold">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CSV Import Modal -->
+  <div id="csv-modal" class="hidden fixed inset-0 z-50 bg-[#001c3d]/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeCsvImportModal()">
+    <div class="glass-panel rounded-3xl w-full max-w-2xl flex flex-col overflow-hidden">
+      <div class="p-5 border-b border-blue-200 flex items-center justify-between bg-blue-50/70">
+        <div>
+          <h3 class="text-base font-extrabold text-[#002c5f]">Import Prospect Overrides (CSV)</h3>
+          <p class="text-xs text-slate-600">Format: <code class="text-[#0057B8]">name,draftCap,breakoutAge,dominator,yprr,comp,notes</code></p>
+        </div>
+        <button onclick="closeCsvImportModal()" class="w-8 h-8 rounded-full bg-white/80 hover:bg-white text-slate-600 font-bold">✕</button>
+      </div>
+      <div class="p-5 space-y-3">
+        <textarea id="csv-import-text" rows="8" placeholder="Jeremiah Smith,5,18.7,34.5,3.98,Julio Jones / Chase,OHIO STATE" class="w-full bg-white border border-blue-200 rounded-2xl p-3 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+        <p class="text-[11px] text-slate-600">Leave any column blank to keep the existing value. Header rows are skipped automatically.</p>
+      </div>
+      <div class="p-4 border-t border-blue-200 flex justify-end gap-2 bg-blue-50/50">
+        <button onclick="closeCsvImportModal()" class="px-4 py-2 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold">Cancel</button>
+        <button onclick="applyCsvImport()" class="px-5 py-2 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold">Import Rows</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/valuation.js"></script>
+  <script src="js/config-portability.js"></script>
+  <script>
+    const LEAGUE_ID = '1312192672621936640';
+    const STARTER_SLOTS = ['QB', 'RB', 'RB', 'WR', 'WR', 'TE', 'FLEX', 'FLEX', 'FLEX', 'FLEX'];
+    const SEASONS = ['2026', '2025', '2024', '2023', '2022', '2021', '2020'];
+
+    const POS_STYLES = {
+      QB:   'bg-[#ff5c72] text-white',
+      RB:   'bg-[#10b981] text-white',
+      WR:   'bg-[#0057B8] text-white',
+      TE:   'bg-[#f59e0b] text-white',
+      FLEX: 'bg-[#7c3aed] text-white'
+    };
+
+    const LOCKED_TOP6 = [
+      { slot: 1, roster_id: 6 }, { slot: 2, roster_id: 1 }, { slot: 3, roster_id: 2 },
+      { slot: 4, roster_id: 3 }, { slot: 5, roster_id: 4 }, { slot: 6, roster_id: 5 }
+    ];
+
+    const DEFAULT_TBD_SLOTS = [7, 8, 9, 10, 11, 12];
+
+    const DEFAULT_PICK_OWNERS = {
+      '1-6': 6, '1-1': 1, '1-2': 2, '1-3': 3, '1-4': 4, '1-5': 5,
+      '2-6': 7, '2-1': 1, '2-2': 4, '2-3': 3, '2-4': 4, '2-5': 5,
+      '3-6': 6, '3-1': 5, '3-2': 2, '3-3': 3, '3-4': 4, '3-5': 5,
+      '1-7': 7, '1-8': 8, '1-9': 9, '1-10': 10, '1-11': 11, '1-12': 12,
+      '2-7': 7, '2-8': 8, '2-9': 9, '2-10': 10, '2-11': 11, '2-12': 12,
+      '3-7': 7, '3-8': 8, '3-9': 9, '3-10': 10, '3-11': 11, '3-12': 12
+    };
+
+    const TEAMS = [
+      { roster_id: 6, name: 'Matt (mjlathrum17)', lockedSlot: 1, starters: ['8183','8155','9509','7564','9493','10859','6794','9221','10229','8146'], players: ['8183','8155','9509','7564','9493','10859','6794','9221','10229','8146','8138','9756','10232','11564','11632'], reserve: [], taxi: [] },
+      { roster_id: 1, name: 'Bradley', lockedSlot: 2, starters: ['9758','9224','8151','9488','6786','8110','9226','7526','9508','10214'], players: ['9758','9224','8151','9488','6786','8110','9226','7526','9508','10214','8136','11584'], reserve: [], taxi: [] },
+      { roster_id: 2, name: 'Jeff', lockedSlot: 3, starters: ['11560','9502','8148','10222','11620','7553','11631','11635','9997','11628'], players: ['11560','9502','8148','10222','11620','7553','11631','11635','9997','11628','11576'], reserve: [], taxi: [] },
+      { roster_id: 3, name: 'Bcho', lockedSlot: 4, starters: ['11564','9225','7547','8137','8136','10236','11624','7569','6813','6790'], players: ['11564','9225','7547','8137','8136','10236','11624','7569','6813','6790','11565'], reserve: [], taxi: [] },
+      { roster_id: 4, name: 'Reyes', lockedSlot: 5, starters: ['11566','8150','7523','6786','7564','7553','6801','7543','7525','6806'], players: ['11566','8150','7523','6786','7564','7553','6801','7543','7525','6806','9500'], reserve: [], taxi: [] },
+      { roster_id: 5, name: 'Vu', lockedSlot: 6, starters: ['6804','8138','9226','7547','5859','4217','6803','8137','6783','5892'], players: ['6804','8138','9226','7547','5859','4217','6803','8137','6783','5892','8119'], reserve: [], taxi: [] },
+      { roster_id: 7, name: 'Alex', lockedSlot: null, starters: ['4984','9221','9509','7564','9493','11604','6794','6770','6813','6786'], players: ['4984','9221','9509','7564','9493','11604','6794','6770','6813','6786','9508'], reserve: [], taxi: [] },
+      { roster_id: 8, name: 'Chris', lockedSlot: null, starters: ['4881','4866','6813','3321','2133','5012','4035','4034','5872','3163'], players: ['4881','4866','6813','3321','2133','5012','4035','4034','5872','3163','9756'], reserve: [], taxi: [] },
+      { roster_id: 9, name: 'Derek', lockedSlot: null, starters: ['6904','6813','4046','5872','7526','1466','4983','2449','4039','6819'], players: ['6904','6813','4046','5872','7526','1466','4983','2449','4039','6819','11563'], reserve: [], taxi: [] },
+      { roster_id: 10, name: 'Sam', lockedSlot: null, starters: ['6770','4034','6813','5850','7526','5844','5849','5848','1479','6819'], players: ['6770','4034','6813','5850','7526','5844','5849','5848','1479','6819','8112'], reserve: [], taxi: [] },
+      { roster_id: 11, name: 'Tyler', lockedSlot: null, starters: ['4046','7528','7523','6819','5892','5001','2216','4663','6804','5859'], players: ['4046','7528','7523','6819','5892','5001','2216','4663','6804','5859','4981'], reserve: [], taxi: [] },
+      { roster_id: 12, name: 'Jordan', lockedSlot: null, starters: ['5849','8150','8155','8137','8146','6806','7569','6801','7543','7525'], players: ['5849','8150','8155','8137','8146','6806','7569','6801','7543','7525','9224'], reserve: [], taxi: [] }
+    ];
+
+    const ROOKIE_RANKINGS_2027 = [
+      { rank: 1,  id: 'rk-01', name: 'Jeremiah Smith',        pos: 'WR', school: 'Ohio State' },
+      { rank: 2,  id: 'rk-02', name: 'Charlie Becker',        pos: 'WR', school: 'Indiana' },
+      { rank: 3,  id: 'rk-03', name: 'Jadan Baugh',           pos: 'RB', school: 'Florida' },
+      { rank: 4,  id: 'rk-04', name: 'Nate Frazier',          pos: 'RB', school: 'Georgia' },
+      { rank: 5,  id: 'rk-05', name: 'Nick Marsh',            pos: 'WR', school: 'Indiana' },
+      { rank: 6,  id: 'rk-06', name: 'Reed Harris',           pos: 'WR', school: 'Arizona State' },
+      { rank: 7,  id: 'rk-07', name: 'Jackson Harris',        pos: 'WR', school: 'LSU' },
+      { rank: 8,  id: 'rk-08', name: "Trey'Dez Green",        pos: 'TE', school: 'LSU' },
+      { rank: 9,  id: 'rk-09', name: 'K.J. Duff',             pos: 'WR', school: 'Rutgers' },
+      { rank: 10, id: 'rk-10', name: 'Kewan Lacy',            pos: 'RB', school: 'Ole Miss' },
+      { rank: 11, id: 'rk-11', name: 'Drew Mestemaker',       pos: 'QB', school: 'Oklahoma State' },
+      { rank: 12, id: 'rk-12', name: 'Luke Reynolds',         pos: 'TE', school: 'Virginia Tech' },
+      { rank: 13, id: 'rk-13', name: 'Wayshawn Parker',       pos: 'RB', school: 'Utah' },
+      { rank: 14, id: 'rk-14', name: 'Ryan Wingo',            pos: 'WR', school: 'Texas' },
+      { rank: 15, id: 'rk-15', name: 'Jamari Johnson',        pos: 'TE', school: 'Oregon' },
+      { rank: 16, id: 'rk-16', name: 'Ryan Coleman-Williams', pos: 'WR', school: 'Alabama' },
+      { rank: 17, id: 'rk-17', name: 'Dylan Riley',           pos: 'RB', school: 'Boise State' },
+      { rank: 18, id: 'rk-18', name: 'L.J. Martin',           pos: 'RB', school: 'BYU' },
+      { rank: 19, id: 'rk-19', name: 'Junior Sherrill',       pos: 'WR', school: 'Vanderbilt' },
+      { rank: 20, id: 'rk-20', name: 'Amare Thomas',          pos: 'WR', school: 'Houston' },
+      { rank: 21, id: 'rk-21', name: 'Bryant Wesco Jr.',      pos: 'WR', school: 'Clemson' },
+      { rank: 22, id: 'rk-22', name: 'Cam Coleman',           pos: 'WR', school: 'Texas' },
+      { rank: 23, id: 'rk-23', name: 'C.J. Carr',             pos: 'QB', school: 'Notre Dame' },
+      { rank: 24, id: 'rk-24', name: 'Justice Haynes',        pos: 'RB', school: 'Georgia Tech' },
+      { rank: 25, id: 'rk-25', name: 'Antwan Raymond',        pos: 'RB', school: 'Rutgers' },
+      { rank: 26, id: 'rk-26', name: 'Trinidad Chambliss',    pos: 'QB', school: 'Ole Miss' },
+      { rank: 27, id: 'rk-27', name: 'Dante Moore',           pos: 'QB', school: 'Oregon' },
+      { rank: 28, id: 'rk-28', name: 'D.J. Vonnahme',         pos: 'TE', school: 'Iowa' },
+      { rank: 29, id: 'rk-29', name: 'Jelani Thurman',        pos: 'TE', school: 'North Carolina' },
+      { rank: 30, id: 'rk-30', name: 'Jordan Shipp',          pos: 'WR', school: 'North Carolina' },
+      { rank: 31, id: 'rk-31', name: 'Justin Bowick',         pos: 'WR', school: 'Oklahoma State' },
+      { rank: 32, id: 'rk-32', name: "J'Koby Williams",       pos: 'RB', school: 'Texas Tech' },
+      { rank: 33, id: 'rk-33', name: 'Carlos Hernandez',      pos: 'WR', school: 'Wake Forest' },
+      { rank: 34, id: 'rk-34', name: 'Collin Dixon',          pos: 'WR', school: 'Illinois' },
+      { rank: 35, id: 'rk-35', name: 'Chris Marshall',        pos: 'WR', school: 'Arkansas' },
+      { rank: 36, id: 'rk-36', name: 'Darian Mensah',         pos: 'QB', school: 'Miami (FL)' }
+    ];
+
+    const STORAGE_KEYS = {
+      pickOwners: 'ff17_pick_owners',
+      tbdSlots: 'ff17_tbd_slots',
+      playerMap: 'ff17_player_map',
+      playerAgeSync: 'ff20_player_age_sync',
+      customLineups: 'ff17_custom_lineups',
+      selectedRoster: 'ff17_selected_roster',
+      addedRookies: 'ff17_added_rookies',
+      liveTeams: 'ff17_live_teams',
+      mockHighlight: 'ff17_mock_highlight',
+      futurePicks: 'ff17_future_picks',
+      prospectDb: 'ff18_prospect_db',
+      modelWeights: 'ff20_model_weights'
+    };
+
+    const CONFIG_PREFIXES = ['ff17_', 'ff18_', 'ff20_', 'ff_tool_', 'dynasty_', 'pff_'];
+
+    function loadJSON(key, fallback) {
+      try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch (e) { return fallback; }
+    }
+    function saveJSON(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) { console.warn(e); }
+    }
+
+    let pickOwners = loadJSON(STORAGE_KEYS.pickOwners, JSON.parse(JSON.stringify(DEFAULT_PICK_OWNERS)));
+    let futurePickOwners = loadJSON(STORAGE_KEYS.futurePicks, {});
+    let tbdSlots = loadJSON(STORAGE_KEYS.tbdSlots, [...DEFAULT_TBD_SLOTS]);
+    let sleeperPlayerMap = loadJSON(STORAGE_KEYS.playerMap, {});
+    let customLineups = loadJSON(STORAGE_KEYS.customLineups, {});
+    let addedRookies = loadJSON(STORAGE_KEYS.addedRookies, {});
+    let selectedRosterId = Number(loadJSON(STORAGE_KEYS.selectedRoster, 6)) || 6;
+    let mockHighlightRosterId = Number(loadJSON(STORAGE_KEYS.mockHighlight, 0)) || 0;
+    const savedLiveTeams = loadJSON(STORAGE_KEYS.liveTeams, null);
+    if (Array.isArray(savedLiveTeams) && savedLiveTeams.length > 0) {
+      TEAMS.splice(0, TEAMS.length, ...savedLiveTeams);
+    }
+    let mockRoundFilter = 0;
+    let currentMockPicks = [];
+    let currentProspectView = 'table';
+    let dbSeasonModes = {};
+    let histSortCol = 'season';
+    let histSortDir = 'desc';
+    let histSecondarySortCol = 'grade';
+
+    function exportToolConfig() {
+      if (window.ConfigPortability && typeof window.ConfigPortability.exportConfigJson === 'function') {
+        const snap = window.ConfigPortability.exportConfigJson(
+          `ff-tool-config-${new Date().toISOString().slice(0, 10)}.json`,
+          CONFIG_PREFIXES
+        );
+        showToast(`Exported ${Object.keys(snap.storage || {}).length} config keys!`, 'success');
+        return;
+      }
+      showToast('ConfigPortability module not loaded.', 'warning');
+    }
+
+    function reloadAllStoredStateFromLocalStorage() {
+      pickOwners = loadJSON(STORAGE_KEYS.pickOwners, JSON.parse(JSON.stringify(DEFAULT_PICK_OWNERS)));
+      futurePickOwners = loadJSON(STORAGE_KEYS.futurePicks, {});
+      tbdSlots = loadJSON(STORAGE_KEYS.tbdSlots, [...DEFAULT_TBD_SLOTS]);
+      sleeperPlayerMap = loadJSON(STORAGE_KEYS.playerMap, {});
+      customLineups = loadJSON(STORAGE_KEYS.customLineups, {});
+      addedRookies = loadJSON(STORAGE_KEYS.addedRookies, {});
+      selectedRosterId = Number(loadJSON(STORAGE_KEYS.selectedRoster, 6)) || 6;
+      mockHighlightRosterId = Number(loadJSON(STORAGE_KEYS.mockHighlight, 0)) || 0;
+      const savedTeams = loadJSON(STORAGE_KEYS.liveTeams, null);
+      if (Array.isArray(savedTeams) && savedTeams.length > 0) {
+        TEAMS.splice(0, TEAMS.length, ...savedTeams);
+      }
+      const savedDb = loadJSON(STORAGE_KEYS.prospectDb, null);
+      if (Array.isArray(savedDb) && savedDb.length > 0) {
+        prospectDb = savedDb;
+      }
+      modelWeights = loadJSON(STORAGE_KEYS.modelWeights, JSON.parse(JSON.stringify(DEFAULT_MODEL_WEIGHTS)));
+      renderMockHighlightSelect();
+      renderMyTeam();
+      simulateLinearMock();
+
+      renderModelLab();
+    }
+
+    const DEFAULT_MODEL_WEIGHTS = {
+      WR: { capital: 45, efficiency: 25, breakout: 12, volume: 10, trend: 8 },
+      RB: { capital: 50, efficiency: 22, breakout: 8,  volume: 12, trend: 8 },
+      TE: { capital: 45, efficiency: 25, breakout: 12, volume: 10, trend: 8 },
+      QB: { capital: 48, efficiency: 30, breakout: 5,  volume: 9,  trend: 8 }
+    };
+    const MODEL_RATIONALE = {
+      WR: 'WR model leans on Draft Capital + YPRR/Route Grade (efficiency) + Breakout Age/Dominator, matching historical WR1/WR2 dynasty hit rates.',
+      RB: 'RB model weights Draft Capital highest, paired with YCO/Att & Avoided Tackles (evasion) plus receiving work for 4-FLEX formats.',
+      TE: 'TE model prioritizes Draft Capital and Route Efficiency (YPRR / PFF Grade), where elite college separators break out fastest.',
+      QB: '1QB model balances Draft Capital with PFF Passing Grade and Big-Time Throw vs. Turnover-Worthy Play margin.'
+    };
+    const PILLAR_LABELS = {
+      capital: 'Draft Capital',
+      efficiency: 'PFF Efficiency',
+      breakout: 'Age / Breakout',
+      volume: 'Volume / Share',
+      trend: 'YoY Trend'
+    };
+    const PILLAR_DOCS = {
+      capital: {
+        summary: 'Draft slot / pick-capital anchor normalized to 0–100.',
+        formula: 'clamp(100 - log2(pick + 1) * 12.2, 18, 99)',
+        notes: 'Uses your manual projected pick, 2027 mock capital CSV, unified NFL draft pedigree (draft_picks_unified.csv), or historical NFL draft pick CSV.'
+      },
+      efficiency: {
+        summary: 'SOS- & sample-adjusted PFF efficiency (YPRR, YCO/Att, or Pass Grade).',
+        formula: 'WR/TE: min(yprr,4.5)/3.4*78+12 | RB: min(yco,5.2)/4.3*75+12 | QB: (passGrade-50)*1.75',
+        notes: 'Blended with PFF offense grade, capped against single-season outliers, and adjusted with a dampened SOS & snap-sample factor.'
+      },
+      breakout: {
+        summary: 'Early-age college production bonus.',
+        formula: 'clamp(92 - (max(18.5, breakoutAge) - 18.5) * 12, 28, 94)',
+        notes: 'Rewarding younger breakouts reduces cohort-age bias; omitted when missing on historical rows.'
+      },
+      volume: {
+        summary: 'SOS-tempered market share / workload durability across the season.',
+        formula: 'min(dom,45)/38*82+8 or min(90, 32 + sqrt(vol)*3.8) * sqrt(adjSos) * sampleFactor',
+        notes: 'Helps filter out low-snap outliers.'
+      },
+      trend: {
+        summary: 'Year-over-year change in primary PFF facet metric.',
+        formula: 'clamp(60 + clamp(yoyDelta, -1.5, 1.5) * 22, 20, 98)',
+        notes: 'Requires at least two seasons of PFF data for the player.'
+      }
+    };
+
+    const SOS_MULTIPLIERS = {
+      sec: 1.05, bigten: 1.05, 'big ten': 1.05, acc: 1.00, big12: 1.00, 'big 12': 1.00,
+      notredame: 1.00, 'notre dame': 1.00, aac: 0.90, american: 0.90, mwc: 0.90,
+      mountainwest: 0.90, sunbelt: 0.90, 'sun belt': 0.90, cusa: 0.84, mac: 0.83, fcs: 0.82
+    };
+
+    let modelWeights = loadJSON(STORAGE_KEYS.modelWeights, JSON.parse(JSON.stringify(DEFAULT_MODEL_WEIGHTS)));
+    let modelLabPos = 'WR';
+
+    function normName(s) {
+      return String(s || '')
+        .toLowerCase()
+        .replace(/\b(jr|sr|ii|iii|iv|v)\.?$/g, '')
+        .replace(/[^a-z0-9]/g, '')
+        .trim();
+    }
+    function clamp(v, lo = 0, hi = 100) { return Math.max(lo, Math.min(hi, v)); }
+
+    function getDraftPedigreeRecord(p) {
+      const map = window.__FF_DRAFT_PEDIGREE__;
+      if (!map || typeof map.getDraftPick !== 'function') return null;
+      return map.getDraftPick(p.name, p.season || null);
+    }
+
+    function getSosMultiplier(entry) {
+      const season = entry?.season || entry?.pff?.latestSeason || '';
+      const sosEntry = window.PffLoader?.getSosEntry?.(entry?.school || entry?.pff?.team_name || '', season);
+      if (sosEntry && Number.isFinite(Number(sosEntry.sos_mult))) {
+        return clamp(Number(sosEntry.sos_mult), 0.90, 1.08);
+      }
+
+      const rawConf = String(entry?.conference || entry?.pff?.conference || '').toLowerCase().trim();
+      if (rawConf && SOS_MULTIPLIERS[rawConf] != null) {
+        return clamp(SOS_MULTIPLIERS[rawConf], 0.90, 1.08);
+      }
+
+      const school = String(entry?.school || '').toLowerCase();
+      if (/(alabama|georgia|lsu|auburn|texas|oklahoma|tennessee|florida|ole miss|missouri|kentucky|arkansas|south carolina|vanderbilt|ohio state|michigan|penn state|oregon|usc|ucla|washington|indiana|iowa|wisconsin|nebraska|michigan state|maryland|rutgers|purdue|northwestern|illinois|minnesota)/.test(school)) {
+        return 1.05;
+      }
+      if (/(clemson|miami|florida state|louisville|nc state|unc|north carolina|duke|virginia|georgia tech|smu|pittsburgh|syracuse|boston college|tcu|kansas state|oklahoma state|texas tech|baylor|utah|arizona|arizona state|colorado|byu|iowa state|ucf|cincinnati|houston|west virginia|notre dame)/.test(school)) {
+        return 1.00;
+      }
+      return 0.90;
+    }
+    function scoreToTier(s) {
+      if (s >= 80) return 'S';
+      if (s >= 70) return 'A';
+      if (s >= 58) return 'B';
+      if (s >= 46) return 'C';
+      return 'D';
+    }
+    function getNormalizedWeights(pos) {
+      const w = modelWeights[pos] || DEFAULT_MODEL_WEIGHTS.WR;
+      const sum = Object.values(w).reduce((a, b) => a + Number(b || 0), 0) || 1;
+      return {
+        capital: (Number(w.capital) || 0) / sum,
+        efficiency: (Number(w.efficiency) || 0) / sum,
+        breakout: (Number(w.breakout) || 0) / sum,
+        volume: (Number(w.volume) || 0) / sum,
+        trend: (Number(w.trend) || 0) / sum
+      };
+    }
+
+    function computeProspectModel(p) {
+      const pf = p.pff || {};
+      const nw = getNormalizedWeights(p.pos);
+      const isHist = Boolean(p.isHistorical);
+      const sosMult = getSosMultiplier(p);
+      const adjSos = 1 + (sosMult - 1) * 0.65;
+
+      const snapsRaw = parseFloat(pf.latestSnaps ?? pf.routes ?? pf.attempts ?? '');
+      const sampleFactor = (!isNaN(snapsRaw) && snapsRaw > 0 && snapsRaw < 250)
+        ? Math.max(0.82, snapsRaw / 250)
+        : 1;
+
+      let capitalScore = null;
+      const capMaps = window.__FF_CAPITAL_OVERRIDES__;
+      const capKey = `${normName(p.name)}::${String(p.pos || '').toUpperCase().trim()}`;
+      const histDraftRow = capMaps?.nflDraft?.get(capKey);
+      const mock2027Row = capMaps?.mock2027?.get(capKey);
+      const pedigree = getDraftPedigreeRecord(p);
+      const effectiveDraftCap = p.draftCap || mock2027Row?.proj_pick || pedigree?.pick || histDraftRow?.nfl_draft_pick || '';
+      const capNum = parseFloat(effectiveDraftCap);
+      if (!isNaN(capNum) && capNum > 0) {
+        capitalScore = clamp(Math.round(100 - Math.log2(capNum + 1) * 12.2), 18, 99);
+      } else if (!isHist && p.rank && p.rank <= 36) {
+        capitalScore = clamp(Math.round(100 - Math.log2((8 + (p.rank - 1) * 5.2) + 1) * 12.2), 18, 99);
+      }
+
+      let efficiencyScore = null;
+      if (p.pos === 'WR' || p.pos === 'TE') {
+        const yprrRaw = parseFloat(p.yprr) || parseFloat(pf.latestYprr) || parseFloat(pf.peakYprr);
+        const yprr = (!isNaN(yprrRaw) && yprrRaw > 0) ? Math.min(yprrRaw, 4.5) : NaN;
+        const grade = parseFloat(pf.latestGrade) || parseFloat(pf.peakGrade);
+        if (!isNaN(yprr) && yprr > 0) efficiencyScore = clamp(Math.round((yprr / 3.4) * 78 + 12), 20, 96);
+        if (!isNaN(grade) && grade > 0) {
+          const gScore = clamp((grade - 50) * 1.65, 18, 96);
+          efficiencyScore = efficiencyScore !== null ? Math.round(efficiencyScore * 0.50 + gScore * 0.50) : Math.round(gScore);
+        }
+      } else if (p.pos === 'RB') {
+        const ycoRaw = parseFloat(pf.latestYco) || parseFloat(pf.peakYco);
+        const yco = (!isNaN(ycoRaw) && ycoRaw > 0) ? Math.min(ycoRaw, 5.2) : NaN;
+        const grade = parseFloat(pf.latestGrade) || parseFloat(pf.peakGrade);
+        if (!isNaN(yco) && yco > 0) efficiencyScore = clamp(Math.round((yco / 4.3) * 75 + 12), 20, 95);
+        if (!isNaN(grade) && grade > 0) {
+          const gScore = clamp((grade - 50) * 1.65, 18, 95);
+          efficiencyScore = efficiencyScore !== null ? Math.round(efficiencyScore * 0.50 + gScore * 0.50) : Math.round(gScore);
+        }
+      } else if (p.pos === 'QB') {
+        const pGrade = parseFloat(pf.latestPassGrade) || parseFloat(pf.latestGrade);
+        if (!isNaN(pGrade) && pGrade > 0) efficiencyScore = clamp(Math.round((pGrade - 50) * 1.75), 20, 96);
+      }
+      if (efficiencyScore === null && !isHist && p.rank) {
+        efficiencyScore = clamp(Math.round(78 - (p.rank - 1) * 1.35), 30, 88);
+      }
+
+      let breakoutScore = null;
+      const bo = parseFloat(p.breakoutAge);
+      if (!isNaN(bo) && bo > 0) {
+        const clampedBo = Math.max(18.5, bo);
+        breakoutScore = clamp(Math.round(92 - (clampedBo - 18.5) * 12), 28, 94);
+      } else if (!isHist && p.rank && p.rank <= 36) {
+        breakoutScore = clamp(Math.round(76 - (p.rank - 1) * 1.05), 35, 84);
+      }
+
+      let volumeScore = null;
+      const dom = parseFloat(p.dominator);
+      if (!isNaN(dom) && dom > 0) {
+        volumeScore = clamp(Math.round((Math.min(dom, 45) / 38) * 82 + 8), 22, 94);
+      } else if (pf.latestVolume > 0) {
+        volumeScore = clamp(Math.round(Math.min(90, 32 + Math.sqrt(pf.latestVolume) * 3.8)), 25, 90);
+      } else if (!isHist && p.rank && p.rank <= 36) {
+        volumeScore = clamp(Math.round(72 - (p.rank - 1) * 1.0), 30, 82);
+      }
+
+      if (efficiencyScore !== null) efficiencyScore = clamp(Math.round(efficiencyScore * adjSos * sampleFactor), 15, 96);
+      if (volumeScore !== null) volumeScore = clamp(Math.round(volumeScore * Math.sqrt(adjSos) * sampleFactor), 20, 94);
+
+      let trendScore = null;
+      if (pf.yoyDelta !== null && pf.yoyDelta !== undefined && !isNaN(pf.yoyDelta)) {
+        const safeDelta = p.pos === 'QB' ? clamp(pf.yoyDelta, -20, 20) : clamp(pf.yoyDelta, -1.5, 1.5);
+        const scale = p.pos === 'QB' ? 1.8 : 22;
+        trendScore = clamp(Math.round(60 + safeDelta * scale), 20, 98);
+      }
+
+      const adjNw = {
+        capital: isHist ? nw.capital + 0.08 : nw.capital,
+        efficiency: isHist ? Math.max(0.05, nw.efficiency - 0.05) : nw.efficiency,
+        breakout: nw.breakout,
+        volume: nw.volume,
+        trend: isHist ? Math.max(0.02, nw.trend - 0.03) : nw.trend
+      };
+
+      const rawPillars = {
+        capital: capitalScore,
+        efficiency: efficiencyScore,
+        breakout: breakoutScore,
+        volume: volumeScore,
+        trend: trendScore
+      };
+      let activeWeightSum = 0;
+      let weightedSum = 0;
+      Object.keys(rawPillars).forEach(k => {
+        if (rawPillars[k] !== null && rawPillars[k] !== undefined) {
+          activeWeightSum += adjNw[k];
+          weightedSum += rawPillars[k] * adjNw[k];
+        }
+      });
+
+      const effectiveWeights = { capital: 0, efficiency: 0, breakout: 0, volume: 0, trend: 0 };
+      if (activeWeightSum > 0) {
+        Object.keys(rawPillars).forEach(k => {
+          if (rawPillars[k] !== null && rawPillars[k] !== undefined) {
+            effectiveWeights[k] = adjNw[k] / activeWeightSum;
+          }
+        });
+      }
+
+      const total = activeWeightSum > 0 ? Math.round(weightedSum / activeWeightSum) : 50;
+
+      return {
+        modelScore: clamp(total, 10, 99),
+        modelTier: scoreToTier(total),
+        pillars: rawPillars,
+        weights: effectiveWeights,
+        sosMult,
+        draftPedigree: pedigree,
+        nflOutcome: histDraftRow || null,
+        mock2027: mock2027Row || null,
+        yoyTrend: pf.yoyDelta ?? null,
+        pffSummary: pf.summary || 'No PFF match yet'
+      };
+    }
+
+    function formatPedigreeBadge(pedigree) {
+      if (!pedigree || (!pedigree.round && !pedigree.pick && !pedigree.team)) return '';
+      const rd = pedigree.round ? `Rd ${pedigree.round}` : '';
+      const pk = pedigree.pick ? `#${pedigree.pick}` : '';
+      const yr = pedigree.season ? `${pedigree.season} ` : '';
+      const tm = pedigree.team ? ` • ${pedigree.team}` : '';
+      const age = pedigree.draftAge ? ` (age ${pedigree.draftAge})` : '';
+      return `<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-blue-100 text-[#003B71] text-[9px] font-bold ml-1.5">${yr}${[rd, pk].filter(Boolean).join(' ')}${tm}${age}</span>`;
+    }
+
+    function openPillarDoc(key) {
+      const doc = PILLAR_DOCS[key];
+      if (!doc) return;
+      document.getElementById('bd-title').textContent = `${PILLAR_LABELS[key]} — Metric Definition`;
+      document.getElementById('bd-sub').textContent = doc.summary;
+      document.getElementById('bd-body').innerHTML = `
+        <div class="p-3.5 rounded-2xl bg-blue-50/90 border border-blue-200 space-y-2">
+          <p class="text-[11px] font-bold uppercase text-slate-500">Formula</p>
+          <pre class="bg-white border border-blue-200 rounded-xl p-3 font-mono text-xs text-[#002c5f] whitespace-pre-wrap">${doc.formula}</pre>
+          <p class="text-xs text-slate-700"><strong>Notes:</strong> ${doc.notes}</p>
+        </div>
+      `;
+      document.getElementById('breakdown-modal').classList.remove('hidden');
+    }
+
+    function toggleModelLab() {
+      const panel = document.getElementById('model-lab-panel');
+      panel.classList.toggle('hidden');
+      if (!panel.classList.contains('hidden')) renderModelLab();
+    }
+
+    function setModelLabPos(pos) {
+      modelLabPos = pos;
+      ['WR', 'RB', 'TE', 'QB'].forEach(k => {
+        const b = document.getElementById(`mlpos-${k}`);
+        if (!b) return;
+        b.className = k === pos
+          ? 'px-3.5 py-1 rounded-full text-xs font-bold bg-[#0057B8] text-white transition'
+          : 'px-3.5 py-1 rounded-full text-xs font-bold text-[#003B71] hover:bg-white/70 transition';
+      });
+      renderModelLab();
+    }
+
+    function renderModelLab() {
+      const w = modelWeights[modelLabPos] || DEFAULT_MODEL_WEIGHTS.WR;
+      const nw = getNormalizedWeights(modelLabPos);
+      document.getElementById('model-lab-rationale').textContent = MODEL_RATIONALE[modelLabPos] || '';
+      document.getElementById('model-lab-sliders').innerHTML = Object.keys(PILLAR_LABELS).map(key => {
+        const pct = Math.round(nw[key] * 100);
+        const doc = PILLAR_DOCS[key];
+        return `
+          <div class="bg-blue-50/90 border border-blue-200 rounded-2xl p-3 space-y-1.5 min-w-0">
+            <div class="flex items-center justify-between gap-1 text-[11px]">
+              <span class="font-bold text-[#002c5f] truncate">${PILLAR_LABELS[key]}</span>
+              <span class="font-extrabold text-[#0057B8] shrink-0">${pct}%</span>
+            </div>
+            <p class="text-[10px] text-slate-600 leading-snug">${doc.summary}</p>
+            <input type="range" min="0" max="65" step="5" value="${w[key]}" oninput="updateModelWeight('${key}', this.value)" class="w-full accent-[#0057B8] cursor-pointer" />
+            <button type="button" onclick="openPillarDoc('${key}')" class="text-[10px] font-bold text-[#0057B8] hover:underline">ⓘ How it works</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateModelWeight(key, val) {
+      modelWeights[modelLabPos][key] = Number(val);
+      saveJSON(STORAGE_KEYS.modelWeights, modelWeights);
+      renderModelLab();
+
+    }
+
+    function applyModelPreset(name) {
+      const presets = {
+        balanced:   DEFAULT_MODEL_WEIGHTS,
+        capital:    { WR:{capital:60,efficiency:18,breakout:10,volume:8,trend:4},  RB:{capital:65,efficiency:15,breakout:5,volume:11,trend:4},  TE:{capital:60,efficiency:18,breakout:10,volume:8,trend:4},  QB:{capital:62,efficiency:23,breakout:5,volume:6,trend:4} },
+        efficiency: { WR:{capital:25,efficiency:45,breakout:14,volume:8,trend:8},  RB:{capital:28,efficiency:40,breakout:6,volume:16,trend:10}, TE:{capital:25,efficiency:45,breakout:12,volume:10,trend:8}, QB:{capital:25,efficiency:50,breakout:5,volume:10,trend:10} },
+        riser:      { WR:{capital:28,efficiency:24,breakout:14,volume:10,trend:24}, RB:{capital:32,efficiency:20,breakout:8,volume:14,trend:26}, TE:{capital:28,efficiency:24,breakout:12,volume:10,trend:26}, QB:{capital:30,efficiency:28,breakout:6,volume:10,trend:26} }
+      };
+      modelWeights = JSON.parse(JSON.stringify(presets[name] || DEFAULT_MODEL_WEIGHTS));
+      saveJSON(STORAGE_KEYS.modelWeights, modelWeights);
+      renderModelLab();
+
+      showToast(`Applied "${name}" model preset!`, 'success');
+    }
+
+    function resetModelWeights() {
+      modelWeights = JSON.parse(JSON.stringify(DEFAULT_MODEL_WEIGHTS));
+      saveJSON(STORAGE_KEYS.modelWeights, modelWeights);
+      renderModelLab();
+
+      showToast('Reset model weights to defaults.', 'info');
+    }
+
+    function openBreakdownModal(id) {
+      const p = getEnrichedProspects().find(x => x.id === id) || prospectDb.find(x => x.id === id);
+      if (!p) return;
+      const m = p.pillars ? p : { ...p, ...computeProspectModel(p) };
+      document.getElementById('bd-title').textContent = `${p.name} (${p.pos} • ${p.school})`;
+      document.getElementById('bd-sub').textContent = `Model Score: ${m.modelScore}/100 (Tier ${m.modelTier}) • SOS ${Number(m.sosMult || 1).toFixed(2)}x • PFF: ${m.pffSummary}`;
+
+      const rows = Object.keys(PILLAR_LABELS).map(k => {
+        const raw = m.pillars[k];
+        if (raw === null || raw === undefined) {
+          return `
+            <div class="space-y-1 opacity-55">
+              <div class="flex justify-between font-bold text-slate-500">
+                <span>${PILLAR_LABELS[k]} (no data — excluded)</span>
+                <span>—</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden"></div>
+            </div>
+          `;
+        }
+        const wt = Math.round(m.weights[k] * 100);
+        const contrib = (raw * m.weights[k]).toFixed(1);
+        return `
+          <div class="space-y-1">
+            <div class="flex justify-between font-bold text-[#002c5f]">
+              <span>${PILLAR_LABELS[k]} (${wt}% eff. weight)</span>
+              <span>${raw}/100 → <span class="text-[#0057B8]">+${contrib}</span></span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-blue-100 overflow-hidden">
+              <div class="h-full bg-[#0057B8]" style="width:${raw}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const impliedPick = window.FFBacktest?.runDraftBacktest?.()?.predictPick?.(m.pillars?.efficiency, p.pos);
+      const impliedLine = impliedPick ? `<p>Implied Pick: <strong>#${impliedPick}</strong></p>` : '';
+      const ped = m.draftPedigree;
+      const pedLine = ped ? `<p>NFL Draft: <strong>${ped.season || ''} Rd ${ped.round || '—'} #${ped.pick || '—'} (${ped.team || '—'})</strong></p>` : '';
+
+      document.getElementById('bd-body').innerHTML = `
+        <div class="p-3.5 rounded-2xl bg-blue-50/90 border border-blue-200 flex items-center justify-between gap-3">
+          <div>
+            <p class="text-[11px] font-bold text-slate-500 uppercase">Composite Formula (Active Pillars Only)</p>
+            <p class="text-2xl font-black text-[#002c5f]">${m.modelScore} <span class="text-xs font-bold text-[#0057B8]">Tier ${m.modelTier}</span></p>
+          </div>
+          <div class="text-right text-[11px] text-slate-600">
+            <p>Rank: <strong>#${m.modelRank || p.rank || '—'}</strong></p>
+            <p>SOS Mult: <strong>${Number(m.sosMult || 1).toFixed(2)}x</strong></p>
+            ${pedLine}
+            ${impliedLine}
+            <p>YoY Trend: <strong>${m.yoyTrend !== null ? (m.yoyTrend >= 0 ? `+${m.yoyTrend.toFixed(2)}` : m.yoyTrend.toFixed(2)) : '—'}</strong></p>
+          </div>
+        </div>
+        <div class="space-y-3">${rows}</div>
+        ${p.notes ? `<p class="text-[11px] text-slate-600 bg-slate-50 rounded-xl p-3 border border-slate-200"><strong>Notes:</strong> ${p.notes}</p>` : ''}
+      `;
+      document.getElementById('breakdown-modal').classList.remove('hidden');
+    }
+    function closeBreakdownModal() { document.getElementById('breakdown-modal').classList.add('hidden'); }
+
+    // ==================== SLEEPER SYNC ====================
+    async function syncLiveLeagueFromSleeper(force = false) {
+      const btn = document.getElementById('sync-names-btn');
+      if (btn) { btn.disabled = true; btn.textContent = 'Syncing...'; }
+      try {
+        const [usersRes, rostersRes, tradedRes] = await Promise.all([
+          fetch(`https://api.sleeper.app/v1/league/${LEAGUE_ID}/users`),
+          fetch(`https://api.sleeper.app/v1/league/${LEAGUE_ID}/rosters`),
+          fetch(`https://api.sleeper.app/v1/league/${LEAGUE_ID}/traded_picks`)
+        ]);
+        if (!usersRes.ok || !rostersRes.ok) throw new Error('Sleeper league fetch failed');
+
+        const users = await usersRes.json();
+        const rosters = await rostersRes.json();
+        const tradedPicks = tradedRes.ok ? await tradedRes.json() : [];
+
+        const userMap = {};
+        users.forEach(u => { userMap[u.user_id] = u.display_name || u.username || u.user_id; });
+
+        if (Array.isArray(tradedPicks) && tradedPicks.length > 0) {
+          tradedPicks.forEach(tp => {
+            const season = String(tp.season);
+            if (season === '2027' && tp.round >= 1 && tp.round <= 3) {
+              pickOwners[`${tp.round}-${tp.roster_id}`] = Number(tp.owner_id);
+            } else if ((season === '2028' || season === '2029') && tp.round >= 1 && tp.round <= 3) {
+              futurePickOwners[`${season}-${tp.round}-${tp.roster_id}`] = Number(tp.owner_id);
+            }
+          });
+          saveJSON(STORAGE_KEYS.pickOwners, pickOwners);
+          saveJSON(STORAGE_KEYS.futurePicks, futurePickOwners);
+        }
+
+        const liveTeams = rosters.map(r => ({
+          roster_id: r.roster_id,
+          name: userMap[r.owner_id] || `Roster ${r.roster_id}`,
+          lockedSlot: null,
+          starters: Array.isArray(r.starters) ? r.starters.filter(id => id && id !== '0') : [],
+          players: Array.isArray(r.players) ? r.players : [],
+          reserve: Array.isArray(r.reserve) ? r.reserve : [],
+          taxi: Array.isArray(r.taxi) ? r.taxi : []
+        }));
+
+        const findRosterId = (keywords) => {
+          const match = liveTeams.find(t => keywords.some(k => t.name.toLowerCase().includes(k.toLowerCase())));
+          return match ? match.roster_id : null;
+        };
+
+        const rMatt = findRosterId(['mjlathrum', 'matt']);
+        const rBrady = findRosterId(['bnishida', 'brady']);
+        const rJeff = findRosterId(['jchen', 'jeff']);
+        const rBcho = findRosterId(['bcho']);
+        const rReyes = findRosterId(['reyes', 'justinreyes']);
+        const rVu = findRosterId(['vuwie', 'vu']);
+        const rMason = findRosterId(['mnguyen', 'mason']);
+        const rTrevor = findRosterId(['tmacgordon', 'trevor']);
+        const rHarrison = findRosterId(['airharry', 'harrison']);
+        const rCraze = findRosterId(['craze']);
+        const rBudman = findRosterId(['budman', 'nicolasbu']);
+        const rMirza = findRosterId(['frosty', 'mirza']);
+
+        const mappedLocked = [
+          { slot: 1, roster_id: rMatt }, { slot: 2, roster_id: rBrady }, { slot: 3, roster_id: rJeff },
+          { slot: 4, roster_id: rBcho }, { slot: 5, roster_id: rReyes }, { slot: 6, roster_id: rVu }
+        ].filter(x => x.roster_id !== null);
+
+        if (mappedLocked.length === 6) {
+          LOCKED_TOP6.splice(0, LOCKED_TOP6.length, ...mappedLocked);
+          liveTeams.forEach(t => {
+            const lk = LOCKED_TOP6.find(x => x.roster_id === t.roster_id);
+            t.lockedSlot = lk ? lk.slot : null;
+          });
+        }
+
+        const mappedTbd = [rMason, rTrevor, rHarrison, rCraze, rBudman, rMirza].filter(Boolean);
+        if (mappedTbd.length === 6) {
+          tbdSlots.splice(0, tbdSlots.length, ...mappedTbd);
+          saveJSON(STORAGE_KEYS.tbdSlots, tbdSlots);
+        }
+
+        [
+          [rMatt, rMatt], [rBrady, rBrady], [rJeff, rMatt], [rBcho, rBrady], [rReyes, rReyes], [rVu, rMatt],
+          [rMason, rMatt], [rTrevor, rTrevor], [rHarrison, rMatt], [rCraze, rJeff], [rBudman, rBrady], [rMirza, rBrady]
+        ].forEach(([orig, owner]) => { if (orig && owner) pickOwners[`1-${orig}`] = owner; });
+
+        liveTeams.forEach(t => {
+          for (let rd = 2; rd <= 3; rd++) {
+            const k = `${rd}-${t.roster_id}`;
+            if (!pickOwners[k]) pickOwners[k] = t.roster_id;
+          }
+        });
+        saveJSON(STORAGE_KEYS.pickOwners, pickOwners);
+
+        liveTeams.sort((a, b) => (a.lockedSlot || 99) - (b.lockedSlot || 99) || a.roster_id - b.roster_id);
+        TEAMS.splice(0, TEAMS.length, ...liveTeams);
+        saveJSON(STORAGE_KEYS.liveTeams, liveTeams);
+
+        const neededIds = new Set();
+        TEAMS.forEach(t => [...t.players, ...t.starters, ...t.reserve, ...t.taxi].forEach(id => neededIds.add(String(id))));
+        const missingIds = [...neededIds].filter(id => !sleeperPlayerMap[id] || !sleeperPlayerMap[id].name);
+        if (force || missingIds.length > 0 || !loadJSON(STORAGE_KEYS.playerAgeSync, false)) {
+          const playersRes = await fetch('https://api.sleeper.app/v1/players/nfl');
+          if (!playersRes.ok) throw new Error('Sleeper players fetch failed');
+          const db = await playersRes.json();
+          neededIds.forEach(id => {
+            const p = db[id];
+            if (p) {
+              const name = p.full_name || `${p.first_name || ''} ${p.last_name || ''}`.trim();
+              if (name) sleeperPlayerMap[id] = { name, pos: p.position || '', team: p.team || '', age: Number(p.age) || null, ktc: sleeperPlayerMap[id]?.ktc || 0 };
+            }
+          });
+          saveJSON(STORAGE_KEYS.playerMap, sleeperPlayerMap);
+          saveJSON(STORAGE_KEYS.playerAgeSync, true);
+        }
+
+        const mgrSelect = document.getElementById('manager-select');
+        if (mgrSelect) {
+          mgrSelect.innerHTML = TEAMS.map(t => `<option value="${t.roster_id}" ${t.roster_id === selectedRosterId ? 'selected' : ''}>${t.name}</option>`).join('');
+        }
+        renderMockHighlightSelect();
+        renderMyTeam();
+        simulateLinearMock();
+        if (!document.getElementById('tab-rankings')?.classList.contains('hidden')) renderPowerRankings();
+        showToast('Synced live rosters, traded picks & player names!', 'success');
+      } catch (e) {
+        if (force) showToast('Could not reach Sleeper API.', 'warning');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Sync Live Sleeper'; }
+      }
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const colors = {
+        info: 'bg-white border-[#0057B8] text-[#002c5f]',
+        success: 'bg-emerald-50 border-emerald-500 text-emerald-900',
+        warning: 'bg-amber-50 border-amber-500 text-amber-900',
+        error: 'bg-rose-50 border-rose-500 text-rose-900'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl border-l-4 shadow-xl text-xs font-bold transition-all duration-300 ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3200);
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tabId}`)?.classList.remove('hidden');
+      document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+      if (tabId === 'rankings') renderPowerRankings();
+      if (tabId === 'mock' && currentMockPicks.length === 0) simulateLinearMock();
+      if (tabId === 'prospects') {
+
+        window.FFBacktest?.renderBacktestSummary?.();
+      }
+      if (tabId === 'pff') renderPffTab();
+    }
+
+    function getTeam(rosterId) { return TEAMS.find(t => t.roster_id === Number(rosterId)) || TEAMS[0]; }
+    function teamLabel(rosterId) { return getTeam(rosterId).name; }
+
+    function formatSleeperId(id) {
+      const sId = String(id);
+      const rk = ROOKIE_RANKINGS_2027.find(r => r.id === sId);
+      if (rk) return { name: `${rk.name} [27R]`, pos: rk.pos, team: rk.school, rookieRank: rk.rank, ktc: 0, label: `${rk.name} [27R] (${rk.pos})`, resolved: true, isRookie: true };
+      const entry = sleeperPlayerMap[sId];
+      if (entry && entry.name) return { name: entry.name, pos: entry.pos || '', team: entry.team || '', age: Number(entry.age) || null, ktc: Number(entry.ktc) || 0, label: `${entry.name}${entry.pos ? ` (${entry.pos})` : ''}`, resolved: true, isRookie: false };
+      return { name: `Sleeper ID #${sId}`, pos: '', team: '', ktc: 0, label: `Sleeper ID #${sId}`, resolved: false, isRookie: false };
+    }
+
+    function getRosterLineupState(rosterId) {
+      const team = getTeam(rosterId);
+      const saved = customLineups[String(rosterId)];
+      if (saved && Array.isArray(saved.starters)) return saved;
+      return { starters: [...team.starters], reserve: [...team.reserve], taxi: [...team.taxi] };
+    }
+    function saveRosterLineupState(rosterId, state) {
+      customLineups[String(rosterId)] = state;
+      saveJSON(STORAGE_KEYS.customLineups, customLineups);
+    }
+    function getBenchIds(team, state) {
+      const activeSet = new Set([...state.starters, ...state.reserve, ...state.taxi]);
+      const extraRookies = addedRookies[String(team.roster_id)] || [];
+      return [...new Set([...team.players, ...extraRookies])].filter(pid => !activeSet.has(pid));
+    }
+    function isEligibleForSlot(slot, pos) {
+      if (!pos) return true;
+      if (slot === 'FLEX') return ['RB', 'WR', 'TE'].includes(pos);
+      return pos === slot;
+    }
+    function onSelectRoster(val) {
+      selectedRosterId = Number(val);
+      saveJSON(STORAGE_KEYS.selectedRoster, selectedRosterId);
+      renderMyTeam();
+    }
+
+    function openSwapModal(slotIdx) {
+      const team = getTeam(selectedRosterId);
+      const state = getRosterLineupState(selectedRosterId);
+      const bench = getBenchIds(team, state);
+      const extraRookies = addedRookies[String(team.roster_id)] || [];
+      const slot = STARTER_SLOTS[slotIdx];
+      const curId = state.starters[slotIdx] || '';
+      const curInfo = formatSleeperId(curId);
+
+      const poolIds = [...new Set([...bench, ...state.starters, ...team.players, ...extraRookies])].filter(Boolean);
+      const eligibleIds = poolIds.filter(pid => pid !== curId && isEligibleForSlot(slot, formatSleeperId(pid).pos));
+
+      document.getElementById('swap-modal-title').textContent = `Swap ${slot}: ${curInfo.name}`;
+      document.getElementById('swap-modal-sub').textContent = `Tap any eligible player below to move them into this ${slot} slot.`;
+
+      const body = document.getElementById('swap-modal-body');
+      if (eligibleIds.length === 0) {
+        body.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">No other eligible ${slot} players available on this roster.</p>`;
+      } else {
+        body.innerHTML = eligibleIds.map(pid => {
+          const pInfo = formatSleeperId(pid);
+          const isCurrentlyStarting = state.starters.includes(pid);
+          const pColor = POS_STYLES[pInfo.pos] || 'bg-slate-600 text-white';
+          return `
+            <button onclick="executeSwap(${slotIdx}, '${pid}')" class="player-row w-full flex items-center justify-between px-3.5 py-2.5 text-left">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${pColor} shrink-0">${pInfo.pos || 'NFL'}</span>
+                <div class="min-w-0">
+                  <p class="text-xs font-extrabold text-[#002c5f] truncate">${pInfo.name}</p>
+                  <p class="text-[10px] text-slate-500">${pInfo.team || 'FA'} ${isCurrentlyStarting ? '• Currently Starting' : '• Bench'}</p>
+                </div>
+              </div>
+              <span class="text-xs font-bold text-[#0057B8] shrink-0">Swap ⇄</span>
+            </button>
+          `;
+        }).join('');
+      }
+      document.getElementById('swap-modal').classList.remove('hidden');
+    }
+    function closeSwapModal() { document.getElementById('swap-modal').classList.add('hidden'); }
+
+    function executeSwap(slotIdx, newPlayerId) {
+      const state = getRosterLineupState(selectedRosterId);
+      const slot = STARTER_SLOTS[slotIdx];
+      const newInfo = formatSleeperId(newPlayerId);
+      const existingIdx = state.starters.indexOf(newPlayerId);
+      const oldPlayerId = state.starters[slotIdx];
+      const oldInfo = formatSleeperId(oldPlayerId);
+
+      if (existingIdx !== -1 && existingIdx !== slotIdx) {
+        const otherSlot = STARTER_SLOTS[existingIdx];
+        if (!isEligibleForSlot(otherSlot, oldInfo.pos)) {
+          showToast(`Cannot swap: ${oldInfo.name} (${oldInfo.pos}) cannot play ${otherSlot}.`, 'warning');
+          return;
+        }
+        state.starters[existingIdx] = oldPlayerId;
+      }
+      state.starters[slotIdx] = newPlayerId;
+      saveRosterLineupState(selectedRosterId, state);
+      closeSwapModal();
+      renderMyTeam();
+      showToast(`Moved ${newInfo.name} into ${slot}!`, 'success');
+    }
+
+    function removeAddedRookie(rkId, event) {
+      if (event) event.stopPropagation();
+      const rKey = String(selectedRosterId);
+      if (addedRookies[rKey]) {
+        addedRookies[rKey] = addedRookies[rKey].filter(id => id !== rkId);
+        saveJSON(STORAGE_KEYS.addedRookies, addedRookies);
+      }
+      const state = getRosterLineupState(selectedRosterId);
+      const team = getTeam(selectedRosterId);
+      let changed = false;
+      state.starters = state.starters.map((pid, idx) => {
+        if (pid === rkId) {
+          changed = true;
+          const slot = STARTER_SLOTS[idx];
+          return team.starters[idx] && team.starters[idx] !== rkId
+            ? team.starters[idx]
+            : (team.players.find(id => !state.starters.includes(id) && isEligibleForSlot(slot, formatSleeperId(id).pos)) || '');
+        }
+        return pid;
+      });
+      if (changed) saveRosterLineupState(selectedRosterId, state);
+      renderMyTeam();
+      showToast('Removed 2027 rookie from roster.', 'info');
+    }
+
+    function promoteToFirstEligibleSlot(rosterId, playerId) {
+      const state = getRosterLineupState(rosterId);
+      const info = formatSleeperId(playerId);
+      let targetIdx = STARTER_SLOTS.findIndex(slot => isEligibleForSlot(slot, info.pos) && slot === info.pos);
+      if (targetIdx === -1) targetIdx = STARTER_SLOTS.findIndex(slot => isEligibleForSlot(slot, info.pos));
+      if (targetIdx === -1) targetIdx = 0;
+
+      const existingIdx = state.starters.indexOf(playerId);
+      const displaced = state.starters[targetIdx];
+      state.starters[targetIdx] = playerId;
+      if (existingIdx !== -1 && existingIdx !== targetIdx) state.starters[existingIdx] = displaced;
+      saveRosterLineupState(rosterId, state);
+      renderMyTeam();
+      showToast(`Promoted ${info.name} to starting lineup!`, 'success');
+    }
+
+    function addRookieToSelectedRoster(mode) {
+      const rkId = document.getElementById('add-rookie-select')?.value || '';
+      const rk = ROOKIE_RANKINGS_2027.find(r => r.id === rkId);
+      if (!rk) return;
+      const rKey = String(selectedRosterId);
+      if (!addedRookies[rKey]) addedRookies[rKey] = [];
+      if (!addedRookies[rKey].includes(rkId)) {
+        addedRookies[rKey].push(rkId);
+        saveJSON(STORAGE_KEYS.addedRookies, addedRookies);
+      }
+      if (mode === 'start') promoteToFirstEligibleSlot(selectedRosterId, rkId);
+      else { renderMyTeam(); showToast(`Added ${rk.name} (${rk.pos}) to bench!`, 'success'); }
+    }
+
+    function resetRosterLineup() {
+      delete customLineups[String(selectedRosterId)];
+      saveJSON(STORAGE_KEYS.customLineups, customLineups);
+      renderMyTeam();
+      showToast('Reset lineup to Sleeper default.', 'info');
+    }
+
+    function renderMyTeam() {
+      const mgrSelect = document.getElementById('manager-select');
+      if (mgrSelect && mgrSelect.options.length !== TEAMS.length) {
+        mgrSelect.innerHTML = TEAMS.map(t => `<option value="${t.roster_id}" ${t.roster_id === selectedRosterId ? 'selected' : ''}>${t.name}</option>`).join('');
+      } else if (mgrSelect) mgrSelect.value = String(selectedRosterId);
+
+      const team = getTeam(selectedRosterId);
+      const state = getRosterLineupState(selectedRosterId);
+      const bench = getBenchIds(team, state);
+      const extraRookies = addedRookies[String(team.roster_id)] || [];
+
+      const rkSelect = document.getElementById('add-rookie-select');
+      if (rkSelect && rkSelect.options.length !== ROOKIE_RANKINGS_2027.length) {
+        rkSelect.innerHTML = ROOKIE_RANKINGS_2027.map(r => `<option value="${r.id}">#${r.rank} ${r.name} (${r.pos} — ${r.school})</option>`).join('');
+      }
+
+      document.getElementById('mt-team-name').textContent = team.name;
+      const badge = document.getElementById('mt-slot-badge');
+      if (team.lockedSlot) {
+        badge.textContent = `Locked Slot .0${team.lockedSlot}`;
+        badge.className = 'text-[11px] font-bold px-3 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300';
+      } else {
+        badge.textContent = 'Playoff Slot (7–12 TBD)';
+        badge.className = 'text-[11px] font-bold px-3 py-0.5 rounded-full bg-blue-100 text-[#0057B8] border border-blue-200';
+      }
+
+      const allRosterIds = [...new Set([...team.players, ...extraRookies])];
+      const resolvedCount = allRosterIds.filter(id => formatSleeperId(id).resolved).length;
+      const ktcTotal = state.starters.reduce((sum, id) => sum + formatSleeperId(id).ktc, 0);
+      const defaultKtc = team.starters.reduce((sum, id) => sum + formatSleeperId(id).ktc, 0);
+      const delta = ktcTotal - defaultKtc;
+
+      const owned2027Picks = [];
+      for (let rd = 1; rd <= 3; rd++) {
+        LOCKED_TOP6.forEach(lk => {
+          if (Number(pickOwners[`${rd}-${lk.roster_id}`]) === team.roster_id) {
+            owned2027Picks.push({ label: `2027 ${rd}.${String(lk.slot).padStart(2, '0')}`, orig: lk.roster_id, traded: lk.roster_id !== team.roster_id, isLocked: true });
+          }
+        });
+        tbdSlots.forEach(origRosterId => {
+          const curOwner = pickOwners[`${rd}-${origRosterId}`] !== undefined ? Number(pickOwners[`${rd}-${origRosterId}`]) : Number(origRosterId);
+          if (curOwner === team.roster_id) {
+            owned2027Picks.push({ label: `2027 ${rd}.07–${rd}.12`, orig: origRosterId, traded: Number(origRosterId) !== team.roster_id, isLocked: false });
+          }
+        });
+      }
+
+      const ownedFuturePicks = [];
+      ['2028', '2029'].forEach(yr => {
+        for (let rd = 1; rd <= 3; rd++) {
+          TEAMS.forEach(origTeam => {
+            const key = `${yr}-${rd}-${origTeam.roster_id}`;
+            const curOwner = futurePickOwners[key] !== undefined ? Number(futurePickOwners[key]) : origTeam.roster_id;
+            if (curOwner === team.roster_id) {
+              ownedFuturePicks.push({ label: `${yr} Rd ${rd}`, orig: origTeam.roster_id, traded: origTeam.roster_id !== team.roster_id });
+            }
+          });
+        }
+      });
+
+      document.getElementById('mt-depth-count').textContent = `${allRosterIds.length} IDs`;
+      document.getElementById('mt-depth-sub').textContent = `${state.starters.length} St • ${bench.length} BN • ${state.reserve.length} IR • ${state.taxi.length} Tx`;
+      document.getElementById('mt-ktc-total').textContent = ktcTotal.toLocaleString();
+      document.getElementById('mt-ktc-delta').textContent = `vs default: ${delta >= 0 ? '+' : ''}${delta.toLocaleString()}`;
+      document.getElementById('mt-picks-count').textContent = String(owned2027Picks.length);
+      document.getElementById('mt-resolved-count').textContent = `${resolvedCount} / ${allRosterIds.length}`;
+
+      document.getElementById('starters-container').innerHTML = STARTER_SLOTS.map((slot, idx) => {
+        const curId = state.starters[idx] || '';
+        const info = formatSleeperId(curId);
+        const pillCls = POS_STYLES[slot] || POS_STYLES.FLEX;
+        return `
+          <div onclick="openSwapModal(${idx})" role="button" tabindex="0" class="player-row cursor-pointer flex items-center justify-between gap-3 px-3.5 py-2.5">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-12 text-center py-1 rounded-full text-[11px] font-extrabold ${pillCls} shadow-sm shrink-0">${slot}</span>
+              <div class="min-w-0">
+                <p class="text-sm font-extrabold ${info.resolved ? 'text-[#002c5f]' : 'text-amber-700'} truncate flex items-center gap-2">
+                  <span>${info.name}</span>
+                  ${info.isRookie ? `<button onclick="removeAddedRookie('${curId}', event)" class="text-[10px] px-1.5 py-0.5 rounded-full bg-rose-100 text-rose-700 hover:bg-rose-200 font-bold" title="Remove rookie">✕</button>` : ''}
+                </p>
+                <p class="text-[11px] text-slate-500 font-medium truncate">${info.pos ? `${info.pos}${info.team ? ` • ${info.team}` : ''}` : 'Unmapped ID'}</p>
+              </div>
+            </div>
+            <span class="text-[#0057B8] text-sm font-bold pr-1 shrink-0" title="Click row to swap">⇄</span>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('bn-count').textContent = String(bench.length);
+      const benchEl = document.getElementById('bench-container');
+      if (bench.length === 0) {
+        benchEl.innerHTML = `<p class="text-xs text-slate-500 col-span-full py-2">No bench players.</p>`;
+      } else {
+        benchEl.innerHTML = bench.map(pid => {
+          const info = formatSleeperId(pid);
+          const pPill = POS_STYLES[info.pos] || 'bg-slate-600 text-white';
+          return `
+            <div onclick="promoteToFirstEligibleSlot(${team.roster_id}, '${pid}')" class="player-row cursor-pointer flex items-center justify-between gap-2 px-3 py-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                ${info.pos ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${pPill} shrink-0">${info.pos}</span>` : ''}
+                <span class="text-xs font-bold ${info.resolved ? 'text-[#002c5f]' : 'text-amber-700'} truncate">${info.name}</span>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <span class="px-2 py-0.5 rounded-full bg-[#0057B8]/12 text-[#0057B8] text-[10px] font-bold">Start</span>
+                ${info.isRookie ? `<button onclick="removeAddedRookie('${pid}', event)" class="px-1.5 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-bold">✕</button>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const irList = state.reserve || [];
+      document.getElementById('ir-count').textContent = String(irList.length);
+      document.getElementById('ir-container').innerHTML = irList.length === 0
+        ? `<p class="text-xs text-slate-500">No IR / Reserve players.</p>`
+        : irList.map(pid => {
+            const info = formatSleeperId(pid);
+            return `<div class="px-3.5 py-2 rounded-full bg-rose-50 border border-rose-200 text-xs font-bold text-rose-800 truncate">${info.name} <span class="text-[10px] text-rose-500">${info.pos || ''}</span></div>`;
+          }).join('');
+
+      const taxiList = state.taxi || [];
+      document.getElementById('taxi-count').textContent = String(taxiList.length);
+      document.getElementById('taxi-container').innerHTML = taxiList.length === 0
+        ? `<p class="text-xs text-slate-500">No Taxi squad players.</p>`
+        : taxiList.map(pid => {
+            const info = formatSleeperId(pid);
+            return `<div class="px-3.5 py-2 rounded-full bg-amber-50 border border-amber-200 text-xs font-bold text-amber-800 truncate">${info.name} <span class="text-[10px] text-amber-600">${info.pos || ''}</span></div>`;
+          }).join('');
+
+      const allOwnedPicks = [
+        ...owned2027Picks.map(pk => ({
+          text: `${pk.label}${pk.traded ? ` (via ${teamLabel(pk.orig)})` : ''}`,
+          cls: pk.traded ? 'traded' : pk.isLocked ? 'locked' : ''
+        })),
+        ...ownedFuturePicks.map(pk => ({
+          text: `${pk.label}${pk.traded ? ` (via ${teamLabel(pk.orig)})` : ''}`,
+          cls: pk.traded ? 'traded' : 'future'
+        }))
+      ];
+      document.getElementById('picks-container').innerHTML = allOwnedPicks.length === 0
+        ? `<span class="text-xs text-slate-500">No picks listed.</span>`
+        : allOwnedPicks.map(p => `<div class="pick-pill ${p.cls}"><span class="truncate">${p.text}</span></div>`).join('');
+    }
+
+    function renderMockHighlightSelect() {
+      const sel = document.getElementById('mock-highlight-select');
+      if (!sel) return;
+      sel.innerHTML = `<option value="0">None</option>` + TEAMS.map(t => `<option value="${t.roster_id}" ${t.roster_id === mockHighlightRosterId ? 'selected' : ''}>${t.name}</option>`).join('');
+    }
+    function onMockHighlightChange(val) {
+      mockHighlightRosterId = Number(val) || 0;
+      saveJSON(STORAGE_KEYS.mockHighlight, mockHighlightRosterId);
+      renderMockOutput();
+    }
+    function setMockRound(rd) {
+      mockRoundFilter = rd;
+      [0, 1, 2, 3].forEach(i => {
+        const btn = document.getElementById(`mock-btn-${i}`);
+        if (!btn) return;
+        btn.className = i === rd
+          ? 'px-4 py-1.5 rounded-full text-xs font-bold bg-[#0057B8] text-white transition'
+          : 'px-4 py-1.5 rounded-full text-xs font-bold bg-white/85 text-[#003B71] hover:bg-white transition';
+      });
+      renderMockOutput();
+    }
+    function escapeText(value) {
+      return String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function getLeaguePickInventory() {
+      const picks = Object.fromEntries(TEAMS.map(t => [t.roster_id, []]));
+      for (const original of TEAMS) {
+        const locked = LOCKED_TOP6.find(p => p.roster_id === original.roster_id);
+        for (let round = 1; round <= 3; round++) {
+          const owner = Number(pickOwners[`${round}-${original.roster_id}`] ?? original.roster_id);
+          picks[owner]?.push({ year: 2027, round, slot: locked?.slot, originalId: original.roster_id });
+          for (const year of [2028, 2029]) {
+            const futureOwner = Number(futurePickOwners[`${year}-${round}-${original.roster_id}`] ?? original.roster_id);
+            picks[futureOwner]?.push({ year, round, originalId: original.roster_id });
+          }
+        }
+      }
+      return picks;
+    }
+
+    function getLeagueValuations() {
+      const picks = getLeaguePickInventory();
+      return TEAMS.map(team => FFValuation.summarizeTeam(team, getRosterLineupState(team.roster_id),
+        addedRookies[String(team.roster_id)] || [], formatSleeperId, picks[team.roster_id] || []));
+    }
+
+    const ROSTER_COLORS = { QB: '#19c5a5', RB: '#30a9ed', WR: '#fb3970', TE: '#e744e8', PICKS: '#ffb51a' };
+    let rosterOpenIds = null;
+
+    function getLeagueRosterDetails() {
+      const picks = getLeaguePickInventory();
+      const rosters = TEAMS.map(team => {
+        const state = getRosterLineupState(team.roster_id);
+        const starters = new Set((state.starters || []).filter(Boolean).map(String));
+        const ids = new Set([...(team.players || []), ...starters, ...(state.reserve || []),
+          ...(state.taxi || []), ...(addedRookies[String(team.roster_id)] || [])].filter(Boolean).map(String));
+        const players = [...ids].map(id => {
+          const info = formatSleeperId(id);
+          const result = FFValuation.playerValue(info, starters.has(id));
+          return { id, name: info.name, pos: info.pos, value: result.value, estimated: result.estimated,
+            resolved: info.resolved, starter: starters.has(id) };
+        });
+        return { id: team.roster_id, name: team.name, players, picks: picks[team.roster_id] || [] };
+      });
+      return FFValuation.rankRosterPlayers(rosters);
+    }
+
+    function setAllLeagueRosters(open) {
+      document.querySelectorAll('#league-roster-cards details').forEach(el => { el.open = open; });
+    }
+
+    function renderLeagueRosters() {
+      const container = document.getElementById('league-roster-cards');
+      if (!container) return;
+      const existing = [...container.querySelectorAll('details')];
+      if (existing.length) rosterOpenIds = new Set(existing.filter(el => el.open).map(el => Number(el.dataset.rosterId)));
+      const filter = document.getElementById('roster-position')?.value || 'ALL';
+      const summaries = FFValuation.rankTeams(getLeagueValuations());
+      const details = new Map(getLeagueRosterDetails().map(r => [r.id, r]));
+      const pickValues = [...details.values()].flatMap(r => r.picks.map(p => FFValuation.pickValue(p.year, p.round, p.slot)));
+      const maxValue = Math.max(1, ...summaries.map(t => t.totalValue));
+      const format = n => Math.round(n).toLocaleString();
+      if (rosterOpenIds === null) rosterOpenIds = new Set(summaries.length ? [summaries[0].id] : []);
+      container.innerHTML = summaries.map(team => {
+        const roster = details.get(team.id);
+        const values = { ...team.positional, PICKS: team.pickCapital };
+        const ranks = { ...team.positionRanks, PICKS: team.pickRank };
+        const segments = Object.keys(ROSTER_COLORS).filter(p => values[p] > 0).map(p =>
+          `<span title="${p} rank ${ranks[p]} · ${format(values[p])}" style="background:${ROSTER_COLORS[p]};width:${values[p] / maxValue * 100}%">${ranks[p]}</span>`).join('');
+        const groups = (filter === 'ALL' ? [...FFValuation.POSITIONS, 'PICKS'] : [filter]).map(pos => {
+          let rows;
+          if (pos === 'PICKS') {
+            rows = [...roster.picks].sort((a, b) => a.year - b.year || a.round - b.round || (a.slot || 99) - (b.slot || 99)).map(p => {
+              const label = `${p.year} ${p.slot ? `${p.round}.${String(p.slot).padStart(2, '0')}` : `Round ${p.round}`}`;
+              const via = p.originalId !== team.id ? ` · via ${teamLabel(p.originalId)}` : '';
+              const value = FFValuation.pickValue(p.year, p.round, p.slot);
+              const rank = 1 + pickValues.filter(v => v > value).length;
+              return `<div class="roster-player"><span class="name">${escapeText(label + via)}</span><span class="value">${format(value)}</span><span class="rank" title="League pick value rank">#${rank}</span></div>`;
+            }).join('');
+          } else {
+            rows = roster.players.filter(p => p.pos === pos).map(p =>
+              `<div class="roster-player"><span class="name" title="${p.starter ? 'Starter' : 'Depth'}${p.estimated ? ' · Estimated value' : ' · Imported value'}">${escapeText(p.name)}${p.estimated ? ' <small>est.</small>' : ''}</span><span class="value">${format(p.value)}</span><span class="rank" title="League ${pos} rank">#${p.positionRank}</span></div>`).join('');
+          }
+          return `<div class="roster-group"><h4 style="color:${ROSTER_COLORS[pos]}">${pos === 'PICKS' ? 'Picks' : pos} · Team #${ranks[pos]}</h4><div class="roster-player text-[10px]" aria-hidden="true"><span>${pos === 'PICKS' ? 'Pick' : 'Player'}</span><span>Value</span><span>Rank</span></div>${rows || '<p class="text-xs">No entries</p>'}</div>`;
+        }).join('');
+        const unknown = filter === 'ALL' ? roster.players.filter(p => !p.pos || !FFValuation.POSITIONS.includes(p.pos)) : [];
+        const unresolved = unknown.length ? `<p class="text-xs mt-2">Unranked: ${unknown.map(p => escapeText(p.name)).join(', ')}</p>` : '';
+        return `<details class="roster-card" data-roster-id="${team.id}" ${rosterOpenIds.has(team.id) ? 'open' : ''}><summary><strong>#${team.rank} ${escapeText(team.name)}</strong> <span class="text-xs">· ${format(team.totalValue)} total · ${team.tier}</span><div class="roster-bar" aria-label="Team positional value breakdown">${segments}</div></summary><div class="roster-grid ${filter === 'ALL' ? '' : 'single'}">${groups}</div>${unresolved}</details>`;
+      }).join('');
+    }
+
+    function renderPowerRankings() {
+      const body = document.getElementById('rank-body');
+      if (!body) return;
+      const sort = document.getElementById('rank-sort').value;
+      const all = FFValuation.rankTeams(getLeagueValuations(), sort);
+      const tier = document.getElementById('rank-tier').value;
+      const min = document.getElementById('rank-min-age').value;
+      const max = document.getElementById('rank-max-age').value;
+      const rows = all.filter(t => (tier === 'ALL' || t.tier === tier) &&
+        (!min || (t.weightedAge !== null && t.weightedAge >= Number(min))) &&
+        (!max || (t.weightedAge !== null && t.weightedAge <= Number(max))))
+        .sort((a, b) => b[sort] - a[sort] || a.rank - b.rank);
+      const mine = TEAMS.find(t => /mjlathrum|matt/i.test(t.name))?.roster_id ?? 6;
+      const num = n => Math.round(n).toLocaleString();
+      const rowClass = t => `border-b border-blue-100 ${t.id === mine ? 'bg-emerald-100' : ''}`;
+      body.innerHTML = rows.map(t => `<tr class="${rowClass(t)}"><td class="p-2 font-bold">#${t.rank}</td><td class="p-2"><strong>${escapeText(t.name)}${t.id === mine ? ' · My Team' : ''}</strong><br><span>${t.tier}</span></td><td class="p-2 font-bold">${num(t.totalValue)}</td><td class="p-2">${num(t.starterValue)}</td><td class="p-2">${num(t.depthValue)}</td><td class="p-2">${num(t.pickCapital)}</td><td class="p-2">${t.weightedAge === null ? '—' : t.weightedAge.toFixed(1)}</td></tr>`).join('') || '<tr><td class="p-3" colspan="7">No teams match these filters.</td></tr>';
+      document.getElementById('rank-positions').innerHTML = rows.map(t => `<tr class="${rowClass(t)}"><td class="p-2 font-bold">${escapeText(t.name)}</td>${FFValuation.POSITIONS.map(p => `<td class="p-2">#${t.positionRanks[p]} <span class="text-slate-500">(${num((sort === 'starterValue' ? t.starterPositional : t.positional)[p])})</span></td>`).join('')}<td class="p-2">#${t.pickRank}</td></tr>`).join('');
+      const estimated = all.reduce((s, t) => s + t.estimated, 0);
+      const unresolved = all.reduce((s, t) => s + t.unresolved, 0);
+      document.getElementById('rank-coverage').textContent = `${estimated} estimated player values · ${unresolved} unresolved player IDs excluded. Sync Sleeper and import KTC values for better coverage.`;
+      renderLeagueRosters();
+    }
+
+    function simulateLinearMock() {
+      const simTbdOrder = [...tbdSlots];
+      for (let i = simTbdOrder.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [simTbdOrder[i], simTbdOrder[j]] = [simTbdOrder[j], simTbdOrder[i]];
+      }
+      const picks = [];
+      for (let rd = 1; rd <= 3; rd++) {
+        for (let slot = 1; slot <= 12; slot++) {
+          const lockedObj = LOCKED_TOP6.find(x => x.slot === slot);
+          const origRosterId = lockedObj ? lockedObj.roster_id : simTbdOrder[slot - 7];
+          const currentOwnerId = Number(pickOwners[`${rd}-${origRosterId}`] ?? origRosterId);
+          picks.push({ round: rd, slot, pickLabel: `${rd}.${String(slot).padStart(2, '0')}`,
+            isLocked: Boolean(lockedObj), origRosterId, currentOwnerId, traded: origRosterId !== currentOwnerId });
+        }
+      }
+      const mode = document.getElementById('mock-mode')?.value || 'bpa';
+      currentMockPicks = FFValuation.simulateDraft(ROOKIE_RANKINGS_2027, picks, getLeagueValuations(), mode);
+      renderMockOutput();
+    }
+    function renderMockOutput() {
+      const out = document.getElementById('mock-output');
+      if (!out) return;
+      renderMockHighlightSelect();
+      const rounds = mockRoundFilter === 0 ? [1, 2, 3] : [mockRoundFilter];
+      out.innerHTML = rounds.map(rd => {
+        const picks = currentMockPicks.filter(p => p.round === rd);
+        return `
+          <div class="space-y-3">
+            <h3 class="text-sm font-extrabold uppercase tracking-wider text-white flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+              Round ${rd} (Linear ${rd}.01 – ${rd}.12)
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+              ${picks.map(p => {
+                const origName = teamLabel(p.origRosterId);
+                const ownerName = teamLabel(p.currentOwnerId);
+                const isHi = mockHighlightRosterId > 0 && p.currentOwnerId === mockHighlightRosterId;
+                const posPill = POS_STYLES[p.prospect.pos] || 'bg-slate-600 text-white';
+                return `
+                  <div class="glass-panel rounded-2xl p-3.5 ${isHi ? 'ring-2 ring-emerald-400' : ''} space-y-2 transition">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-xs font-extrabold text-[#0057B8]">${p.pickLabel} ${p.traded ? `<span class="text-[10px] text-rose-600">(via ${origName})</span>` : ''}</span>
+                      <span class="text-xs font-bold text-[#002c5f] truncate max-w-[130px]">${ownerName}</span>
+                    </div>
+                    <div class="pt-2 border-t border-blue-100 flex items-center justify-between gap-2">
+                      <div class="truncate">
+                        <span class="text-sm font-extrabold text-[#002c5f] block truncate">${p.prospect.name}</span>
+                        <span class="text-[10px] text-slate-500 font-medium">${p.prospect.school}</span>
+                      </div>
+                      <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full ${posPill} shrink-0">${p.prospect.pos} • #${p.prospect.rank}</span>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== PROSPECT MODEL + COMBINED COHORT + HISTORICAL DB ====================
+    const TIER_ORDER = { S: 1, A: 2, B: 3, C: 4, D: 5 };
+    const TIER_STYLES = {
+      S: 'bg-amber-100 text-amber-800 border-amber-300',
+      A: 'bg-emerald-100 text-emerald-800 border-emerald-300',
+      B: 'bg-blue-100 text-[#0057B8] border-blue-300',
+      C: 'bg-indigo-100 text-indigo-800 border-indigo-300',
+      D: 'bg-slate-200 text-slate-700 border-slate-300'
+    };
+    const TIER_HEX = { S: '#f59e0b', A: '#10b981', B: '#0057B8', C: '#6366f1', D: '#64748b' };
+
+    function buildDefaultProspectDb() {
+      return ROOKIE_RANKINGS_2027.map(r => ({
+        id: r.id, rank: r.rank, name: r.name, pos: r.pos, school: r.school,
+        draftCap: '', breakoutAge: '', dominator: '', yprr: '', comp: '', notes: '', pff: {}, isHistorical: false
+      }));
+    }
+
+    let prospectDb = loadJSON(STORAGE_KEYS.prospectDb, null);
+    if (!Array.isArray(prospectDb) || prospectDb.length === 0) prospectDb = buildDefaultProspectDb();
+    let prospectPosFilter = 'ALL';
+    let prospectSortCol = 'modelScore';
+    let prospectSortDir = 'desc';
+    let compareIds = new Set();
+
+    function saveProspectDb() { saveJSON(STORAGE_KEYS.prospectDb, prospectDb); }
+
+    function setProspectView(view) {
+      currentProspectView = view;
+      ['table', 'grid', 'database'].forEach(v => {
+        const btn = document.getElementById(`pview-${v}`);
+        if (!btn) return;
+        btn.className = v === view
+          ? 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#0057B8] text-white transition'
+          : 'px-3.5 py-1.5 rounded-full text-xs font-bold text-[#003B71] hover:bg-white/70 transition';
+      });
+      document.getElementById('prospect-table-view').classList.toggle('hidden', view !== 'table');
+      document.getElementById('prospect-grid-view').classList.toggle('hidden', view !== 'grid');
+      document.getElementById('prospect-database-view').classList.toggle('hidden', view !== 'database');
+
+    }
+
+    function buildPositionalCohortProspects(posFilter, yearFrom, yearTo) {
+      const yMin = Math.min(Number(yearFrom), Number(yearTo));
+      const yMax = Math.max(Number(yearFrom), Number(yearTo));
+      const facets = posFilter === 'QB'
+        ? ['passing']
+        : posFilter === 'RB'
+          ? ['rushing', 'receiving']
+          : posFilter === 'ALL'
+            ? ['receiving', 'rushing', 'passing']
+            : ['receiving'];
+
+      const grouped = new Map();
+      facets.forEach(facet => {
+        (pffStore[facet] || []).forEach(r => {
+          const yr = Number(r.season || 0);
+          if (yr < yMin || yr > yMax) return;
+          const pos = r.position === 'HB' ? 'RB' : (r.position || (facet === 'passing' ? 'QB' : facet === 'rushing' ? 'RB' : 'WR'));
+          if (posFilter !== 'ALL' && pos !== posFilter) return;
+
+          if (facet === 'receiving' && (pos === 'WR' || pos === 'TE')) {
+            const routes = parseFloat(r.routes);
+            const targets = parseFloat(r.targets);
+            if (!isNaN(routes) && routes < 50 && (isNaN(targets) || targets < 15)) return;
+            const yprrRaw = parseFloat(r.yprr);
+            if (!isNaN(yprrRaw) && (yprrRaw <= 0 || yprrRaw > 6.5)) return;
+          } else if (facet === 'rushing' && pos === 'RB') {
+            const attempts = parseFloat(r.attempts);
+            if (!isNaN(attempts) && attempts < 25) return;
+            const ycoRaw = parseFloat(r.yco_attempt);
+            if (!isNaN(ycoRaw) && (ycoRaw <= 0 || ycoRaw > 8.0)) return;
+          } else if (facet === 'passing' && pos === 'QB') {
+            const attempts = parseFloat(r.attempts);
+            if (!isNaN(attempts) && attempts < 75) return;
+          }
+
+          const key = `${normName(r.player)}::${pos}`;
+          if (!grouped.has(key)) {
+            grouped.set(key, {
+              id: `hist-${key}`,
+              rank: null,
+              name: r.player || 'Unknown',
+              pos,
+              school: r.team_name || '—',
+              season: yr,
+              draftCap: '',
+              breakoutAge: '',
+              dominator: '',
+              yprr: '',
+              comp: '',
+              notes: `${yMin}–${yMax} PFF Cohort`,
+              isHistorical: true,
+              rows: []
+            });
+          }
+          grouped.get(key).rows.push({ ...r, _facet: facet });
+        });
+      });
+
+      const list = [...grouped.values()].map(entry => {
+        entry.rows.sort((a, b) => Number(b.season || 0) - Number(a.season || 0));
+        const latest = entry.rows[0] || {};
+        const prev = entry.rows[1] || null;
+        const peakYprr = Math.max(0, ...entry.rows.map(x => parseFloat(x.yprr) || 0).filter(v => v <= 6.5));
+        const peakYco = Math.max(0, ...entry.rows.map(x => parseFloat(x.yco_attempt) || 0).filter(v => v <= 8.0));
+        const peakGrade = Math.max(0, ...entry.rows.map(x => parseFloat(x.grades_offense) || 0));
+
+        const lMetric = entry.pos === 'QB'
+          ? parseFloat(latest.grades_pass || latest.grades_offense)
+          : entry.pos === 'RB'
+            ? parseFloat(latest.yco_attempt)
+            : parseFloat(latest.yprr);
+        const pMetric = prev
+          ? (entry.pos === 'QB'
+            ? parseFloat(prev.grades_pass || prev.grades_offense)
+            : entry.pos === 'RB'
+              ? parseFloat(prev.yco_attempt)
+              : parseFloat(prev.yprr))
+          : NaN;
+
+        let rawDelta = (!isNaN(lMetric) && !isNaN(pMetric)) ? (lMetric - pMetric) : null;
+        if (rawDelta !== null) {
+          rawDelta = entry.pos === 'QB' ? clamp(rawDelta, -20, 20) : clamp(rawDelta, -1.5, 1.5);
+        }
+
+        const safeYprr = parseFloat(latest.yprr) <= 6.5 ? latest.yprr : '';
+        const safeYco = parseFloat(latest.yco_attempt) <= 8.0 ? latest.yco_attempt : '';
+
+        entry.season = latest.season || entry.season;
+        entry.school = latest.team_name || entry.school;
+        entry.yprr = safeYprr || '';
+        entry.pff = {
+          latestSeason: latest.season || entry.season,
+          latestYprr: safeYprr || '',
+          peakYprr: peakYprr ? peakYprr.toFixed(2) : '',
+          latestYco: safeYco || '',
+          peakYco: peakYco ? peakYco.toFixed(2) : '',
+          latestPassGrade: latest.grades_pass || '',
+          latestGrade: latest.grades_offense || '',
+          peakGrade: peakGrade ? peakGrade.toFixed(1) : '',
+          latestVolume: parseFloat(latest.targets || latest.routes || latest.attempts || 0),
+          latestSnaps: parseFloat(latest.routes || latest.attempts || 0),
+          yoyDelta: rawDelta,
+          summary: `${latest.season || entry.season}: ${
+            entry.pos === 'QB' ? `${latest.grades_pass || latest.grades_offense || '—'} PASS`
+            : entry.pos === 'RB' ? `${safeYco || '—'} yco/a`
+            : `${safeYprr || '—'} yprr`
+          } • ${latest.grades_offense || '—'} OFF`
+        };
+        const m = computeProspectModel(entry);
+        return { ...entry, ...m };
+      });
+
+      list.sort((a, b) => b.modelScore - a.modelScore);
+      list.forEach((p, i) => { p.modelRank = i + 1; });
+      return list;
+    }
+
+    function getEnrichedProspects() {
+      const mode = document.getElementById('prospect-cohort-mode')?.value || '2027';
+      const yFrom = document.getElementById('prospect-year-from')?.value || '2020';
+      const yTo = document.getElementById('prospect-year-to')?.value || '2026';
+      const summaryEl = document.getElementById('prospect-cohort-summary');
+
+      if (mode === 'cohort_range') {
+        const list = buildPositionalCohortProspects(prospectPosFilter, yFrom, yTo);
+        if (summaryEl) {
+          summaryEl.textContent = `Historical Cohort ${prospectPosFilter} (${yFrom}–${yTo}: ${list.length} players, 1 row each)`;
+        }
+        return list;
+      }
+
+      if (mode === 'combined') {
+        const boardKeys = new Set(prospectDb.map(p => `${normName(p.name)}::${p.pos}`));
+        const boardList = prospectDb.map(p => ({ ...p, isHistorical: false, ...computeProspectModel({ ...p, isHistorical: false }) }));
+        const histList = buildPositionalCohortProspects(prospectPosFilter, yFrom, yTo)
+          .filter(h => !boardKeys.has(`${normName(h.name)}::${h.pos}`));
+
+        const combined = [...boardList, ...histList];
+        combined.sort((a, b) => b.modelScore - a.modelScore || (a.rank || 999) - (b.rank || 999));
+        combined.forEach((p, idx) => { p.modelRank = idx + 1; });
+        if (summaryEl) {
+          summaryEl.textContent = `Combined: ${boardList.length} (2027) + ${histList.length} (Hist ${yFrom}–${yTo}) = ${combined.length} unique prospects`;
+        }
+        return combined;
+      }
+
+      const enriched = prospectDb.map(p => ({ ...p, isHistorical: false, ...computeProspectModel({ ...p, isHistorical: false }) }));
+      enriched.sort((a, b) => b.modelScore - a.modelScore || a.rank - b.rank);
+      enriched.forEach((p, idx) => { p.modelRank = idx + 1; });
+      if (summaryEl) summaryEl.textContent = `2027 Class Board (${enriched.length} prospects)`;
+      return enriched;
+    }
+
+    function getFilteredProspects() {
+      const q = (document.getElementById('prospect-search')?.value || '').trim().toLowerCase();
+      const tierFilter = document.getElementById('prospect-tier-filter')?.value || 'ALL';
+      return getEnrichedProspects().filter(p => {
+        if (prospectPosFilter !== 'ALL' && p.pos !== prospectPosFilter) return false;
+        if (tierFilter !== 'ALL' && p.modelTier !== tierFilter) return false;
+        if (q && !`${p.name} ${p.school} ${p.comp || ''} ${p.notes || ''} ${p.pffSummary || ''} ${p.draftPedigree?.team || ''}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+    }
+
+    function renderProspectCurrentView() {
+      renderProspectTierSummary();
+      if (currentProspectView === 'grid') render2x2Grid();
+      else if (currentProspectView === 'database') renderHistoricalDatabase();
+      else renderProspectDb();
+      window.FFBacktest?.renderBacktestSummary?.();
+    }
+
+    function getHistoricalPool() {
+      const all = [];
+      ['passing', 'receiving', 'rushing'].forEach(facet => {
+        (pffStore[facet] || []).forEach((r, idx) => {
+          const pos = r.position === 'HB' ? 'RB' : (r.position || (facet === 'passing' ? 'QB' : facet === 'rushing' ? 'RB' : 'WR'));
+          const eff = facet === 'receiving' ? (r.yprr ?? '—') : facet === 'rushing' ? (r.yco_attempt ?? '—') : (r.grades_pass ?? '—');
+          const sample = facet === 'receiving' ? (r.routes ?? r.player_game_count ?? '—') : (r.attempts ?? r.player_game_count ?? '—');
+          all.push({
+            id: `pff-${facet}-${r.season}-${normName(r.player)}-${idx}`,
+            name: r.player || 'Unknown',
+            pos,
+            school: r.team_name || '—',
+            season: String(r.season || ''),
+            isHistorical: Number(r.season || 2026) < 2026,
+            grade: r.grades_offense ?? '—',
+            eff,
+            sample,
+            raw: r
+          });
+        });
+      });
+      return all;
+    }
+
+    function getPlayerSeasonSeries(name, pos) {
+      const key = normName(name);
+      const facet = pos === 'QB' ? 'passing' : pos === 'RB' ? 'rushing' : 'receiving';
+      const primary = (pffStore[facet] || []).filter(r => normName(r.player) === key);
+      const secondary = pos === 'RB' ? (pffStore.receiving || []).filter(r => normName(r.player) === key) : [];
+
+      const byYear = {};
+      primary.forEach(r => {
+        const yr = String(r.season || '');
+        if (!yr) return;
+        byYear[yr] = {
+          season: yr,
+          grade: parseFloat(r.grades_offense) || null,
+          yprr: parseFloat(r.yprr) || null,
+          yco: parseFloat(r.yco_attempt) || null,
+          passGrade: parseFloat(r.grades_pass) || null,
+          receptions: parseFloat(r.receptions) || null,
+          targets: parseFloat(r.targets) || null,
+          routes: parseFloat(r.routes) || null,
+          attempts: parseFloat(r.attempts) || null
+        };
+      });
+      secondary.forEach(r => {
+        const yr = String(r.season || '');
+        if (!yr) return;
+        byYear[yr] = Object.assign(byYear[yr] || { season: yr }, {
+          receptions: parseFloat(r.receptions) || byYear[yr]?.receptions || null,
+          targets: parseFloat(r.targets) || byYear[yr]?.targets || null,
+          routes: parseFloat(r.routes) || byYear[yr]?.routes || null,
+          yprr: parseFloat(r.yprr) || byYear[yr]?.yprr || null
+        });
+      });
+      return byYear;
+    }
+
+    function resetSeasonModes() {
+      dbSeasonModes = {};
+      renderHistoricalDatabase();
+    }
+
+    function sortHistDb(col, shiftKey = false) {
+      if (shiftKey && col !== histSortCol) {
+        histSecondarySortCol = col;
+      } else if (histSortCol === col) {
+        histSortDir = histSortDir === 'desc' ? 'asc' : 'desc';
+      } else {
+        histSortCol = col;
+        histSortDir = 'desc';
+      }
+      renderHistoricalDatabase();
+    }
+
+    function renderHistoricalDatabase() {
+      const chipsEl = document.getElementById('db-season-chips');
+      const thead = document.getElementById('db-hist-thead');
+      const tbody = document.getElementById('db-hist-tbody');
+      if (!chipsEl || !tbody) return;
+
+      chipsEl.innerHTML = SEASONS.map(yr => {
+        const mode = dbSeasonModes[yr] || 'ignore';
+        const label = mode === 'include' ? `${yr} (+)` : mode === 'exclude' ? `${yr} (−)` : yr;
+        return `<button type="button" onclick="cycleSeasonMode('${yr}')" class="season-chip ${mode}">${label}</button>`;
+      }).join('');
+
+      if (thead) {
+        const cols = [
+          { key: null, label: 'Cmp' },
+          { key: 'name', label: 'Player' },
+          { key: 'pos', label: 'Pos' },
+          { key: 'school', label: 'School' },
+          { key: 'season', label: 'Season' },
+          { key: 'cohort', label: 'Cohort' },
+          { key: 'grade', label: 'Grade' },
+          { key: 'eff', label: 'Eff / Rate' },
+          { key: 'sample', label: 'Sample' }
+        ];
+        thead.innerHTML = `<tr>${cols.map(c => {
+          if (!c.key) return `<th class="py-2.5 px-3">${c.label}</th>`;
+          const arrow = histSortCol === c.key ? (histSortDir === 'asc' ? ' ▲' : ' ▼') : (histSecondarySortCol === c.key ? ' ·' : ' ↕');
+          return `<th class="py-2.5 px-3 sortable-th" onclick="sortHistDb('${c.key}', event.shiftKey)">${c.label}<span class="text-[#0057B8]">${arrow}</span></th>`;
+        }).join('')}</tr>`;
+      }
+
+      const mergeHist = Boolean(document.getElementById('db-merge-historical')?.checked);
+      const q = (document.getElementById('prospect-search')?.value || '').trim().toLowerCase();
+      const inc = new Set(Object.entries(dbSeasonModes).filter(([, m]) => m === 'include').map(([y]) => y));
+      const exc = new Set(Object.entries(dbSeasonModes).filter(([, m]) => m === 'exclude').map(([y]) => y));
+
+      const rows = getHistoricalPool().filter(r => {
+        if (!mergeHist && r.isHistorical) return false;
+        if (prospectPosFilter !== 'ALL' && r.pos !== prospectPosFilter) return false;
+        if (inc.size > 0 && !inc.has(r.season)) return false;
+        if (exc.has(r.season)) return false;
+        if (q && !`${r.name} ${r.school}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const cmpHist = (a, b, col, dir) => {
+        const av = col === 'cohort' ? (a.isHistorical ? 0 : 1) : a[col];
+        const bv = col === 'cohort' ? (b.isHistorical ? 0 : 1) : b[col];
+        const an = parseFloat(av), bn = parseFloat(bv);
+        if (!isNaN(an) && !isNaN(bn)) return dir === 'asc' ? an - bn : bn - an;
+        return dir === 'asc' ? String(av || '').localeCompare(String(bv || '')) : String(bv || '').localeCompare(String(av || ''));
+      };
+      rows.sort((a, b) => {
+        const d1 = cmpHist(a, b, histSortCol, histSortDir);
+        if (d1 !== 0 || !histSecondarySortCol) return d1;
+        return cmpHist(a, b, histSecondarySortCol, 'desc');
+      });
+
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-slate-500">No historical rows match your year/position filters.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.slice(0, 250).map(r => {
+        const checked = compareIds.has(r.id) ? 'checked' : '';
+        return `
+          <tr class="hover:bg-blue-50/70">
+            <td class="py-2 px-3"><input type="checkbox" ${checked} onchange="toggleCompareId('${r.id}')" class="rounded border-blue-300" /></td>
+            <td class="py-2 px-3 font-bold text-[#002c5f]">${r.name}</td>
+            <td class="py-2 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${POS_STYLES[r.pos] || 'bg-slate-600 text-white'}">${r.pos}</span></td>
+            <td class="py-2 px-3 text-slate-600">${r.school}</td>
+            <td class="py-2 px-3 font-mono font-bold">${r.season}</td>
+            <td class="py-2 px-3 text-[10px] font-bold ${r.isHistorical ? 'text-amber-700' : 'text-emerald-700'}">${r.isHistorical ? 'Historical' : '2026'}</td>
+            <td class="py-2 px-3 font-mono">${r.grade}</td>
+            <td class="py-2 px-3 font-mono">${r.eff}</td>
+            <td class="py-2 px-3 font-mono">${r.sample}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function cycleSeasonMode(yr) {
+      const cur = dbSeasonModes[yr] || 'ignore';
+      dbSeasonModes[yr] = cur === 'ignore' ? 'include' : cur === 'include' ? 'exclude' : 'ignore';
+      renderHistoricalDatabase();
+    }
+
+    function setProspectPosFilter(pos) {
+      prospectPosFilter = pos;
+      ['ALL', 'QB', 'RB', 'WR', 'TE'].forEach(k => {
+        const btn = document.getElementById(`ppos-${k}`);
+        if (!btn) return;
+        btn.className = k === pos
+          ? 'px-3 py-1 rounded-full text-[11px] font-bold bg-[#0057B8] text-white transition'
+          : 'px-3 py-1 rounded-full text-[11px] font-bold text-[#003B71] hover:bg-white/70 transition';
+      });
+
+    }
+
+    function sortProspects(col) {
+      if (prospectSortCol === col) prospectSortDir = prospectSortDir === 'asc' ? 'desc' : 'asc';
+      else {
+        prospectSortCol = col;
+        prospectSortDir = (col === 'modelScore' || col === 'yoyTrend' || col.startsWith('pillar_')) ? 'desc' : 'asc';
+      }
+      renderProspectDb();
+    }
+
+    function renderProspectTierSummary() {
+      const mode = document.getElementById('prospect-cohort-mode')?.value || '2027';
+      const rows = getEnrichedProspects();
+      const counts = { S: 0, A: 0, B: 0, C: 0, D: 0 };
+      const boardCounts = { S: 0, A: 0, B: 0, C: 0, D: 0 };
+
+      rows.forEach(p => {
+        if (counts[p.modelTier] !== undefined) counts[p.modelTier]++;
+        if (!p.isHistorical && boardCounts[p.modelTier] !== undefined) boardCounts[p.modelTier]++;
+      });
+
+      const labels = {
+        S: 'Blue-Chip (80+)',
+        A: 'Rd 1 (70–79)',
+        B: 'Upside (58–69)',
+        C: 'Mid-Rd (46–57)',
+        D: 'Depth (<46)'
+      };
+      const el = document.getElementById('prospect-tier-summary');
+      if (!el) return;
+
+      el.innerHTML = ['S', 'A', 'B', 'C', 'D'].map(t => `
+        <div class="glass-panel rounded-2xl p-3.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full border ${TIER_STYLES[t]}">Tier ${t}</span>
+            <span class="text-lg font-extrabold text-[#002c5f]">${counts[t]}</span>
+          </div>
+          <p class="text-[10px] text-slate-500 font-semibold mt-1.5">${labels[t]}${mode === 'combined' ? ` • 2027: ${boardCounts[t]}` : ''}</p>
+        </div>
+      `).join('');
+    }
+
+    function renderPillarCell(val, id) {
+      if (val === null || val === undefined || val === '') {
+        return `<td class="py-2.5 px-2.5 text-center font-mono text-[11px] text-slate-400">—</td>`;
+      }
+      const num = Number(val);
+      const tone = num >= 80
+        ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+        : num >= 65
+          ? 'bg-blue-100 text-[#003B71] border-blue-200'
+          : num >= 50
+            ? 'bg-slate-100 text-slate-700 border-slate-200'
+            : 'bg-rose-50 text-rose-700 border-rose-200';
+      return `
+        <td class="py-2.5 px-2.5 text-center">
+          <button onclick="openBreakdownModal('${id}')" class="inline-flex items-center justify-center min-w-[38px] px-2 py-0.5 rounded-full border text-[11px] font-mono font-extrabold ${tone} hover:brightness-95 transition" title="Inspect formula breakdown">
+            ${num}
+          </button>
+        </td>
+      `;
+    }
+
+    function renderProspectDb() {
+      let rows = getFilteredProspects();
+      const pillarKeys = ['capital', 'efficiency', 'breakout', 'volume', 'trend'];
+
+      rows.sort((a, b) => {
+        let av, bv;
+        if (prospectSortCol.startsWith('pillar_')) {
+          const pk = prospectSortCol.replace('pillar_', '');
+          av = a.pillars?.[pk];
+          bv = b.pillars?.[pk];
+          const aNull = av === null || av === undefined;
+          const bNull = bv === null || bv === undefined;
+          if (aNull && bNull) return a.modelRank - b.modelRank;
+          if (aNull) return 1;
+          if (bNull) return -1;
+          return prospectSortDir === 'asc' ? av - bv : bv - av;
+        }
+        if (prospectSortCol === 'modelTier') { av = TIER_ORDER[a.modelTier] || 99; bv = TIER_ORDER[b.modelTier] || 99; }
+        else if (['modelScore', 'modelRank', 'rank', 'yoyTrend'].includes(prospectSortCol)) {
+          av = a[prospectSortCol] ?? (prospectSortDir === 'asc' ? 9999 : -9999);
+          bv = b[prospectSortCol] ?? (prospectSortDir === 'asc' ? 9999 : -9999);
+        } else {
+          av = String(a[prospectSortCol] || '').toLowerCase();
+          bv = String(b[prospectSortCol] || '').toLowerCase();
+        }
+        return av < bv ? (prospectSortDir === 'asc' ? -1 : 1) : av > bv ? (prospectSortDir === 'asc' ? 1 : -1) : a.modelRank - b.modelRank;
+      });
+
+      const tbody = document.getElementById('prospect-tbody');
+      if (!tbody) return;
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="12" class="py-8 text-center text-slate-500 text-xs">No prospects match your filters.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.slice(0, 250).map(p => {
+        const isRowBoard = !p.isHistorical;
+        const scoreColor = p.modelScore >= 80 ? 'bg-amber-500' : p.modelScore >= 70 ? 'bg-emerald-500' : p.modelScore >= 58 ? 'bg-[#0057B8]' : 'bg-indigo-500';
+        const isChecked = compareIds.has(p.id);
+        const classBadge = isRowBoard
+          ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[9px] font-extrabold mr-1">2027</span>`
+          : `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[9px] font-extrabold mr-1">${p.season || 'Hist'}</span>`;
+        const pedigreeBadge = formatPedigreeBadge(p.draftPedigree);
+        const pillarCells = pillarKeys.map(k => renderPillarCell(p.pillars?.[k], p.id)).join('');
+
+        return `
+          <tr class="hover:bg-blue-50/80 transition ${isChecked ? 'bg-blue-100/60' : ''}">
+            <td class="py-2.5 px-3 text-center"><input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleCompareId('${p.id}')" class="rounded border-blue-300 text-[#0057B8]" /></td>
+            <td class="py-2.5 px-3 font-mono font-extrabold text-[#0057B8]">#${p.modelRank}</td>
+            <td class="py-2.5 px-3 font-mono font-semibold text-slate-500 whitespace-nowrap">${classBadge}${isRowBoard && p.rank ? `#${p.rank}` : ''}</td>
+            <td class="py-2.5 px-3"><span class="rounded-full px-2.5 py-0.5 text-[11px] font-extrabold border ${TIER_STYLES[p.modelTier]}">${p.modelTier}</span></td>
+            <td class="py-2.5 px-3">
+              <p class="font-extrabold text-[#002c5f] whitespace-nowrap flex items-center flex-wrap">${p.name}${pedigreeBadge}</p>
+              <p class="text-[10px] text-slate-500">${p.school}</p>
+            </td>
+            <td class="py-2.5 px-3"><span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${POS_STYLES[p.pos] || 'bg-slate-600 text-white'}">${p.pos}</span></td>
+            <td class="py-2.5 px-3">
+              <button onclick="openBreakdownModal('${p.id}')" class="flex items-center gap-2 hover:underline" title="Click to view exact score math">
+                <div class="w-14 h-2 rounded-full bg-blue-100 overflow-hidden shrink-0"><div class="h-full ${scoreColor}" style="width:${p.modelScore}%"></div></div>
+                <span class="font-extrabold text-[#002c5f] text-xs">${p.modelScore}</span>
+              </button>
+            </td>
+            ${pillarCells}
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function getMetricValue(p, key) {
+      if (key === 'modelScore') return p.modelScore;
+      if (key === 'efficiency') return p.pillars.efficiency ?? p.modelScore;
+      const v = parseFloat(p[key]);
+      if (!isNaN(v)) return v;
+      const r = p.rank || 18;
+      if (key === 'dominator') return Number((36 - r * 0.52).toFixed(1));
+      if (key === 'yprr') return Number((parseFloat(p.pff?.latestYprr) || (3.2 - r * 0.048)).toFixed(2));
+      if (key === 'breakoutAge') return Number((18.6 + r * 0.095).toFixed(1));
+      if (key === 'draftCap') return Math.round(6 + r * 4.5);
+      return 0;
+    }
+
+    function render2x2Grid() {
+      const container = document.getElementById('scatter-chart-container');
+      if (!container) return;
+      const xKey = document.getElementById('grid-x-axis').value;
+      const yKey = document.getElementById('grid-y-axis').value;
+      const labelMap = {
+        efficiency: 'PFF Efficiency Score (0–100)',
+        dominator: 'Dominator Rating (%)',
+        breakoutAge: 'Breakout Age (Lower = Better)',
+        draftCap: 'Projected Pick # (Lower = Better)',
+        yprr: 'YPRR',
+        modelScore: 'Composite Model Score (0–100)'
+      };
+      const invertX = (xKey === 'breakoutAge' || xKey === 'draftCap');
+      const invertY = (yKey === 'breakoutAge' || yKey === 'draftCap');
+
+      const items = getFilteredProspects()
+        .map(p => ({ ...p, xVal: getMetricValue(p, xKey), yVal: getMetricValue(p, yKey) }))
+        .sort((a, b) => b.modelScore - a.modelScore);
+
+      if (items.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-500 text-center py-12">No prospects match your filters.</p>`;
+        return;
+      }
+
+      const xVals = items.map(i => i.xVal), yVals = items.map(i => i.yVal);
+      const minX = Math.min(...xVals), maxX = Math.max(...xVals);
+      const minY = Math.min(...yVals), maxY = Math.max(...yVals);
+      const padX = (maxX - minX) * 0.14 || 1;
+      const padY = (maxY - minY) * 0.14 || 1;
+      const domMinX = minX - padX, domMaxX = maxX + padX;
+      const domMinY = minY - padY, domMaxY = maxY + padY;
+
+      const W = 760, H = 440, PL = 68, PR = 32, PT = 30, PB = 54;
+      const cw = W - PL - PR, ch = H - PT - PB;
+      const scaleX = v => PL + (invertX ? (1 - (v - domMinX) / (domMaxX - domMinX)) : ((v - domMinX) / (domMaxX - domMinX))) * cw;
+      const scaleY = v => PT + (invertY ? ((v - domMinY) / (domMaxY - domMinY)) : (1 - (v - domMinY) / (domMaxY - domMinY))) * ch;
+      const midX = PL + cw / 2;
+      const midY = PT + ch / 2;
+
+      const dotsSvg = items.map((p, idx) => {
+        const cx = clamp(scaleX(p.xVal), PL + 12, W - PR - 12).toFixed(1);
+        const cy = clamp(scaleY(p.yVal), PT + 14, H - PB - 12).toFixed(1);
+        const color = TIER_HEX[p.modelTier] || '#0057B8';
+        const last = p.name.split(' ').slice(-1)[0];
+        const showLabel = idx < 35;
+        return `
+          <g class="cursor-pointer" onmouseenter="showGridHover('${p.id}', '${xKey}', ${p.xVal}, '${yKey}', ${p.yVal})" onclick="openBreakdownModal('${p.id}')">
+            <circle cx="${cx}" cy="${cy}" r="${idx < 35 ? 7.5 : 5.5}" fill="${color}" fill-opacity="${idx < 35 ? '0.92' : '0.68'}" stroke="#ffffff" stroke-width="1.8"></circle>
+            ${showLabel ? `<text x="${cx}" y="${Number(cy) - 10}" text-anchor="middle" font-size="9" font-weight="700" fill="#002c5f">${last}</text>` : ''}
+          </g>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto block">
+          <defs><clipPath id="quadClip"><rect x="${PL}" y="${PT}" width="${cw}" height="${ch}" rx="12" /></clipPath></defs>
+          <rect x="${midX}" y="${PT}" width="${cw/2}" height="${ch/2}" fill="rgba(16,185,129,0.10)" />
+          <rect x="${PL}" y="${PT}" width="${cw/2}" height="${ch/2}" fill="rgba(0,87,184,0.06)" />
+          <rect x="${midX}" y="${midY}" width="${cw/2}" height="${ch/2}" fill="rgba(245,158,11,0.06)" />
+          <rect x="${PL}" y="${midY}" width="${cw/2}" height="${ch/2}" fill="rgba(100,116,139,0.05)" />
+          <text x="${W - PR - 12}" y="${PT + 18}" text-anchor="end" font-size="10" font-weight="800" fill="#047857">ELITE QUADRANT</text>
+          <text x="${PL + 12}" y="${PT + 18}" text-anchor="start" font-size="10" font-weight="700" fill="#0057B8">HIGH CEILING</text>
+          <text x="${W - PR - 12}" y="${H - PB - 10}" text-anchor="end" font-size="10" font-weight="700" fill="#b45309">HIGH VOLUME / VALUE</text>
+          <text x="${PL + 12}" y="${H - PB - 10}" text-anchor="start" font-size="10" font-weight="700" fill="#64748b">DEVELOPMENTAL</text>
+          <line x1="${midX}" y1="${PT}" x2="${midX}" y2="${H - PB}" stroke="#0057B8" stroke-dasharray="5,5" stroke-opacity="0.35" stroke-width="1.5" />
+          <line x1="${PL}" y1="${midY}" x2="${W - PR}" y2="${midY}" stroke="#0057B8" stroke-dasharray="5,5" stroke-opacity="0.35" stroke-width="1.5" />
+          <rect x="${PL}" y="${PT}" width="${cw}" height="${ch}" rx="12" fill="none" stroke="rgba(0,87,184,0.22)" stroke-width="1.5" />
+          <g clip-path="url(#quadClip)">${dotsSvg}</g>
+          <text x="${PL + cw/2}" y="${H - 14}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#002c5f">${labelMap[xKey]}</text>
+          <text x="18" y="${PT + ch/2}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#002c5f" transform="rotate(-90 18 ${PT + ch/2})">${labelMap[yKey]}</text>
+        </svg>
+      `;
+    }
+
+    function showGridHover(id, xKey, xVal, yKey, yVal) {
+      const p = getEnrichedProspects().find(x => x.id === id);
+      const card = document.getElementById('grid-hover-card');
+      if (!p || !card) return;
+      card.innerHTML = `
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <span class="font-extrabold text-[#002c5f]">${p.name}</span>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${POS_STYLES[p.pos]}">${p.pos}</span>
+        </div>
+        <p class="text-[11px] text-slate-500 mb-2">${p.school} • ${p.isHistorical ? (p.season || 'Hist') : '2027 Class'} • Mdl #${p.modelRank} • Tier ${p.modelTier}</p>
+        <div class="space-y-1 text-[11px]">
+          <div class="flex justify-between"><span class="text-slate-500">${xKey}:</span><span class="font-bold text-[#0057B8]">${xVal}</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">${yKey}:</span><span class="font-bold text-[#0057B8]">${yVal}</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">Model Score:</span><span class="font-bold text-emerald-700">${p.modelScore}</span></div>
+        </div>
+      `;
+    }
+
+    function toggleCompareId(id) {
+      if (compareIds.has(id)) compareIds.delete(id);
+      else {
+        if (compareIds.size >= 4) { showToast('Max 4 prospects for comparison.', 'warning'); renderProspectCurrentView(); return; }
+        compareIds.add(id);
+      }
+      document.getElementById('compare-count-label').textContent = `${compareIds.size} selected`;
+      document.getElementById('compare-btn').disabled = compareIds.size < 2;
+
+      if (!document.getElementById('compare-panel').classList.contains('hidden')) {
+        if (compareIds.size < 2) document.getElementById('compare-panel').classList.add('hidden');
+        else renderCompareGrid();
+      }
+    }
+    function toggleCompareDrawer() {
+      const panel = document.getElementById('compare-panel');
+      panel.classList.toggle('hidden');
+      if (!panel.classList.contains('hidden')) renderCompareGrid();
+    }
+    function clearCompareSelection() {
+      compareIds.clear();
+      document.getElementById('compare-count-label').textContent = '0 selected';
+      document.getElementById('compare-btn').disabled = true;
+      document.getElementById('compare-panel').classList.add('hidden');
+
+    }
+    function renderCompareGrid() {
+      const enriched = getEnrichedProspects();
+      const histPool = getHistoricalPool();
+      const metricMode = document.getElementById('cmp-metric-select')?.value || 'auto';
+      const yrs = [...SEASONS].reverse();
+
+      const items = [...compareIds].map(id => {
+        const p = enriched.find(x => x.id === id);
+        if (p) return p;
+        const h = histPool.find(x => x.id === id);
+        if (!h) return null;
+        return {
+          id: h.id, name: h.name, pos: h.pos, school: h.school, modelRank: '—',
+          modelScore: '—', modelTier: 'B',
+          pillars: { capital: '—', efficiency: h.eff, breakout: '—', volume: h.sample, trend: '—' },
+          pff: { latestSeason: h.season, latestGrade: h.grade, latestVolume: h.sample, summary: `${h.season} PFF` }
+        };
+      }).filter(Boolean);
+
+      document.getElementById('compare-grid').innerHTML = items.map(p => {
+        const series = getPlayerSeasonSeries(p.name, p.pos);
+        const cells = yrs.map(yr => {
+          const s = series[yr];
+          if (!s) return `<td class="py-1.5 px-2 font-mono text-slate-400">—</td>`;
+          let val = '—';
+          if (metricMode === 'auto') {
+            val = p.pos === 'QB' ? (s.passGrade != null ? s.passGrade.toFixed(1) : '—')
+                : p.pos === 'RB' ? (s.yco != null ? s.yco.toFixed(2) : '—')
+                : (s.yprr != null ? s.yprr.toFixed(2) : '—');
+          } else {
+            val = s[metricMode] != null ? Number(s[metricMode]).toFixed(metricMode === 'grades_offense' ? 1 : 0) : '—';
+          }
+          return `<td class="py-1.5 px-2 font-mono font-bold text-[#002c5f]">${val}</td>`;
+        }).join('');
+
+        return `
+          <div class="bg-blue-50/90 border border-blue-200 rounded-2xl p-4 space-y-3 min-w-0">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-sm font-extrabold text-[#002c5f] truncate">${p.name}</p>
+                <p class="text-[11px] text-slate-500 truncate">${p.pos} • ${p.school} • Mdl #${p.modelRank} • Score ${p.modelScore}</p>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold border ${TIER_STYLES[p.modelTier]} shrink-0">${p.modelTier}</span>
+            </div>
+            <div class="grid grid-cols-5 gap-1.5 text-[10px]">
+              <div class="bg-white/80 rounded-lg p-1.5 text-center"><span class="text-slate-400 block">Cap</span><strong class="text-[#002c5f]">${p.pillars.capital ?? '—'}</strong></div>
+              <div class="bg-white/80 rounded-lg p-1.5 text-center"><span class="text-slate-400 block">Eff</span><strong class="text-[#002c5f]">${p.pillars.efficiency ?? '—'}</strong></div>
+              <div class="bg-white/80 rounded-lg p-1.5 text-center"><span class="text-slate-400 block">Age</span><strong class="text-[#002c5f]">${p.pillars.breakout ?? '—'}</strong></div>
+              <div class="bg-white/80 rounded-lg p-1.5 text-center"><span class="text-slate-400 block">Vol</span><strong class="text-[#002c5f]">${p.pillars.volume ?? '—'}</strong></div>
+              <div class="bg-white/80 rounded-lg p-1.5 text-center"><span class="text-slate-400 block">YoY</span><strong class="text-[#0057B8]">${p.pillars.trend ?? '—'}</strong></div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-[11px]">
+                <thead>
+                  <tr class="border-b border-blue-200 text-slate-500">
+                    ${yrs.map(yr => `<th class="py-1 px-2">${yr}</th>`).join('')}
+                  </tr>
+                </thead>
+                <tbody><tr>${cells}</tr></tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openCsvImportModal() { document.getElementById('csv-modal').classList.remove('hidden'); }
+    function closeCsvImportModal() { document.getElementById('csv-modal').classList.add('hidden'); }
+    function applyCsvImport() {
+      const raw = (document.getElementById('csv-import-text').value || '').trim();
+      if (!raw) return showToast('Paste CSV rows first.', 'warning');
+      let updated = 0;
+      raw.split('\n').map(l => l.trim()).filter(Boolean).forEach(line => {
+        const cols = line.split(',').map(c => c.trim());
+        const nameLower = (cols[0] || '').toLowerCase();
+        if (!nameLower || nameLower === 'name') return;
+        const p = prospectDb.find(x => x.name.toLowerCase() === nameLower);
+        if (!p) return;
+        if (cols[1]) p.draftCap = cols[1];
+        if (cols[2]) p.breakoutAge = cols[2];
+        if (cols[3]) p.dominator = cols[3];
+        if (cols[4]) p.yprr = cols[4];
+        if (cols[5]) p.comp = cols[5];
+        if (cols[6]) p.notes = cols.slice(6).join(', ');
+        updated++;
+      });
+      saveProspectDb();
+      closeCsvImportModal();
+
+      showToast(`Imported overrides for ${updated} prospect(s)!`, updated > 0 ? 'success' : 'warning');
+    }
+    function exportProspectsCsv() {
+      const rows = getEnrichedProspects();
+      const header = 'modelRank,class,myRank,name,pos,school,modelScore,tier,cap,eff,age,vol,yoy,nflSeason,nflRound,nflPick,nflTeam,pffSummary,draftCap,breakoutAge,dominator,yprr,comp';
+      const body = rows.map(p => [
+        p.modelRank,
+        p.isHistorical ? (p.season || 'Hist') : '2027',
+        p.rank || '',
+        p.name,
+        p.pos,
+        p.school,
+        p.modelScore,
+        p.modelTier,
+        p.pillars?.capital ?? '',
+        p.pillars?.efficiency ?? '',
+        p.pillars?.breakout ?? '',
+        p.pillars?.volume ?? '',
+        p.pillars?.trend ?? '',
+        p.draftPedigree?.season || '',
+        p.draftPedigree?.round || '',
+        p.draftPedigree?.pick || '',
+        p.draftPedigree?.team || '',
+        (p.pffSummary || '').replace(/,/g, ' '),
+        p.draftCap || '',
+        p.breakoutAge || '',
+        p.dominator || '',
+        p.yprr || '',
+        (p.comp || '').replace(/,/g, ' ')
+      ].join(',')).join('\n');
+      const blob = new Blob([`${header}\n${body}`], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = '2027_prospect_model.csv'; a.click();
+      URL.revokeObjectURL(url);
+      showToast('Exported 2027_prospect_model.csv', 'success');
+    }
+
+    // ==================== PFF ANALYTICS ====================
+    const PFF_FACET_COLS = {
+      passing: ['season', 'player', 'position', 'team_name', 'player_game_count', 'attempts', 'yards', 'touchdowns', 'grades_offense', 'grades_pass', 'big_time_throws', 'turnover_worthy_plays', 'avg_depth_of_target'],
+      receiving: ['season', 'player', 'position', 'team_name', 'player_game_count', 'routes', 'targets', 'receptions', 'yards', 'touchdowns', 'yprr', 'avg_depth_of_target', 'grades_offense', 'grades_pass_route', 'contested_catch_rate', 'drop_rate', 'avoided_tackles', 'epa'],
+      rushing: ['season', 'player', 'position', 'team_name', 'player_game_count', 'attempts', 'yards', 'touchdowns', 'yco_attempt', 'avoided_tackles', 'elusive_rating', 'breakaway_percent', 'grades_offense', 'grades_run']
+    };
+
+    const pffStore = { passing: [], receiving: [], rushing: [] };
+    let activePffFacet = 'receiving';
+    let pffSortCol = 'grades_offense';
+    let pffSortDir = 'desc';
+    let pffSecondarySortCol = null;
+    let pffActiveCols = {
+      passing: [...PFF_FACET_COLS.passing],
+      receiving: [...PFF_FACET_COLS.receiving],
+      rushing: [...PFF_FACET_COLS.rushing]
+    };
+
+    function parseSimpleCsv(text) {
+      if (window.PffLoader && typeof window.PffLoader.parseSimpleCsv === 'function') {
+        return window.PffLoader.parseSimpleCsv(text);
+      }
+      const lines = text.split(/\r?\n/).filter(l => l.trim());
+      if (lines.length < 2) return [];
+      const headers = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g, ''));
+      return lines.slice(1).map(line => {
+        const vals = line.split(',').map(v => v.trim().replace(/^"|"$/g, ''));
+        const obj = {};
+        headers.forEach((h, i) => { obj[h] = vals[i] ?? ''; });
+        return obj;
+      });
+    }
+
+    function detectFacetFromCsv(headers, filename) {
+      const hSet = new Set(headers.map(h => h.toLowerCase()));
+      const fn = (filename || '').toLowerCase();
+      if (fn.includes('pass') || hSet.has('grades_pass') || (hSet.has('attempts') && hSet.has('big_time_throws'))) return 'passing';
+      if (fn.includes('rush') || hSet.has('grades_run') || hSet.has('yco_attempt')) return 'rushing';
+      return 'receiving';
+    }
+
+    function detectSeasonFromFilename(filename, fallback) {
+      const m = (filename || '').match(/\b(202[0-9])\b/);
+      return m ? m[1] : fallback;
+    }
+
+    function populatePffConferenceSelect() {
+      const sel = document.getElementById('pff-conf-filter');
+      if (!sel) return;
+      const cur = sel.value || 'ALL';
+      const confs = new Set();
+      ['passing', 'receiving', 'rushing'].forEach(f => {
+        (pffStore[f] || []).forEach(r => {
+          const c = r.conference || r.conf || '';
+          if (c) confs.add(c);
+        });
+      });
+      sel.innerHTML = '<option value="ALL">All Conferences</option>' + [...confs].sort().map(c => `<option value="${c}">${c}</option>`).join('');
+      if ([...confs].includes(cur)) sel.value = cur;
+    }
+
+    function handlePffFileUpload(e) {
+      const files = [...(e.target.files || [])];
+      if (!files.length) return;
+      const fallbackSeason = document.getElementById('pff-upload-season')?.value || '2026';
+
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const text = String(reader.result || '');
+          const parsed = parseSimpleCsv(text);
+          if (!parsed.length) return;
+          const headers = Object.keys(parsed[0]);
+          const facet = activePffFacet === 'yoy' ? detectFacetFromCsv(headers, file.name) : activePffFacet;
+          const season = detectSeasonFromFilename(file.name, fallbackSeason);
+          const fn = file.name.toLowerCase();
+          const sourceTag = fn.includes('yprr') ? 'yprr' : fn.includes('drop') ? 'drop_rate' : 'summary';
+
+          const stamped = parsed.map(r => ({ ...r, season: r.season || season, _source: sourceTag }));
+          if (sourceTag === 'summary') {
+            pffStore[facet] = pffStore[facet]
+              .filter(existing => String(existing.season) !== String(season) || (existing._source && existing._source !== 'summary'))
+              .concat(stamped);
+          } else {
+            const byPlayer = new Map();
+            pffStore[facet]
+              .filter(existing => String(existing.season) === String(season))
+              .forEach(existing => byPlayer.set(normName(existing.player), existing));
+            stamped.forEach(row => {
+              const key = normName(row.player);
+              const existing = byPlayer.get(key) || { ...row };
+              Object.entries(row).forEach(([k, v]) => {
+                if (v !== '' && v !== null && v !== undefined) existing[k] = v;
+              });
+              byPlayer.set(key, existing);
+            });
+            pffStore[facet] = pffStore[facet]
+              .filter(existing => String(existing.season) !== String(season))
+              .concat([...byPlayer.values()]);
+          }
+
+          const avail = Object.keys(stamped[0]);
+          const preferred = PFF_FACET_COLS[facet].filter(c => avail.includes(c));
+          if (preferred.length) pffActiveCols[facet] = preferred;
+
+          populatePffConferenceSelect();
+          syncPffFeaturesToModel(false);
+
+          if (activePffFacet === 'yoy') renderPoyComparison();
+          else { renderPffColToggles(); renderPffTab(); }
+          showToast(`Loaded ${stamped.length} ${season} ${facet} (${sourceTag}) rows.`, 'success');
+        };
+        reader.readAsText(file);
+      });
+      e.target.value = '';
+    }
+
+    function syncPffFeaturesToModel(showMsg = true) {
+      let matched = 0;
+      prospectDb.forEach(p => {
+        const key = normName(p.name);
+        const facet = p.pos === 'QB' ? 'passing' : p.pos === 'RB' ? 'rushing' : 'receiving';
+        const rows = (pffStore[facet] || []).filter(r => {
+          if (normName(r.player) !== key) return false;
+          const rPos = r.position === 'HB' ? 'RB' : r.position;
+          return !rPos || rPos === p.pos;
+        });
+        if (!rows.length) return;
+        rows.sort((a, b) => Number(b.season || 0) - Number(a.season || 0));
+        const latest = rows[0];
+        const prev = rows[1] || null;
+
+        if (facet === 'receiving') {
+          const ly = parseFloat(latest.yprr);
+          const py = prev ? parseFloat(prev.yprr) : NaN;
+          const safeDelta = (!isNaN(ly) && !isNaN(py)) ? clamp(ly - py, -1.5, 1.5) : null;
+          p.pff = {
+            latestSeason: latest.season,
+            latestYprr: latest.yprr || '',
+            peakYprr: Math.max(...rows.map(r => parseFloat(r.yprr) || 0).filter(v => v <= 6.5)).toFixed(2),
+            latestGrade: latest.grades_offense || '',
+            peakGrade: Math.max(...rows.map(r => parseFloat(r.grades_offense) || 0)).toFixed(1),
+            latestVolume: parseFloat(latest.targets || latest.routes || 0),
+            latestSnaps: parseFloat(latest.routes || 0),
+            yoyDelta: safeDelta,
+            summary: `${latest.season}: ${latest.yprr || '—'} yprr • ${latest.grades_offense || '—'} OFF`
+          };
+          if (!p.yprr && latest.yprr) p.yprr = latest.yprr;
+        } else if (facet === 'rushing') {
+          const lc = parseFloat(latest.yco_attempt);
+          const pc = prev ? parseFloat(prev.yco_attempt) : NaN;
+          const safeDelta = (!isNaN(lc) && !isNaN(pc)) ? clamp(lc - pc, -1.5, 1.5) : null;
+          p.pff = {
+            latestSeason: latest.season,
+            latestYco: latest.yco_attempt || '',
+            peakYco: Math.max(...rows.map(r => parseFloat(r.yco_attempt) || 0).filter(v => v <= 8.0)).toFixed(2),
+            latestGrade: latest.grades_offense || '',
+            peakGrade: Math.max(...rows.map(r => parseFloat(r.grades_offense) || 0)).toFixed(1),
+            latestVolume: parseFloat(latest.attempts || 0),
+            latestSnaps: parseFloat(latest.attempts || 0),
+            yoyDelta: safeDelta,
+            summary: `${latest.season}: ${latest.yco_attempt || '—'} yco/a • ${latest.grades_offense || '—'} OFF`
+          };
+        } else {
+          const lg = parseFloat(latest.grades_pass || latest.grades_offense);
+          const pg = prev ? parseFloat(prev.grades_pass || prev.grades_offense) : NaN;
+          const safeDelta = (!isNaN(lg) && !isNaN(pg)) ? clamp(lg - pg, -20, 20) : null;
+          p.pff = {
+            latestSeason: latest.season,
+            latestPassGrade: latest.grades_pass || latest.grades_offense || '',
+            latestGrade: latest.grades_offense || '',
+            latestVolume: parseFloat(latest.attempts || 0),
+            latestSnaps: parseFloat(latest.attempts || 0),
+            yoyDelta: safeDelta,
+            summary: `${latest.season}: ${latest.grades_pass || latest.grades_offense || '—'} PASS`
+          };
+        }
+        matched++;
+      });
+      saveProspectDb();
+
+      if (showMsg) showToast(`Synced PFF features to ${matched} / ${prospectDb.length} prospects!`, 'success');
+    }
+
+    function setPffFacet(facet) {
+      activePffFacet = facet;
+
+      const isYoy = facet === 'yoy';
+      document.getElementById('pff-table-controls').classList.toggle('hidden', isYoy);
+      document.getElementById('pff-table-panel').classList.toggle('hidden', isYoy);
+      document.getElementById('pff-yoy-panel').classList.toggle('hidden', !isYoy);
+      if (isYoy) renderPoyComparison();
+      else { renderPffColToggles(); renderPffTab(); }
+    }
+
+    function renderPffFacetButtons() {
+      ['passing', 'receiving', 'rushing', 'yoy'].forEach(f => {
+        const btn = document.getElementById(`pff-facet-${f}`);
+        if (!btn) return;
+        btn.className = f === activePffFacet
+          ? 'px-4 py-2 rounded-full text-xs font-bold bg-[#0057B8] text-white transition'
+          : 'px-4 py-2 rounded-full text-xs font-bold bg-white/85 text-[#003B71] hover:bg-white transition';
+      });
+      const counts = document.getElementById('pff-dataset-counts');
+      if (counts) {
+        counts.innerHTML = `
+          <span class="px-2.5 py-1 rounded-full bg-blue-100">Pass: ${pffStore.passing.length}</span>
+          <span class="px-2.5 py-1 rounded-full bg-blue-100">Rec: ${pffStore.receiving.length}</span>
+          <span class="px-2.5 py-1 rounded-full bg-blue-100">Rush: ${pffStore.rushing.length}</span>
+        `;
+      }
+    }
+
+    function renderPffColToggles() {
+      const el = document.getElementById('pff-col-toggles');
+      if (!el) return;
+      const rows = pffStore[activePffFacet] || [];
+      if (!rows.length) { el.innerHTML = ''; return; }
+      const candidates = PFF_FACET_COLS[activePffFacet].filter(c => c === 'season' || c in rows[0]);
+      const cols = pffActiveCols[activePffFacet];
+      el.innerHTML = candidates.map(col => {
+        const active = cols.includes(col);
+        return `<button onclick="togglePffCol('${col}')" class="px-2.5 py-1 rounded-full font-bold border transition ${active ? 'bg-[#0057B8] text-white border-[#0057B8]' : 'bg-white text-slate-600 border-blue-200'}">${col}</button>`;
+      }).join('');
+    }
+
+    function togglePffCol(col) {
+      const cols = pffActiveCols[activePffFacet];
+      if (cols.includes(col)) {
+        if (cols.length > 2) pffActiveCols[activePffFacet] = cols.filter(c => c !== col);
+      } else cols.push(col);
+      renderPffColToggles();
+
+    }
+
+    function sortPffBy(col, shiftKey = false) {
+      if (shiftKey && col !== pffSortCol) {
+        pffSecondarySortCol = col;
+      } else if (pffSortCol === col) {
+        pffSortDir = pffSortDir === 'desc' ? 'asc' : 'desc';
+      } else {
+        pffSortCol = col;
+        pffSortDir = 'desc';
+      }
+
+    }
+
+    function renderPffTab() {
+
+      if (activePffFacet === 'yoy') { renderPoyComparison(); return; }
+      const thead = document.getElementById('pff-thead');
+      const tbody = document.getElementById('pff-tbody');
+      const countEl = document.getElementById('pff-row-count');
+      const rows = pffStore[activePffFacet] || [];
+      if (!rows.length) {
+        if (countEl) countEl.textContent = '0 rows loaded';
+        tbody.innerHTML = `<tr><td class="py-10 text-center text-slate-500">No <strong>${activePffFacet}</strong> CSV rows loaded yet.</td></tr>`;
+        thead.innerHTML = '';
+        return;
+      }
+
+      const seasonFilter = document.getElementById('pff-season-filter')?.value || 'ALL';
+      const q = (document.getElementById('pff-search')?.value || '').trim().toLowerCase();
+      const pos = document.getElementById('pff-pos')?.value || 'ALL';
+      const conf = document.getElementById('pff-conf-filter')?.value || 'ALL';
+      const minGradeRaw = document.getElementById('pff-min-grade')?.value;
+      const minGrade = minGradeRaw === '' ? null : Number(minGradeRaw);
+      const minSample = Number(document.getElementById('pff-min-sample')?.value) || 0;
+      const minRec = Number(document.getElementById('pff-min-rec')?.value) || 0;
+      const minTgt = Number(document.getElementById('pff-min-tgt')?.value) || 0;
+      const minYprrRaw = document.getElementById('pff-min-yprr')?.value;
+      const minYprr = minYprrRaw === '' ? null : Number(minYprrRaw);
+      const maxDropRaw = document.getElementById('pff-max-drop')?.value;
+      const maxDrop = maxDropRaw === '' ? null : Number(maxDropRaw);
+      const hideEmpty = Boolean(document.getElementById('pff-hide-empty')?.checked);
+      const boardOnly = Boolean(document.getElementById('pff-board-only')?.checked);
+      const boardNames = new Set(ROOKIE_RANKINGS_2027.map(r => normName(r.name)));
+
+      const sampleField = activePffFacet === 'receiving' ? 'routes' : 'attempts';
+      let filtered = rows.filter(r => {
+        if (seasonFilter !== 'ALL' && String(r.season) !== seasonFilter) return false;
+        if (pos !== 'ALL' && r.position !== pos) return false;
+        if (conf !== 'ALL' && (r.conference || r.conf || '') !== conf) return false;
+        if (minGrade !== null && !isNaN(minGrade) && (parseFloat(r.grades_offense) || 0) < minGrade) return false;
+        if (boardOnly && !boardNames.has(normName(r.player))) return false;
+        if (minSample > 0 && (parseFloat(r[sampleField] || r.player_game_count || 0) < minSample)) return false;
+        if (minRec > 0 && (parseFloat(r.receptions) || 0) < minRec) return false;
+        if (minTgt > 0 && (parseFloat(r.targets) || 0) < minTgt) return false;
+        if (minYprr !== null && !isNaN(minYprr) && (parseFloat(r.yprr) || 0) < minYprr) return false;
+        if (maxDrop !== null && !isNaN(maxDrop) && (parseFloat(r.drop_rate) || 0) > maxDrop) return false;
+        if (hideEmpty && !(parseFloat(r.grades_offense) || parseFloat(r.yprr) || parseFloat(r.yco_attempt) || parseFloat(r.grades_pass))) return false;
+        if (q && !`${r.player || ''} ${r.team_name || ''}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const cmpCol = (a, b, col, dir) => {
+        const av = a[col] ?? '';
+        const bv = b[col] ?? '';
+        const an = parseFloat(av), bn = parseFloat(bv);
+        if (!isNaN(an) && !isNaN(bn)) return dir === 'asc' ? an - bn : bn - an;
+        return dir === 'asc' ? String(av).localeCompare(String(bv)) : String(bv).localeCompare(String(av));
+      };
+
+      filtered.sort((a, b) => {
+        const d1 = cmpCol(a, b, pffSortCol, pffSortDir);
+        if (d1 !== 0 || !pffSecondarySortCol) return d1;
+        return cmpCol(a, b, pffSecondarySortCol, 'desc');
+      });
+
+      if (countEl) countEl.textContent = `${filtered.length} rows shown (${rows.length} in ${activePffFacet})`;
+
+      const cols = pffActiveCols[activePffFacet];
+      thead.innerHTML = `<tr>${cols.map((c, i) => {
+        const arrow = pffSortCol === c ? (pffSortDir === 'asc' ? ' ▲' : ' ▼') : (pffSecondarySortCol === c ? ' ·' : ' ↕');
+        return `<th onclick="sortPffBy('${c}', event.shiftKey)" class="sortable-th py-3 px-3 whitespace-nowrap ${i < 2 ? 'sticky left-0 bg-blue-50 z-20' : ''}">${c}<span class="text-[#0057B8]">${arrow}</span></th>`;
+      }).join('')}</tr>`;
+
+      tbody.innerHTML = filtered.slice(0, 250).map(r => {
+        const onBoard = boardNames.has(normName(r.player));
+        return `<tr class="${onBoard ? 'bg-blue-50/80 font-semibold' : 'hover:bg-blue-50/40'}">${cols.map((c, i) => `<td class="py-2 px-3 whitespace-nowrap ${i === 0 ? 'sticky left-0 bg-white/95 font-bold text-[#002c5f]' : ''}">${r[c] ?? ''}</td>`).join('')}</tr>`;
+      }).join('');
+    }
+
+    function renderPoyComparison() {
+      const thead = document.getElementById('yoy-thead');
+      const tbody = document.getElementById('yoy-tbody');
+      if (!thead || !tbody) return;
+      const pos = document.getElementById('yoy-pos')?.value || 'WR';
+      const metric = document.getElementById('yoy-metric')?.value || 'auto';
+      const q = (document.getElementById('yoy-search')?.value || '').trim().toLowerCase();
+      const boardOnly = Boolean(document.getElementById('yoy-board-only')?.checked);
+
+      const facet = pos === 'QB' ? 'passing' : pos === 'RB' ? 'rushing' : 'receiving';
+      const sourceRows = pffStore[facet] || [];
+      const recRows = pos === 'RB' ? (pffStore.receiving || []) : [];
+
+      const pickField = (r) => {
+        if (metric !== 'auto') return r[metric];
+        if (facet === 'receiving') return r.yprr ?? r.grades_offense;
+        if (facet === 'rushing') return r.yco_attempt ?? r.avoided_tackles ?? r.grades_offense;
+        return r.grades_pass ?? r.grades_offense;
+      };
+
+      const byPlayer = new Map();
+      const boardMap = new Map(ROOKIE_RANKINGS_2027.map(r => [normName(r.name), r]));
+
+      sourceRows.forEach(r => {
+        const name = String(r.player || '').trim();
+        if (!name) return;
+        const pPos = r.position === 'HB' ? 'RB' : r.position;
+        if (pos !== 'ALL' && pPos !== pos) return;
+        const key = normName(name);
+        if (boardOnly && !boardMap.has(key)) return;
+        if (q && !name.toLowerCase().includes(q)) return;
+        if (!byPlayer.has(key)) byPlayer.set(key, { name, pos: pPos, team: r.team_name || '', seasons: {} });
+        const entry = byPlayer.get(key);
+        entry.team = r.team_name || entry.team;
+        entry.seasons[String(r.season)] = pickField(r);
+      });
+
+      if (pos === 'RB' && recRows.length) {
+        recRows.forEach(r => {
+          const key = normName(r.player);
+          if (byPlayer.has(key) && metric === 'auto') {
+            const s = String(r.season);
+            const cur = byPlayer.get(key).seasons[s];
+            if (r.yprr) byPlayer.get(key).seasons[s] = `${cur || '—'} / ${r.yprr}yprr`;
+          }
+        });
+      }
+
+      const orderedSeasons = [...SEASONS].reverse();
+      thead.innerHTML = `
+        <tr>
+          <th class="py-3 px-3 sticky left-0 bg-blue-50 z-20">Player</th>
+          <th class="py-3 px-3">Pos</th>
+          <th class="py-3 px-3">Team</th>
+          ${orderedSeasons.map(yr => `<th class="py-3 px-3">${yr}</th>`).join('')}
+          <th class="py-3 px-3">Latest Δ</th>
+        </tr>
+      `;
+
+      const players = [...byPlayer.values()].sort((a, b) => {
+        const ra = boardMap.get(normName(a.name))?.rank ?? 999;
+        const rb = boardMap.get(normName(b.name))?.rank ?? 999;
+        return ra - rb || a.name.localeCompare(b.name);
+      });
+
+      if (!players.length) {
+        tbody.innerHTML = `<tr><td colspan="${orderedSeasons.length + 4}" class="py-10 text-center text-slate-500">No matching ${pos} rows loaded across 2020–2026 yet.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = players.map(p => {
+        const nums = orderedSeasons.map(yr => parseFloat(String(p.seasons[yr] || '').split('/')[0]));
+        const valid = nums.map((v, i) => ({ v, i })).filter(x => !isNaN(x.v));
+        let deltaHtml = '<span class="text-slate-400">—</span>';
+        if (valid.length >= 2) {
+          const prev = valid[valid.length - 2].v;
+          const last = valid[valid.length - 1].v;
+          const diff = last - prev;
+          deltaHtml = `<span class="font-bold ${diff >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${diff >= 0 ? '+' : ''}${diff.toFixed(2)}</span>`;
+        }
+        return `
+          <tr class="hover:bg-blue-50/70">
+            <td class="py-2.5 px-3 sticky left-0 bg-white/95 font-bold text-[#002c5f] whitespace-nowrap">${p.name}</td>
+            <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${POS_STYLES[p.pos] || 'bg-slate-600 text-white'}">${p.pos}</span></td>
+            <td class="py-2.5 px-3 text-slate-600 whitespace-nowrap">${p.team}</td>
+            ${orderedSeasons.map(yr => `<td class="py-2.5 px-3 font-mono font-semibold text-[#003B71] whitespace-nowrap">${p.seasons[yr] ?? '—'}</td>`).join('')}
+            <td class="py-2.5 px-3 whitespace-nowrap">${deltaHtml}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function loadCommittedPffData() {
+      try {
+        if (window.PffLoader && typeof window.PffLoader.loadCommittedPffData === 'function') {
+          const loaderRes = await window.PffLoader.loadCommittedPffData('./data/pff/manifest.json');
+          window.__FF_PFF_MERGED__ = loaderRes;
+          const grouped = { passing: new Map(), receiving: new Map(), rushing: new Map() };
+          (loaderRes.records || []).forEach(rec => {
+            const facet = pffStore[rec.facet] ? rec.facet : 'receiving';
+            const flat = Object.assign(
+              { player: rec.player, position: rec.position || '', season: String(rec.season || '') },
+              rec.metrics || {},
+              { _eraAdjusted: rec.eraAdjusted || null, _sources: rec.sources || [] }
+            );
+            grouped[facet].set(`${normName(rec.player)}::${rec.season}`, flat);
+          });
+          ['passing', 'receiving', 'rushing'].forEach(f => {
+            if (grouped[f].size > 0) {
+              pffStore[f] = [...grouped[f].values()];
+              const avail = Object.keys(pffStore[f][0]);
+              const preferred = PFF_FACET_COLS[f].filter(c => avail.includes(c));
+              if (preferred.length) pffActiveCols[f] = preferred;
+            }
+          });
+          populatePffConferenceSelect();
+          syncPffFeaturesToModel(false);
+
+          renderPffColToggles();
+
+          window.FFBacktest?.runDraftBacktest?.();
+          window.FFBacktest?.renderBacktestSummary?.();
+          showToast(`Merged ${loaderRes.records.length} PFF rows across ${loaderRes.sourcesLoaded.length} file(s)!`, 'success');
+          return;
+        }
+
+        const manifestRes = await fetch('./data/pff/manifest.json', { cache: 'no-store' });
+        if (!manifestRes.ok) return;
+        const manifest = await manifestRes.json();
+        const files = Array.isArray(manifest) ? manifest : (Array.isArray(manifest?.files) ? manifest.files : []);
+        if (!files.length) return;
+
+        let loadedFiles = 0;
+        await Promise.all(files.map(async (entry) => {
+          const path = typeof entry === 'string' ? entry : entry.path;
+          if (!path) return;
+          const facet = (typeof entry === 'object' && entry.facet)
+            ? entry.facet
+            : (path.includes('passing') ? 'passing' : path.includes('rushing') ? 'rushing' : 'receiving');
+          const season = (typeof entry === 'object' && entry.season)
+            ? String(entry.season)
+            : detectSeasonFromFilename(path, '2026');
+          if (!pffStore[facet]) return;
+
+          const res = await fetch(path.startsWith('./') || path.startsWith('data/') ? path : `./data/pff/${path}`);
+          if (!res.ok) return;
+          const text = await res.text();
+          const parsed = parseSimpleCsv(text);
+          if (!parsed.length) return;
+
+          const stamped = parsed.map(r => ({ ...r, season: r.season || season }));
+          pffStore[facet] = pffStore[facet]
+            .filter(existing => String(existing.season) !== String(season))
+            .concat(stamped);
+
+          const avail = Object.keys(stamped[0]);
+          const preferred = PFF_FACET_COLS[facet].filter(c => avail.includes(c));
+          if (preferred.length) pffActiveCols[facet] = preferred;
+          loadedFiles++;
+        }));
+
+        if (loadedFiles > 0) {
+          populatePffConferenceSelect();
+          syncPffFeaturesToModel(false);
+
+          renderPffColToggles();
+
+          window.FFBacktest?.runDraftBacktest?.();
+          window.FFBacktest?.renderBacktestSummary?.();
+          showToast(`Auto-loaded ${loadedFiles} PFF CSV file(s) into the model!`, 'success');
+        }
+      } catch (e) {
+        console.warn('No manifest auto-load:', e);
+      }
+    }
+
+    function openOwnershipModal() {
+      const rows = [];
+      for (let rd = 1; rd <= 3; rd++) {
+        LOCKED_TOP6.forEach(lk => {
+          const key = `${rd}-${lk.roster_id}`;
+          const curOwner = Number(pickOwners[key] ?? lk.roster_id);
+          rows.push(`
+            <div class="flex items-center justify-between gap-3 px-4 py-2.5 rounded-2xl bg-blue-50/90 border border-blue-200">
+              <div>
+                <p class="text-xs font-extrabold text-[#0057B8]">2027 ${rd}.${String(lk.slot).padStart(2, '0')}</p>
+                <p class="text-[10px] text-slate-500">Original Slot: ${teamLabel(lk.roster_id)}</p>
+              </div>
+              <select onchange="updateLockedPickOwner('${key}', this.value)" class="bg-white border border-blue-200 rounded-full px-3 py-1 text-xs font-bold text-[#002c5f]">
+                ${TEAMS.map(t => `<option value="${t.roster_id}" ${t.roster_id === curOwner ? 'selected' : ''}>${t.name}</option>`).join('')}
+              </select>
+            </div>
+          `);
+        });
+      }
+      document.getElementById('ownership-modal-body').innerHTML = rows.join('');
+      document.getElementById('ownership-modal').classList.remove('hidden');
+    }
+    function updateLockedPickOwner(key, newOwnerId) {
+      pickOwners[key] = Number(newOwnerId);
+      saveJSON(STORAGE_KEYS.pickOwners, pickOwners);
+      renderMyTeam();
+      simulateLinearMock();
+    }
+    function closeOwnershipModal() { document.getElementById('ownership-modal').classList.add('hidden'); }
+
+    function saveBulkPlayerMap() {
+      const raw = document.getElementById('bulk-id-input').value.trim();
+      if (!raw) return showToast('Paste JSON or CSV first.', 'warning');
+      let count = 0;
+      try {
+        if (raw.startsWith('{')) {
+          Object.entries(JSON.parse(raw)).forEach(([pid, val]) => {
+            if (val?.full_name) {
+              sleeperPlayerMap[String(pid)] = { name: val.full_name, pos: val.position || '', team: val.team || '', ktc: Number(val.ktc) || sleeperPlayerMap[String(pid)]?.ktc || 0 };
+              count++;
+            }
+          });
+        } else {
+          raw.split('\n').forEach(line => {
+            const p = line.split(',').map(s => s.trim());
+            if (p.length >= 2 && p[0] && p[1]) {
+              sleeperPlayerMap[p[0]] = { name: p[1], pos: p[2] || '', team: p[3] || '', ktc: Number(p[4]) || sleeperPlayerMap[p[0]]?.ktc || 0 };
+              count++;
+            }
+          });
+        }
+        saveJSON(STORAGE_KEYS.playerMap, sleeperPlayerMap);
+        renderMyTeam();
+        showToast(`Saved ${count} player ID mappings!`, 'success');
+      } catch (e) { showToast('Invalid JSON/CSV format.', 'error'); }
+    }
+    function saveSingleIdMapping() {
+      const pid = document.getElementById('single-id').value.trim();
+      const name = document.getElementById('single-name').value.trim();
+      const pos = document.getElementById('single-pos').value;
+      const ktc = Number(document.getElementById('single-ktc').value) || 0;
+      if (!pid || !name) return showToast('Enter ID and Full Name.', 'warning');
+      sleeperPlayerMap[pid] = { name, pos, team: sleeperPlayerMap[pid]?.team || '', ktc: ktc || sleeperPlayerMap[pid]?.ktc || 0 };
+      saveJSON(STORAGE_KEYS.playerMap, sleeperPlayerMap);
+      renderMyTeam();
+      showToast(`Mapped #${pid} → ${name}`, 'success');
+    }
+    function clearPlayerMap() {
+      sleeperPlayerMap = {}; saveJSON(STORAGE_KEYS.playerMap, sleeperPlayerMap); renderMyTeam(); showToast('Cleared player map.', 'info');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const headerImportInput = document.getElementById('header-import-config-input');
+      if (headerImportInput && window.ConfigPortability && typeof window.ConfigPortability.attachFileInputImporter === 'function') {
+        window.ConfigPortability.attachFileInputImporter(headerImportInput, (err, res) => {
+          if (err) {
+            showToast(`Import failed: ${err.message}`, 'error');
+            return;
+          }
+          reloadAllStoredStateFromLocalStorage();
+          showToast(`Restored ${res.restoredCount} config keys!`, 'success');
+        });
+      }
+
+      renderMockHighlightSelect();
+      renderMyTeam();
+      simulateLinearMock();
+
+      if (window.PffLoader && typeof window.PffLoader.loadCapitalOverrides === 'function') {
+        window.PffLoader.loadCapitalOverrides().then(() => {
+
+          window.FFBacktest?.runDraftBacktest?.();
+          window.FFBacktest?.renderBacktestSummary?.();
+        });
+      }
+      syncLiveLeagueFromSleeper(false);
+    });
+  </script>
+
+  <script type="module">
+    import { loadDraftPedigreeMap } from './js/draftPedigree.js';
+
+    const statusEl = document.getElementById('draft-pedigree-status');
+    try {
+      const pedigreeMap = await loadDraftPedigreeMap('./data/nfl/draft_picks_unified.csv');
+      window.__FF_DRAFT_PEDIGREE__ = pedigreeMap;
+      if (statusEl) {
+        statusEl.textContent = `Pedigree: ${pedigreeMap.size} NFL players loaded`;
+      }
+      if (typeof renderProspectCurrentView === 'function') {
+
+      }
+      window.FFBacktest?.runDraftBacktest?.();
+      window.FFBacktest?.renderBacktestSummary?.();
+    } catch (err) {
+      if (statusEl) {
+        statusEl.textContent = 'Pedigree: unavailable';
+      }
+      console.warn('Draft pedigree module fallback:', err);
+    }
+  </script>
+</body>
+</html>
