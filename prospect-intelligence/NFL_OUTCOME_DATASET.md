@@ -38,7 +38,14 @@ Outputs are written to the git-ignored private-data/features directory:
 - Career output includes best positional finish, whether/when a prospect first
   reached the positional threshold, and the number of hit seasons.
 - First-three-season and first-five-season totals include PPR/standard points,
-  games, seasons with stats, best positional finish, and hit indicators.
+  games, seasons with stats, best positional finish, and position-specific tier
+  labels. A tier hit means at least one season in the window finished at or
+  better than that positional PPR rank: QB top 12/top 24; RB and WR top
+  12/top 24/top 36/top 48; TE top 12/top 24. Each tier also records the number
+  of seasons meeting it. Thresholds are cumulative by definition. The legacy
+  `position_hit` field remains QB top 12, RB top 24, WR top 24, and TE top 12.
+  The best-rank field records the actual best observed rank even when no tier
+  threshold is reached.
   Windows mean draft year through draft year +2/+4. `complete` means the full
   calendar window is observable through the configured cutoff; `evaluable`
   additionally requires a GSIS ID. A resolved prospect with no NFL stat rows
