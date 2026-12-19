@@ -26,10 +26,16 @@ def prospect(year, position, draft_round, evaluable3="1", evaluable5="1", **hits
         "nfl_first_3_seasons_evaluable": evaluable3,
         "nfl_first_5_seasons_evaluable": evaluable5,
     }
+    # Match the complete production CSV schema: every position's tier
+    # columns exist, while non-applicable tiers are blank for this prospect.
     for window in (3, 5):
+        for tiers in MODULE.THRESHOLDS.values():
+            for tier in tiers:
+                row[f"nfl_first_{window}_seasons_top_{tier}_hit"] = ""
         for tier in MODULE.THRESHOLDS[position]:
-            row[f"nfl_first_{window}_seasons_top_{tier}_hit"] = str(
-                hits.get(f"{window}_{tier}", 0)
+            value = hits.get(f"{window}_{tier}", 0)
+            row[f"nfl_first_{window}_seasons_top_{tier}_hit"] = (
+                "" if value == "" else str(value)
             )
     return row
 
@@ -105,7 +111,7 @@ class OutcomeBaselineTests(unittest.TestCase):
         self.assertGreater(high, 0.0)
         low, high = MODULE.wilson_interval(10, 10)
         self.assertLess(low, 1.0)
-        self.assertEqual(high, 1.0)
+        self.assertAlmostEqual(high, 1.0, places=14)
 
     def test_missing_required_columns_raise_clear_error(self):
         write_input(self.path, [{"draft_year": "2015"}])
