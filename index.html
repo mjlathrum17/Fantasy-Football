@@ -454,8 +454,8 @@
           <div class="flex flex-wrap items-center gap-2">
             <span class="text-[11px] font-extrabold uppercase text-[#003B71]">Cohort Scope:</span>
             <select id="prospect-cohort-mode" onchange="renderProspectCurrentView()" class="bg-white border border-blue-200 rounded-full px-3.5 py-1.5 text-xs font-bold text-[#002c5f]">
-              <option value="2027">2027 Class Board</option>
-              <option value="combined" selected>2027 + Historical (1 Row / Prospect)</option>
+              <option value="2027" selected>2027 Class Board</option>
+              <option value="combined">2027 + Historical (1 Row / Prospect)</option>
               <option value="cohort_range">2020–2026 Pos Cohort (1 Row / Prospect)</option>
             </select>
             <select id="prospect-year-from" onchange="renderProspectCurrentView()" class="bg-white border border-blue-200 rounded-full px-2.5 py-1.5 text-xs font-bold text-[#003B71]">
@@ -469,7 +469,7 @@
               <option value="2022">To 2022</option><option value="2021">To 2021</option><option value="2020">To 2020</option>
             </select>
           </div>
-          <span id="prospect-cohort-summary" class="text-[11px] font-bold text-[#0057B8]">2027 + Historical (loading...)</span>
+          <span id="prospect-cohort-summary" class="text-[11px] font-bold text-[#0057B8]">2027 Class Board (36 prospects)</span>
         </div>
       </div>
 
@@ -1071,7 +1071,6 @@
       const isHist = Boolean(p.isHistorical);
       const sosMult = getSosMultiplier(p);
 
-      // 1. Draft Capital (omit on historical rows without real draftCap so CSV row order never pollutes scores)
       let capitalScore = null;
       const capMaps = window.__FF_CAPITAL_OVERRIDES__;
       const capKey = `${normName(p.name)}::${String(p.pos || '').toUpperCase().trim()}`;
@@ -1085,10 +1084,10 @@
         capitalScore = clamp(Math.round(100 - Math.log2((8 + (p.rank - 1) * 5.2) + 1) * 12.2), 18, 99);
       }
 
-      // 2. PFF Efficiency
       let efficiencyScore = null;
       if (p.pos === 'WR' || p.pos === 'TE') {
-        const yprr = parseFloat(p.yprr) || parseFloat(pf.latestYprr) || parseFloat(pf.peakYprr);
+        const yprrRaw = parseFloat(p.yprr) || parseFloat(pf.latestYprr) || parseFloat(pf.peakYprr);
+        const yprr = (!isNaN(yprrRaw) && yprrRaw > 0 && yprrRaw <= 6.5) ? yprrRaw : NaN;
         const grade = parseFloat(pf.latestGrade) || parseFloat(pf.peakGrade);
         if (!isNaN(yprr) && yprr > 0) efficiencyScore = clamp(Math.round((yprr / 3.2) * 85 + 10), 20, 99);
         if (!isNaN(grade) && grade > 0) {
@@ -1096,7 +1095,8 @@
           efficiencyScore = efficiencyScore !== null ? Math.round(efficiencyScore * 0.55 + gScore * 0.45) : Math.round(gScore);
         }
       } else if (p.pos === 'RB') {
-        const yco = parseFloat(pf.latestYco) || parseFloat(pf.peakYco);
+        const ycoRaw = parseFloat(pf.latestYco) || parseFloat(pf.peakYco);
+        const yco = (!isNaN(ycoRaw) && ycoRaw > 0 && ycoRaw <= 8.0) ? ycoRaw : NaN;
         const grade = parseFloat(pf.latestGrade) || parseFloat(pf.peakGrade);
         if (!isNaN(yco) && yco > 0) efficiencyScore = clamp(Math.round((yco / 4.2) * 82 + 12), 20, 99);
         if (!isNaN(grade) && grade > 0) {
@@ -1111,7 +1111,6 @@
         efficiencyScore = clamp(Math.round(82 - (p.rank - 1) * 1.4), 30, 92);
       }
 
-      // 3. Breakout Age (omit on historical rows without real breakoutAge)
       let breakoutScore = null;
       const bo = parseFloat(p.breakoutAge);
       if (!isNaN(bo) && bo > 0) {
@@ -1120,7 +1119,6 @@
         breakoutScore = clamp(Math.round(80 - (p.rank - 1) * 1.1), 35, 88);
       }
 
-      // 4. Volume / Market Share
       let volumeScore = null;
       const dom = parseFloat(p.dominator);
       if (!isNaN(dom) && dom > 0) {
@@ -1131,17 +1129,17 @@
         volumeScore = clamp(Math.round(76 - (p.rank - 1) * 1.1), 30, 86);
       }
 
-      // Apply bounded SOS / opponent-quality multiplier
       if (efficiencyScore !== null) efficiencyScore = clamp(Math.round(efficiencyScore * sosMult), 15, 99);
       if (volumeScore !== null) volumeScore = clamp(Math.round(volumeScore * Math.sqrt(sosMult)), 20, 99);
 
-      // 5. YoY Trend
+      // Step 2: Clamp YoY Trend so mis-parsed CSV deltas can't peg the pillar at 98
       let trendScore = null;
       if (pf.yoyDelta !== null && pf.yoyDelta !== undefined && !isNaN(pf.yoyDelta)) {
-        trendScore = clamp(Math.round(60 + pf.yoyDelta * 22), 20, 98);
+        const safeDelta = p.pos === 'QB' ? clamp(pf.yoyDelta, -20, 20) : clamp(pf.yoyDelta, -1.5, 1.5);
+        const scale = p.pos === 'QB' ? 1.8 : 22;
+        trendScore = clamp(Math.round(60 + safeDelta * scale), 20, 98);
       }
 
-      // Dynamically normalize strictly over pillars that have real data
       const rawPillars = {
         capital: capitalScore,
         efficiency: efficiencyScore,
@@ -1248,7 +1246,7 @@
         balanced:   DEFAULT_MODEL_WEIGHTS,
         capital:    { WR:{capital:55,efficiency:20,breakout:10,volume:10,trend:5},  RB:{capital:60,efficiency:15,breakout:5,volume:15,trend:5},  TE:{capital:55,efficiency:20,breakout:10,volume:10,trend:5},  QB:{capital:60,efficiency:25,breakout:5,volume:5,trend:5} },
         efficiency: { WR:{capital:20,efficiency:50,breakout:15,volume:5,trend:10}, RB:{capital:20,efficiency:45,breakout:5,volume:15,trend:15}, TE:{capital:20,efficiency:50,breakout:10,volume:10,trend:10}, QB:{capital:20,efficiency:55,breakout:5,volume:10,trend:10} },
-        riser:      { WR:{capital:20,efficiency:25,breakout:15,volume:10,trend:30}, RB:{capital:25,efficiency:20,breakout:10,volume:15,trend:30}, TE:{capital:20,efficiency:25,breakout:10,volume:15,trend:30}, QB:{capital:25,efficiency:30,breakout:5,volume:10,trend:30} }
+        riser:      { WR:{capital:20,efficiency:25,breakout:15,volume:10,trend:30}, RB:{capital:25,efficiency:20,breakout:10,volume:15,trend:30}, TE:{capital:20,efficiency:25,breakout:15,volume:10,trend:30}, QB:{capital:25,efficiency:30,breakout:5,volume:10,trend:30} }
       };
       modelWeights = JSON.parse(JSON.stringify(presets[name] || DEFAULT_MODEL_WEIGHTS));
       saveJSON(STORAGE_KEYS.modelWeights, modelWeights);
@@ -1916,7 +1914,7 @@
       renderProspectCurrentView();
     }
 
-    // Strictly 1 row per prospect (grouped by normName::pos)
+    // Step 2: Minimum sample & sanity guards + clamped YoY deltas
     function buildPositionalCohortProspects(posFilter, yearFrom, yearTo) {
       const yMin = Math.min(Number(yearFrom), Number(yearTo));
       const yMax = Math.max(Number(yearFrom), Number(yearTo));
@@ -1935,6 +1933,22 @@
           if (yr < yMin || yr > yMax) return;
           const pos = r.position === 'HB' ? 'RB' : (r.position || (facet === 'passing' ? 'QB' : facet === 'rushing' ? 'RB' : 'WR'));
           if (posFilter !== 'ALL' && pos !== posFilter) return;
+
+          if (facet === 'receiving' && (pos === 'WR' || pos === 'TE')) {
+            const routes = parseFloat(r.routes);
+            const targets = parseFloat(r.targets);
+            if (!isNaN(routes) && routes < 50 && (isNaN(targets) || targets < 15)) return;
+            const yprrRaw = parseFloat(r.yprr);
+            if (!isNaN(yprrRaw) && (yprrRaw <= 0 || yprrRaw > 6.5)) return;
+          } else if (facet === 'rushing' && pos === 'RB') {
+            const attempts = parseFloat(r.attempts);
+            if (!isNaN(attempts) && attempts < 25) return;
+            const ycoRaw = parseFloat(r.yco_attempt);
+            if (!isNaN(ycoRaw) && (ycoRaw <= 0 || ycoRaw > 8.0)) return;
+          } else if (facet === 'passing' && pos === 'QB') {
+            const attempts = parseFloat(r.attempts);
+            if (!isNaN(attempts) && attempts < 75) return;
+          }
 
           const key = `${normName(r.player)}::${pos}`;
           if (!grouped.has(key)) {
@@ -1963,8 +1977,8 @@
         entry.rows.sort((a, b) => Number(b.season || 0) - Number(a.season || 0));
         const latest = entry.rows[0] || {};
         const prev = entry.rows[1] || null;
-        const peakYprr = Math.max(0, ...entry.rows.map(x => parseFloat(x.yprr) || 0));
-        const peakYco = Math.max(0, ...entry.rows.map(x => parseFloat(x.yco_attempt) || 0));
+        const peakYprr = Math.max(0, ...entry.rows.map(x => parseFloat(x.yprr) || 0).filter(v => v <= 6.5));
+        const peakYco = Math.max(0, ...entry.rows.map(x => parseFloat(x.yco_attempt) || 0).filter(v => v <= 8.0));
         const peakGrade = Math.max(0, ...entry.rows.map(x => parseFloat(x.grades_offense) || 0));
 
         const lMetric = entry.pos === 'QB'
@@ -1980,24 +1994,32 @@
               : parseFloat(prev.yprr))
           : NaN;
 
+        let rawDelta = (!isNaN(lMetric) && !isNaN(pMetric)) ? (lMetric - pMetric) : null;
+        if (rawDelta !== null) {
+          rawDelta = entry.pos === 'QB' ? clamp(rawDelta, -20, 20) : clamp(rawDelta, -1.5, 1.5);
+        }
+
+        const safeYprr = parseFloat(latest.yprr) <= 6.5 ? latest.yprr : '';
+        const safeYco = parseFloat(latest.yco_attempt) <= 8.0 ? latest.yco_attempt : '';
+
         entry.season = latest.season || entry.season;
         entry.school = latest.team_name || entry.school;
-        entry.yprr = latest.yprr || '';
+        entry.yprr = safeYprr || '';
         entry.pff = {
           latestSeason: latest.season || entry.season,
-          latestYprr: latest.yprr || '',
+          latestYprr: safeYprr || '',
           peakYprr: peakYprr ? peakYprr.toFixed(2) : '',
-          latestYco: latest.yco_attempt || '',
+          latestYco: safeYco || '',
           peakYco: peakYco ? peakYco.toFixed(2) : '',
           latestPassGrade: latest.grades_pass || '',
           latestGrade: latest.grades_offense || '',
           peakGrade: peakGrade ? peakGrade.toFixed(1) : '',
           latestVolume: parseFloat(latest.targets || latest.routes || latest.attempts || 0),
-          yoyDelta: (!isNaN(lMetric) && !isNaN(pMetric)) ? (lMetric - pMetric) : null,
+          yoyDelta: rawDelta,
           summary: `${latest.season || entry.season}: ${
             entry.pos === 'QB' ? `${latest.grades_pass || latest.grades_offense || '—'} PASS`
-            : entry.pos === 'RB' ? `${latest.yco_attempt || '—'} yco/a`
-            : `${latest.yprr || '—'} yprr`
+            : entry.pos === 'RB' ? `${safeYco || '—'} yco/a`
+            : `${safeYprr || '—'} yprr`
           } • ${latest.grades_offense || '—'} OFF`
         };
         const m = computeProspectModel(entry);
@@ -2010,7 +2032,7 @@
     }
 
     function getEnrichedProspects() {
-      const mode = document.getElementById('prospect-cohort-mode')?.value || 'combined';
+      const mode = document.getElementById('prospect-cohort-mode')?.value || '2027';
       const yFrom = document.getElementById('prospect-year-from')?.value || '2020';
       const yTo = document.getElementById('prospect-year-to')?.value || '2026';
       const summaryEl = document.getElementById('prospect-cohort-summary');
@@ -2276,19 +2298,35 @@
       renderProspectDb();
     }
 
+    // Step 3: Active-scope tier counts + 2027 sub-label when combined
     function renderProspectTierSummary() {
+      const mode = document.getElementById('prospect-cohort-mode')?.value || '2027';
+      const rows = getEnrichedProspects();
       const counts = { S: 0, A: 0, B: 0, C: 0, D: 0 };
-      getEnrichedProspects().forEach(p => { if (counts[p.modelTier] !== undefined) counts[p.modelTier]++; });
-      const labels = { S: 'Blue-Chip (80+)', A: 'Rd 1 (70–79)', B: 'Upside (58–69)', C: 'Mid-Rd (46–57)', D: 'Depth (<46)' };
+      const boardCounts = { S: 0, A: 0, B: 0, C: 0, D: 0 };
+
+      rows.forEach(p => {
+        if (counts[p.modelTier] !== undefined) counts[p.modelTier]++;
+        if (!p.isHistorical && boardCounts[p.modelTier] !== undefined) boardCounts[p.modelTier]++;
+      });
+
+      const labels = {
+        S: 'Blue-Chip (80+)',
+        A: 'Rd 1 (70–79)',
+        B: 'Upside (58–69)',
+        C: 'Mid-Rd (46–57)',
+        D: 'Depth (<46)'
+      };
       const el = document.getElementById('prospect-tier-summary');
       if (!el) return;
+
       el.innerHTML = ['S', 'A', 'B', 'C', 'D'].map(t => `
         <div class="glass-panel rounded-2xl p-3.5">
           <div class="flex items-center justify-between">
             <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full border ${TIER_STYLES[t]}">Tier ${t}</span>
             <span class="text-lg font-extrabold text-[#002c5f]">${counts[t]}</span>
           </div>
-          <p class="text-[10px] text-slate-500 font-semibold mt-1.5">${labels[t]}</p>
+          <p class="text-[10px] text-slate-500 font-semibold mt-1.5">${labels[t]}${mode === 'combined' ? ` • 2027: ${boardCounts[t]}` : ''}</p>
         </div>
       `).join('');
     }
@@ -2739,39 +2777,42 @@
         if (facet === 'receiving') {
           const ly = parseFloat(latest.yprr);
           const py = prev ? parseFloat(prev.yprr) : NaN;
+          const safeDelta = (!isNaN(ly) && !isNaN(py)) ? clamp(ly - py, -1.5, 1.5) : null;
           p.pff = {
             latestSeason: latest.season,
             latestYprr: latest.yprr || '',
-            peakYprr: Math.max(...rows.map(r => parseFloat(r.yprr) || 0)).toFixed(2),
+            peakYprr: Math.max(...rows.map(r => parseFloat(r.yprr) || 0).filter(v => v <= 6.5)).toFixed(2),
             latestGrade: latest.grades_offense || '',
             peakGrade: Math.max(...rows.map(r => parseFloat(r.grades_offense) || 0)).toFixed(1),
             latestVolume: parseFloat(latest.targets || latest.routes || 0),
-            yoyDelta: (!isNaN(ly) && !isNaN(py)) ? (ly - py) : null,
+            yoyDelta: safeDelta,
             summary: `${latest.season}: ${latest.yprr || '—'} yprr • ${latest.grades_offense || '—'} OFF`
           };
           if (!p.yprr && latest.yprr) p.yprr = latest.yprr;
         } else if (facet === 'rushing') {
           const lc = parseFloat(latest.yco_attempt);
           const pc = prev ? parseFloat(prev.yco_attempt) : NaN;
+          const safeDelta = (!isNaN(lc) && !isNaN(pc)) ? clamp(lc - pc, -1.5, 1.5) : null;
           p.pff = {
             latestSeason: latest.season,
             latestYco: latest.yco_attempt || '',
-            peakYco: Math.max(...rows.map(r => parseFloat(r.yco_attempt) || 0)).toFixed(2),
+            peakYco: Math.max(...rows.map(r => parseFloat(r.yco_attempt) || 0).filter(v => v <= 8.0)).toFixed(2),
             latestGrade: latest.grades_offense || '',
             peakGrade: Math.max(...rows.map(r => parseFloat(r.grades_offense) || 0)).toFixed(1),
             latestVolume: parseFloat(latest.attempts || 0),
-            yoyDelta: (!isNaN(lc) && !isNaN(pc)) ? (lc - pc) : null,
+            yoyDelta: safeDelta,
             summary: `${latest.season}: ${latest.yco_attempt || '—'} yco/a • ${latest.grades_offense || '—'} OFF`
           };
         } else {
           const lg = parseFloat(latest.grades_pass || latest.grades_offense);
           const pg = prev ? parseFloat(prev.grades_pass || prev.grades_offense) : NaN;
+          const safeDelta = (!isNaN(lg) && !isNaN(pg)) ? clamp(lg - pg, -20, 20) : null;
           p.pff = {
             latestSeason: latest.season,
             latestPassGrade: latest.grades_pass || latest.grades_offense || '',
             latestGrade: latest.grades_offense || '',
             latestVolume: parseFloat(latest.attempts || 0),
-            yoyDelta: (!isNaN(lg) && !isNaN(pg)) ? (lg - pg) : null,
+            yoyDelta: safeDelta,
             summary: `${latest.season}: ${latest.grades_pass || latest.grades_offense || '—'} PASS`
           };
         }
