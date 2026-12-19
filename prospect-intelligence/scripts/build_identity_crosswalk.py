@@ -175,7 +175,14 @@ def preferred_candidate(evidence):
 
     ranked = sorted(evidence.items(), key=score, reverse=True)
     if len(ranked) == 1:
-        return ranked[0][0], "single_candidate", "Only one candidate ID was found."
+        candidate_id, values = ranked[0]
+        if values["compatible_position_seasons"] == 0 and values["candidate_seasons"] > 0:
+            return (
+                candidate_id,
+                "single_candidate_position_conflict",
+                "Only one candidate ID was found, but its known college position conflicts with the NFL fantasy position.",
+            )
+        return candidate_id, "single_candidate", "Only one candidate ID was found."
     best_score = score(ranked[0])
     tied = [item for item in ranked if score(item) == best_score]
     if len(tied) > 1:
