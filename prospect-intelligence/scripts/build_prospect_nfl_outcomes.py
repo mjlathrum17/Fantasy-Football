@@ -24,6 +24,7 @@ INDEX_FIELDS = [
 PRODUCTIVE_PPR_THRESHOLD = {"QB": 200.0, "RB": 150.0, "WR": 150.0, "TE": 150.0}
 POSITION_FINISH_THRESHOLD = {"QB": 12, "RB": 24, "WR": 24, "TE": 12}
 FANTASY_POSITION_MAP = {"QB": "QB", "RB": "RB", "FB": "RB", "WR": "WR", "TE": "TE"}
+POSITION_OUTCOME_THRESHOLDS = {"QB": (12, 24), "RB": (12, 24, 36, 48), "WR": (12, 24, 36, 48), "TE": (12, 24)}
 
 
 def read_csv(path: Path) -> list[dict[str, str]]:
@@ -245,10 +246,11 @@ def build(index_path: Path, stats_paths: list[Path], output_dir: Path,
             window_end = int(prospect["draft_year"]) + window - 1
             complete = through_year >= window_end
             window_rows = [r for r in rows if int(r["season"]) <= window_end]
-            window_hits = [(int(r["season"]), number(r.get("nfl_position_ppr_rank")))
-                           for r in window_rows
-                           if number(r.get("nfl_position_ppr_rank")) is not None
-                           and number(r.get("nfl_position_ppr_rank")) <= POSITION_FINISH_THRESHOLD[position]]
+            window_ranked_seasons = [(int(r["season"]), int(number(r.get("nfl_position_ppr_rank"))))
+                                      for r in window_rows
+                                      if number(r.get("nfl_position_ppr_rank")) is not None]
+            window_hits = [(season, rank) for season, rank in window_ranked_seasons
+                           if rank <= POSITION_FINISH_THRESHOLD[position]]
             prefix = f"nfl_first_{window}_seasons"
             evaluable = complete and bool(gsis)
             out[f"{prefix}_complete"] = int(complete)
@@ -261,13 +263,27 @@ def build(index_path: Path, stats_paths: list[Path], output_dir: Path,
                 out[f"{prefix}_standard_points"] = career_sum_window(window_rows, "fantasy_points") if window_rows else "0"
                 out[f"{prefix}_games"] = career_sum_window(window_rows, "games") if window_rows else "0"
                 out[f"{prefix}_seasons_with_stats"] = len(window_rows)
-                out[f"{prefix}_best_ppr_position_rank"] = min((rank for _, rank in window_hits), default="")
+                # Best finish is retained even when the player never reaches the
+                # legacy positional hit threshold; tier labels use the same ranks.
+                out[f"{prefix}_best_ppr_position_rank"] = min((rank for _, rank in window_ranked_seasons), default="")
                 out[f"{prefix}_position_hit"] = int(bool(window_hits))
                 out[f"{prefix}_position_hit_seasons"] = len(window_hits)
+                for outcome_threshold in POSITION_OUTCOME_THRESHOLDS[position]:
+                    tier_hits = [(season, rank) for season, rank in window_ranked_seasons
+                                 if rank <= outcome_threshold]
+                    out[f"{prefix}_top_{outcome_threshold}_hit"] = int(bool(tier_hits))
+                    out[f"{prefix}_top_{outcome_threshold}_hit_seasons"] = len(tier_hits)
             else:
                 for suffix in ("ppr_points", "standard_points", "games", "seasons_with_stats",
                                "best_ppr_position_rank", "position_hit", "position_hit_seasons"):
                     out[f"{prefix}_{suffix}"] = ""
+                for outcome_threshold in (12, 24, 36, 48):
+                    if outcome_threshold in POSITION_OUTCOME_THRESHOLDS[position]:
+                        out[f"{prefix}_top_{outcome_threshold}_hit"] = ""
+                        out[f"{prefix}_top_{outcome_threshold}_hit_seasons"] = ""
+                    else:
+                        out[f"{prefix}_top_{outcome_threshold}_hit"] = ""
+                        out[f"{prefix}_top_{outcome_threshold}_hit_seasons"] = ""
         for field in ADDITIVE_STATS:
             out[f"nfl_career_{field}"] = career_sum(field)
         career_output.append(out)
@@ -295,6 +311,9 @@ def build(index_path: Path, stats_paths: list[Path], output_dir: Path,
         *[f"nfl_first_{window}_seasons_{suffix}" for window in (3, 5) for suffix in (
             "complete", "evaluable", "ppr_points", "standard_points", "games", "seasons_with_stats",
             "best_ppr_position_rank", "position_hit", "position_hit_seasons")],
+        *[f"nfl_first_{window}_seasons_top_{threshold}_{suffix}" for window in (3, 5)
+          for threshold in (12, 24, 36, 48)
+          for suffix in ("hit", "hit_seasons")],
         *[f"nfl_career_{field}" for field in ADDITIVE_STATS],
     ]
     output_dir.mkdir(parents=True, exist_ok=True)
