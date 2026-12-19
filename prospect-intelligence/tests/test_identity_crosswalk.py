@@ -105,6 +105,26 @@ class IdentityCrosswalkTest(unittest.TestCase):
             self.assertEqual(master["cfbd_match_status"], "different_school_review")
             self.assertTrue(any(m["target_id"] == "123456" and m["status"] == "manual_review_not_linked" for m in matches))
 
+    def test_accent_and_grambling_school_aliases(self):
+        self.assertEqual(MODULE.canonical_school("San José State"), MODULE.canonical_school("San Jose St."))
+        self.assertEqual(MODULE.canonical_school("Grambling"), MODULE.canonical_school("Grambling St."))
+
+    def test_same_school_offensive_position_conflict_is_reviewed_not_discarded(self):
+        with tempfile.TemporaryDirectory() as temp:
+            draft = self.base_draft(
+                position="RB", pfr_player_name="Dual Role Player", college="Memphis"
+            )
+            stint = self.stint(
+                player_name="Dual Role Player", team="Memphis", position="WR"
+            )
+            master, matches = fixture(Path(temp), draft, [stint])
+            self.assertEqual(master["cfbd_player_id"], "")
+            self.assertEqual(master["cfbd_match_status"], "position_conflict_review")
+            self.assertTrue(any(
+                m["target_id"] == "123456" and m["status"] == "manual_review_not_linked"
+                for m in matches
+            ))
+
     def test_known_incompatible_position_is_not_candidate(self):
         with tempfile.TemporaryDirectory() as temp:
             draft = self.base_draft(pfr_player_name="Christian Watson", college="North Dakota State")
