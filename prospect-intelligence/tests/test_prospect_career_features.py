@@ -106,7 +106,7 @@ class ProspectCareerFeatureTests(unittest.TestCase):
 
         self.assertEqual(row["career_receptions"], "150")
         self.assertEqual(row["career_receiving_yards"], "2000")
-        self.assertEqual(row["career_receiving_yards_per_reception"], str(2000 / 150))
+        self.assertEqual(row["career_receiving_yards_per_reception"], "13.333333")
         self.assertEqual(row["peak_receiving_yards"], "1200")
         self.assertEqual(row["peak_receiving_yards_season"], "2023")
         self.assertEqual(row["final_receiving_yards"], "600")
