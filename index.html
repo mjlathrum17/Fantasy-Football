@@ -955,10 +955,10 @@
     }
 
     const DEFAULT_MODEL_WEIGHTS = {
-      WR: { capital: 35, efficiency: 30, breakout: 15, volume: 10, trend: 10 },
-      RB: { capital: 40, efficiency: 25, breakout: 10, volume: 15, trend: 10 },
-      TE: { capital: 35, efficiency: 30, breakout: 15, volume: 10, trend: 10 },
-      QB: { capital: 40, efficiency: 35, breakout: 5,  volume: 10, trend: 10 }
+      WR: { capital: 45, efficiency: 25, breakout: 12, volume: 10, trend: 8 },
+      RB: { capital: 50, efficiency: 22, breakout: 8,  volume: 12, trend: 8 },
+      TE: { capital: 45, efficiency: 25, breakout: 12, volume: 10, trend: 8 },
+      QB: { capital: 48, efficiency: 30, breakout: 5,  volume: 9,  trend: 8 }
     };
     const MODEL_RATIONALE = {
       WR: 'WR model leans on Draft Capital + YPRR/Route Grade (efficiency) + Breakout Age/Dominator, matching historical WR1/WR2 dynasty hit rates.',
@@ -980,23 +980,23 @@
         notes: 'Uses your manual projected pick override, 2027 mock capital CSV, or historical NFL draft pick CSV; historical rows without real draft capital omit this pillar.'
       },
       efficiency: {
-        summary: 'SOS-adjusted PFF efficiency (YPRR, YCO/Att, or Pass Grade).',
-        formula: 'WR/TE: yprr/3.2 | RB: yco/4.2 | QB: (passGrade - 45) * 1.9 * sosMult',
-        notes: 'Blended with PFF offense/route/run grade when available, then multiplied by conference/SOS tier.'
+        summary: 'SOS- & sample-adjusted PFF efficiency (YPRR, YCO/Att, or Pass Grade).',
+        formula: 'WR/TE: min(yprr,4.5)/3.4*78+12 | RB: min(yco,5.2)/4.3*75+12 | QB: (passGrade-50)*1.75',
+        notes: 'Blended with PFF offense grade, capped against single-season outliers, and adjusted with a dampened SOS & snap-sample factor.'
       },
       breakout: {
         summary: 'Early-age college production bonus.',
-        formula: 'clamp(98 - (breakoutAge - 18.0) * 14, 25, 99)',
+        formula: 'clamp(92 - (max(18.5, breakoutAge) - 18.5) * 12, 28, 94)',
         notes: 'Rewarding younger breakouts reduces cohort-age bias; omitted when missing on historical rows.'
       },
       volume: {
         summary: 'SOS-tempered market share / workload durability across the season.',
-        formula: 'dominator% scaled or sqrt(sample) * 4.2 * sqrt(sosMult)',
+        formula: 'min(dom,45)/38*82+8 or min(90, 32 + sqrt(vol)*3.8) * sqrt(adjSos) * sampleFactor',
         notes: 'Helps filter out low-snap outliers.'
       },
       trend: {
         summary: 'Year-over-year change in primary PFF facet metric.',
-        formula: 'clamp(60 + yoyDelta * 22, 20, 98)',
+        formula: 'clamp(60 + clamp(yoyDelta, -1.5, 1.5) * 22, 20, 98)',
         notes: 'Requires at least two seasons of PFF data for the player.'
       }
     };
@@ -1033,26 +1033,26 @@
     }
     function clamp(v, lo = 0, hi = 100) { return Math.max(lo, Math.min(hi, v)); }
     function getSosMultiplier(entry) {
-  const season = entry?.season || entry?.pff?.latestSeason || '';
-  const sosEntry = window.PffLoader?.getSosEntry?.(entry?.school || entry?.pff?.team_name || '', season);
-  if (sosEntry && Number.isFinite(Number(sosEntry.sos_mult))) {
-    return clamp(Number(sosEntry.sos_mult), 0.90, 1.08);
-  }
+      const season = entry?.season || entry?.pff?.latestSeason || '';
+      const sosEntry = window.PffLoader?.getSosEntry?.(entry?.school || entry?.pff?.team_name || '', season);
+      if (sosEntry && Number.isFinite(Number(sosEntry.sos_mult))) {
+        return clamp(Number(sosEntry.sos_mult), 0.90, 1.08);
+      }
 
-  const rawConf = String(entry?.conference || entry?.pff?.conference || '').toLowerCase().trim();
-  if (rawConf && SOS_MULTIPLIERS[rawConf] != null) {
-    return clamp(SOS_MULTIPLIERS[rawConf], 0.90, 1.08);
-  }
+      const rawConf = String(entry?.conference || entry?.pff?.conference || '').toLowerCase().trim();
+      if (rawConf && SOS_MULTIPLIERS[rawConf] != null) {
+        return clamp(SOS_MULTIPLIERS[rawConf], 0.90, 1.08);
+      }
 
-  const school = String(entry?.school || '').toLowerCase();
-  if (/(alabama|georgia|lsu|auburn|texas|oklahoma|tennessee|florida|ole miss|missouri|kentucky|arkansas|south carolina|vanderbilt|ohio state|michigan|penn state|oregon|usc|ucla|washington|indiana|iowa|wisconsin|nebraska|michigan state|maryland|rutgers|purdue|northwestern|illinois|minnesota)/.test(school)) {
-    return 1.05;
-  }
-  if (/(clemson|miami|florida state|louisville|nc state|unc|north carolina|duke|virginia|georgia tech|smu|pittsburgh|syracuse|boston college|tcu|kansas state|oklahoma state|texas tech|baylor|utah|arizona|arizona state|colorado|byu|iowa state|ucf|cincinnati|houston|west virginia|notre dame)/.test(school)) {
-    return 1.00;
-  }
-  return 0.90;
-}
+      const school = String(entry?.school || '').toLowerCase();
+      if (/(alabama|georgia|lsu|auburn|texas|oklahoma|tennessee|florida|ole miss|missouri|kentucky|arkansas|south carolina|vanderbilt|ohio state|michigan|penn state|oregon|usc|ucla|washington|indiana|iowa|wisconsin|nebraska|michigan state|maryland|rutgers|purdue|northwestern|illinois|minnesota)/.test(school)) {
+        return 1.05;
+      }
+      if (/(clemson|miami|florida state|louisville|nc state|unc|north carolina|duke|virginia|georgia tech|smu|pittsburgh|syracuse|boston college|tcu|kansas state|oklahoma state|texas tech|baylor|utah|arizona|arizona state|colorado|byu|iowa state|ucf|cincinnati|houston|west virginia|notre dame)/.test(school)) {
+        return 1.00;
+      }
+      return 0.90;
+    }
     function scoreToTier(s) {
       if (s >= 80) return 'S';
       if (s >= 70) return 'A';
@@ -1077,6 +1077,12 @@
       const nw = getNormalizedWeights(p.pos);
       const isHist = Boolean(p.isHistorical);
       const sosMult = getSosMultiplier(p);
+      const adjSos = 1 + (sosMult - 1) * 0.65;
+
+      const snapsRaw = parseFloat(pf.latestSnaps ?? pf.routes ?? pf.attempts ?? '');
+      const sampleFactor = (!isNaN(snapsRaw) && snapsRaw > 0 && snapsRaw < 250)
+        ? Math.max(0.82, snapsRaw / 250)
+        : 1;
 
       let capitalScore = null;
       const capMaps = window.__FF_CAPITAL_OVERRIDES__;
@@ -1094,58 +1100,68 @@
       let efficiencyScore = null;
       if (p.pos === 'WR' || p.pos === 'TE') {
         const yprrRaw = parseFloat(p.yprr) || parseFloat(pf.latestYprr) || parseFloat(pf.peakYprr);
-        const yprr = (!isNaN(yprrRaw) && yprrRaw > 0 && yprrRaw <= 6.5) ? yprrRaw : NaN;
+        const yprr = (!isNaN(yprrRaw) && yprrRaw > 0) ? Math.min(yprrRaw, 4.5) : NaN;
         const grade = parseFloat(pf.latestGrade) || parseFloat(pf.peakGrade);
-        if (!isNaN(yprr) && yprr > 0) efficiencyScore = clamp(Math.round((yprr / 3.2) * 85 + 10), 20, 99);
+        if (!isNaN(yprr) && yprr > 0) efficiencyScore = clamp(Math.round((yprr / 3.4) * 78 + 12), 20, 96);
         if (!isNaN(grade) && grade > 0) {
-          const gScore = clamp((grade - 45) * 1.8, 15, 99);
-          efficiencyScore = efficiencyScore !== null ? Math.round(efficiencyScore * 0.55 + gScore * 0.45) : Math.round(gScore);
+          const gScore = clamp((grade - 50) * 1.65, 18, 96);
+          efficiencyScore = efficiencyScore !== null ? Math.round(efficiencyScore * 0.50 + gScore * 0.50) : Math.round(gScore);
         }
       } else if (p.pos === 'RB') {
         const ycoRaw = parseFloat(pf.latestYco) || parseFloat(pf.peakYco);
-        const yco = (!isNaN(ycoRaw) && ycoRaw > 0 && ycoRaw <= 8.0) ? ycoRaw : NaN;
+        const yco = (!isNaN(ycoRaw) && ycoRaw > 0) ? Math.min(ycoRaw, 5.2) : NaN;
         const grade = parseFloat(pf.latestGrade) || parseFloat(pf.peakGrade);
-        if (!isNaN(yco) && yco > 0) efficiencyScore = clamp(Math.round((yco / 4.2) * 82 + 12), 20, 99);
+        if (!isNaN(yco) && yco > 0) efficiencyScore = clamp(Math.round((yco / 4.3) * 75 + 12), 20, 95);
         if (!isNaN(grade) && grade > 0) {
-          const gScore = clamp((grade - 45) * 1.8, 15, 99);
-          efficiencyScore = efficiencyScore !== null ? Math.round(efficiencyScore * 0.55 + gScore * 0.45) : Math.round(gScore);
+          const gScore = clamp((grade - 50) * 1.65, 18, 95);
+          efficiencyScore = efficiencyScore !== null ? Math.round(efficiencyScore * 0.50 + gScore * 0.50) : Math.round(gScore);
         }
       } else if (p.pos === 'QB') {
         const pGrade = parseFloat(pf.latestPassGrade) || parseFloat(pf.latestGrade);
-        if (!isNaN(pGrade) && pGrade > 0) efficiencyScore = clamp(Math.round((pGrade - 45) * 1.9), 20, 99);
+        if (!isNaN(pGrade) && pGrade > 0) efficiencyScore = clamp(Math.round((pGrade - 50) * 1.75), 20, 96);
       }
       if (efficiencyScore === null && !isHist && p.rank) {
-        efficiencyScore = clamp(Math.round(82 - (p.rank - 1) * 1.4), 30, 92);
+        efficiencyScore = clamp(Math.round(78 - (p.rank - 1) * 1.35), 30, 88);
       }
 
       let breakoutScore = null;
       const bo = parseFloat(p.breakoutAge);
       if (!isNaN(bo) && bo > 0) {
-        breakoutScore = clamp(Math.round(98 - (bo - 18.0) * 14), 25, 99);
+        const clampedBo = Math.max(18.5, bo);
+        breakoutScore = clamp(Math.round(92 - (clampedBo - 18.5) * 12), 28, 94);
       } else if (!isHist && p.rank && p.rank <= 36) {
-        breakoutScore = clamp(Math.round(80 - (p.rank - 1) * 1.1), 35, 88);
+        breakoutScore = clamp(Math.round(76 - (p.rank - 1) * 1.05), 35, 84);
       }
 
       let volumeScore = null;
       const dom = parseFloat(p.dominator);
       if (!isNaN(dom) && dom > 0) {
-        volumeScore = clamp(Math.round((dom / 35) * 88 + 8), 20, 99);
+        volumeScore = clamp(Math.round((Math.min(dom, 45) / 38) * 82 + 8), 22, 94);
       } else if (pf.latestVolume > 0) {
-        volumeScore = clamp(Math.round(Math.min(95, 35 + Math.sqrt(pf.latestVolume) * 4.2)), 25, 95);
+        volumeScore = clamp(Math.round(Math.min(90, 32 + Math.sqrt(pf.latestVolume) * 3.8)), 25, 90);
       } else if (!isHist && p.rank && p.rank <= 36) {
-        volumeScore = clamp(Math.round(76 - (p.rank - 1) * 1.1), 30, 86);
+        volumeScore = clamp(Math.round(72 - (p.rank - 1) * 1.0), 30, 82);
       }
 
-      if (efficiencyScore !== null) efficiencyScore = clamp(Math.round(efficiencyScore * sosMult), 15, 99);
-      if (volumeScore !== null) volumeScore = clamp(Math.round(volumeScore * Math.sqrt(sosMult)), 20, 99);
+      if (efficiencyScore !== null) efficiencyScore = clamp(Math.round(efficiencyScore * adjSos * sampleFactor), 15, 96);
+      if (volumeScore !== null) volumeScore = clamp(Math.round(volumeScore * Math.sqrt(adjSos) * sampleFactor), 20, 94);
 
-      // Step 2: Clamp YoY Trend so mis-parsed CSV deltas can't peg the pillar at 98
+      // Clamp YoY Trend so mis-parsed CSV deltas can't peg the pillar at 98
       let trendScore = null;
       if (pf.yoyDelta !== null && pf.yoyDelta !== undefined && !isNaN(pf.yoyDelta)) {
         const safeDelta = p.pos === 'QB' ? clamp(pf.yoyDelta, -20, 20) : clamp(pf.yoyDelta, -1.5, 1.5);
         const scale = p.pos === 'QB' ? 1.8 : 22;
         trendScore = clamp(Math.round(60 + safeDelta * scale), 20, 98);
       }
+
+      // Apply a modest historical capital tilt on top of user/preset weights
+      const adjNw = {
+        capital: isHist ? nw.capital + 0.08 : nw.capital,
+        efficiency: isHist ? Math.max(0.05, nw.efficiency - 0.05) : nw.efficiency,
+        breakout: nw.breakout,
+        volume: nw.volume,
+        trend: isHist ? Math.max(0.02, nw.trend - 0.03) : nw.trend
+      };
 
       const rawPillars = {
         capital: capitalScore,
@@ -1158,8 +1174,8 @@
       let weightedSum = 0;
       Object.keys(rawPillars).forEach(k => {
         if (rawPillars[k] !== null && rawPillars[k] !== undefined) {
-          activeWeightSum += nw[k];
-          weightedSum += rawPillars[k] * nw[k];
+          activeWeightSum += adjNw[k];
+          weightedSum += rawPillars[k] * adjNw[k];
         }
       });
 
@@ -1167,7 +1183,7 @@
       if (activeWeightSum > 0) {
         Object.keys(rawPillars).forEach(k => {
           if (rawPillars[k] !== null && rawPillars[k] !== undefined) {
-            effectiveWeights[k] = nw[k] / activeWeightSum;
+            effectiveWeights[k] = adjNw[k] / activeWeightSum;
           }
         });
       }
@@ -1234,7 +1250,7 @@
               <span class="font-extrabold text-[#0057B8] shrink-0">${pct}%</span>
             </div>
             <p class="text-[10px] text-slate-600 leading-snug">${doc.summary}</p>
-            <input type="range" min="0" max="60" step="5" value="${w[key]}" oninput="updateModelWeight('${key}', this.value)" class="w-full accent-[#0057B8] cursor-pointer" />
+            <input type="range" min="0" max="65" step="5" value="${w[key]}" oninput="updateModelWeight('${key}', this.value)" class="w-full accent-[#0057B8] cursor-pointer" />
             <button type="button" onclick="openPillarDoc('${key}')" class="text-[10px] font-bold text-[#0057B8] hover:underline">ⓘ How it works</button>
           </div>
         `;
@@ -1251,9 +1267,9 @@
     function applyModelPreset(name) {
       const presets = {
         balanced:   DEFAULT_MODEL_WEIGHTS,
-        capital:    { WR:{capital:55,efficiency:20,breakout:10,volume:10,trend:5},  RB:{capital:60,efficiency:15,breakout:5,volume:15,trend:5},  TE:{capital:55,efficiency:20,breakout:10,volume:10,trend:5},  QB:{capital:60,efficiency:25,breakout:5,volume:5,trend:5} },
-        efficiency: { WR:{capital:20,efficiency:50,breakout:15,volume:5,trend:10}, RB:{capital:20,efficiency:45,breakout:5,volume:15,trend:15}, TE:{capital:20,efficiency:50,breakout:10,volume:10,trend:10}, QB:{capital:20,efficiency:55,breakout:5,volume:10,trend:10} },
-        riser:      { WR:{capital:20,efficiency:25,breakout:15,volume:10,trend:30}, RB:{capital:25,efficiency:20,breakout:10,volume:15,trend:30}, TE:{capital:20,efficiency:25,breakout:15,volume:10,trend:30}, QB:{capital:25,efficiency:30,breakout:5,volume:10,trend:30} }
+        capital:    { WR:{capital:60,efficiency:18,breakout:10,volume:8,trend:4},  RB:{capital:65,efficiency:15,breakout:5,volume:11,trend:4},  TE:{capital:60,efficiency:18,breakout:10,volume:8,trend:4},  QB:{capital:62,efficiency:23,breakout:5,volume:6,trend:4} },
+        efficiency: { WR:{capital:25,efficiency:45,breakout:14,volume:8,trend:8},  RB:{capital:28,efficiency:40,breakout:6,volume:16,trend:10}, TE:{capital:25,efficiency:45,breakout:12,volume:10,trend:8}, QB:{capital:25,efficiency:50,breakout:5,volume:10,trend:10} },
+        riser:      { WR:{capital:28,efficiency:24,breakout:14,volume:10,trend:24}, RB:{capital:32,efficiency:20,breakout:8,volume:14,trend:26}, TE:{capital:28,efficiency:24,breakout:12,volume:10,trend:26}, QB:{capital:30,efficiency:28,breakout:6,volume:10,trend:26} }
       };
       modelWeights = JSON.parse(JSON.stringify(presets[name] || DEFAULT_MODEL_WEIGHTS));
       saveJSON(STORAGE_KEYS.modelWeights, modelWeights);
@@ -1921,7 +1937,6 @@
       renderProspectCurrentView();
     }
 
-    // Step 2: Minimum sample & sanity guards + clamped YoY deltas
     function buildPositionalCohortProspects(posFilter, yearFrom, yearTo) {
       const yMin = Math.min(Number(yearFrom), Number(yearTo));
       const yMax = Math.max(Number(yearFrom), Number(yearTo));
@@ -2022,6 +2037,7 @@
           latestGrade: latest.grades_offense || '',
           peakGrade: peakGrade ? peakGrade.toFixed(1) : '',
           latestVolume: parseFloat(latest.targets || latest.routes || latest.attempts || 0),
+          latestSnaps: parseFloat(latest.routes || latest.attempts || 0),
           yoyDelta: rawDelta,
           summary: `${latest.season || entry.season}: ${
             entry.pos === 'QB' ? `${latest.grades_pass || latest.grades_offense || '—'} PASS`
@@ -2164,6 +2180,8 @@
       const candidates = new Map();
       (pffStore[facet] || []).forEach(r => {
         if (normName(r.player) === normName(prospect.name)) return;
+        const rPos = r.position === 'HB' ? 'RB' : r.position;
+        if (rPos && rPos !== prospect.pos) return;
         const val = facet === 'receiving' ? parseFloat(r.yprr) : facet === 'rushing' ? parseFloat(r.yco_attempt) : parseFloat(r.grades_pass);
         if (isNaN(val)) return;
         const diff = Math.abs(val - targetVal);
@@ -2305,7 +2323,6 @@
       renderProspectDb();
     }
 
-    // Step 3: Active-scope tier counts + 2027 sub-label when combined
     function renderProspectTierSummary() {
       const mode = document.getElementById('prospect-cohort-mode')?.value || '2027';
       const rows = getEnrichedProspects();
@@ -2792,6 +2809,7 @@
             latestGrade: latest.grades_offense || '',
             peakGrade: Math.max(...rows.map(r => parseFloat(r.grades_offense) || 0)).toFixed(1),
             latestVolume: parseFloat(latest.targets || latest.routes || 0),
+            latestSnaps: parseFloat(latest.routes || 0),
             yoyDelta: safeDelta,
             summary: `${latest.season}: ${latest.yprr || '—'} yprr • ${latest.grades_offense || '—'} OFF`
           };
@@ -2807,6 +2825,7 @@
             latestGrade: latest.grades_offense || '',
             peakGrade: Math.max(...rows.map(r => parseFloat(r.grades_offense) || 0)).toFixed(1),
             latestVolume: parseFloat(latest.attempts || 0),
+            latestSnaps: parseFloat(latest.attempts || 0),
             yoyDelta: safeDelta,
             summary: `${latest.season}: ${latest.yco_attempt || '—'} yco/a • ${latest.grades_offense || '—'} OFF`
           };
@@ -2819,6 +2838,7 @@
             latestPassGrade: latest.grades_pass || latest.grades_offense || '',
             latestGrade: latest.grades_offense || '',
             latestVolume: parseFloat(latest.attempts || 0),
+            latestSnaps: parseFloat(latest.attempts || 0),
             yoyDelta: safeDelta,
             summary: `${latest.season}: ${latest.grades_pass || latest.grades_offense || '—'} PASS`
           };
