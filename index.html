@@ -361,7 +361,7 @@
             2027 Dynasty Prospect Model & Historical Database
             <span class="text-[11px] font-bold px-3 py-0.5 rounded-full bg-blue-100 text-[#0057B8] border border-blue-200">PFF-Linked • Editable Weights</span>
           </h2>
-          <p class="text-xs text-slate-600 mt-1">Auto-pulls 2020–2026 PFF stats into position-specific 0–100 models. Includes SOS/conference adjustments and dynamic pillar normalization.</p>
+          <p class="text-xs text-slate-600 mt-1">Auto-pulls 2020–2026 PFF stats into position-specific 0–100 models. Main board displays pillar scores (Cap, Eff, Age, Vol, YoY) — click any score for full math.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <div class="flex items-center gap-1 bg-blue-100/90 p-1 rounded-full border border-blue-200">
@@ -572,7 +572,7 @@
       <!-- Model Table View -->
       <div id="prospect-table-view" class="glass-panel rounded-3xl overflow-hidden">
         <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse min-w-[1160px]">
+          <table class="w-full text-left border-collapse min-w-[920px]">
             <thead>
               <tr class="bg-blue-50/90 border-b border-blue-200 text-[10px] font-extrabold uppercase tracking-wider text-slate-600">
                 <th class="py-3.5 px-3 w-10 text-center">Cmp</th>
@@ -582,11 +582,11 @@
                 <th class="py-3.5 px-3 sortable-th" onclick="sortProspects('name')">Prospect / School ↕</th>
                 <th class="py-3.5 px-3 sortable-th" onclick="sortProspects('pos')">Pos ↕</th>
                 <th class="py-3.5 px-3 sortable-th" onclick="sortProspects('modelScore')">Model Score ↕</th>
-                <th class="py-3.5 px-3 sortable-th" onclick="sortProspects('pffSummary')">PFF Key Metric ↕</th>
-                <th class="py-3.5 px-3 sortable-th" onclick="sortProspects('yoyTrend')">YoY Δ ↕</th>
-                <th class="py-3.5 px-3 sortable-th" onclick="sortProspects('draftCap')">Proj Pick ↕</th>
-                <th class="py-3.5 px-3 sortable-th" onclick="sortProspects('breakoutAge')">Breakout ↕</th>
-                <th class="py-3.5 px-3">Comp / Notes</th>
+                <th class="py-3.5 px-3 sortable-th text-center" onclick="sortProspects('pillar_capital')" title="Draft Capital score (0–100)">Cap ↕</th>
+                <th class="py-3.5 px-3 sortable-th text-center" onclick="sortProspects('pillar_efficiency')" title="PFF Efficiency score (0–100)">Eff ↕</th>
+                <th class="py-3.5 px-3 sortable-th text-center" onclick="sortProspects('pillar_breakout')" title="Age / Breakout score (0–100)">Age ↕</th>
+                <th class="py-3.5 px-3 sortable-th text-center" onclick="sortProspects('pillar_volume')" title="Volume / Share score (0–100)">Vol ↕</th>
+                <th class="py-3.5 px-3 sortable-th text-center" onclick="sortProspects('pillar_trend')" title="YoY Trend score (0–100)">YoY ↕</th>
               </tr>
             </thead>
             <tbody id="prospect-tbody" class="divide-y divide-blue-100 text-xs"></tbody>
@@ -977,7 +977,7 @@
       capital: {
         summary: 'Draft slot / pick-capital anchor normalized to 0–100.',
         formula: 'clamp(100 - log2(pick + 1) * 12.2, 18, 99)',
-        notes: 'Uses your manual projected pick override, 2027 mock capital CSV, or historical NFL draft pick CSV; historical rows without real draft capital omit this pillar.'
+        notes: 'Uses your manual projected pick, 2027 mock capital CSV, or historical NFL draft pick CSV; historical rows without real draft capital omit this pillar.'
       },
       efficiency: {
         summary: 'SOS- & sample-adjusted PFF efficiency (YPRR, YCO/Att, or Pass Grade).',
@@ -1146,7 +1146,6 @@
       if (efficiencyScore !== null) efficiencyScore = clamp(Math.round(efficiencyScore * adjSos * sampleFactor), 15, 96);
       if (volumeScore !== null) volumeScore = clamp(Math.round(volumeScore * Math.sqrt(adjSos) * sampleFactor), 20, 94);
 
-      // Clamp YoY Trend so mis-parsed CSV deltas can't peg the pillar at 98
       let trendScore = null;
       if (pf.yoyDelta !== null && pf.yoyDelta !== undefined && !isNaN(pf.yoyDelta)) {
         const safeDelta = p.pos === 'QB' ? clamp(pf.yoyDelta, -20, 20) : clamp(pf.yoyDelta, -1.5, 1.5);
@@ -1154,7 +1153,6 @@
         trendScore = clamp(Math.round(60 + safeDelta * scale), 20, 98);
       }
 
-      // Apply a modest historical capital tilt on top of user/preset weights
       const adjNw = {
         capital: isHist ? nw.capital + 0.08 : nw.capital,
         efficiency: isHist ? Math.max(0.05, nw.efficiency - 0.05) : nw.efficiency,
@@ -2319,7 +2317,10 @@
 
     function sortProspects(col) {
       if (prospectSortCol === col) prospectSortDir = prospectSortDir === 'asc' ? 'desc' : 'asc';
-      else { prospectSortCol = col; prospectSortDir = ['modelScore', 'yoyTrend'].includes(col) ? 'desc' : 'asc'; }
+      else {
+        prospectSortCol = col;
+        prospectSortDir = (col === 'modelScore' || col === 'yoyTrend' || col.startsWith('pillar_')) ? 'desc' : 'asc';
+      }
       renderProspectDb();
     }
 
@@ -2355,21 +2356,48 @@
       `).join('');
     }
 
+    function renderPillarCell(val, id) {
+      if (val === null || val === undefined || val === '') {
+        return `<td class="py-2.5 px-2.5 text-center font-mono text-[11px] text-slate-400">—</td>`;
+      }
+      const num = Number(val);
+      const tone = num >= 80
+        ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+        : num >= 65
+          ? 'bg-blue-100 text-[#003B71] border-blue-200'
+          : num >= 50
+            ? 'bg-slate-100 text-slate-700 border-slate-200'
+            : 'bg-rose-50 text-rose-700 border-rose-200';
+      return `
+        <td class="py-2.5 px-2.5 text-center">
+          <button onclick="openBreakdownModal('${id}')" class="inline-flex items-center justify-center min-w-[38px] px-2 py-0.5 rounded-full border text-[11px] font-mono font-extrabold ${tone} hover:brightness-95 transition" title="Inspect formula breakdown">
+            ${num}
+          </button>
+        </td>
+      `;
+    }
+
     function renderProspectDb() {
       let rows = getFilteredProspects();
-      const autoComps = Boolean(document.getElementById('prospect-auto-comps')?.checked);
-      const autoPicks = Boolean(document.getElementById('prospect-auto-picks')?.checked);
+      const pillarKeys = ['capital', 'efficiency', 'breakout', 'volume', 'trend'];
 
       rows.sort((a, b) => {
         let av, bv;
+        if (prospectSortCol.startsWith('pillar_')) {
+          const pk = prospectSortCol.replace('pillar_', '');
+          av = a.pillars?.[pk];
+          bv = b.pillars?.[pk];
+          const aNull = av === null || av === undefined;
+          const bNull = bv === null || bv === undefined;
+          if (aNull && bNull) return a.modelRank - b.modelRank;
+          if (aNull) return 1;
+          if (bNull) return -1;
+          return prospectSortDir === 'asc' ? av - bv : bv - av;
+        }
         if (prospectSortCol === 'modelTier') { av = TIER_ORDER[a.modelTier] || 99; bv = TIER_ORDER[b.modelTier] || 99; }
         else if (['modelScore', 'modelRank', 'rank', 'yoyTrend'].includes(prospectSortCol)) {
           av = a[prospectSortCol] ?? (prospectSortDir === 'asc' ? 9999 : -9999);
           bv = b[prospectSortCol] ?? (prospectSortDir === 'asc' ? 9999 : -9999);
-        } else if (['draftCap', 'breakoutAge'].includes(prospectSortCol)) {
-          av = parseFloat(a[prospectSortCol]); bv = parseFloat(b[prospectSortCol]);
-          if (isNaN(av)) av = prospectSortDir === 'asc' ? 9999 : -9999;
-          if (isNaN(bv)) bv = prospectSortDir === 'asc' ? 9999 : -9999;
         } else {
           av = String(a[prospectSortCol] || '').toLowerCase();
           bv = String(b[prospectSortCol] || '').toLowerCase();
@@ -2388,25 +2416,10 @@
         const isRowBoard = !p.isHistorical;
         const scoreColor = p.modelScore >= 80 ? 'bg-amber-500' : p.modelScore >= 70 ? 'bg-emerald-500' : p.modelScore >= 58 ? 'bg-[#0057B8]' : 'bg-indigo-500';
         const isChecked = compareIds.has(p.id);
-        const trendHtml = p.yoyTrend === null
-          ? '<span class="text-slate-400">—</span>'
-          : `<span class="font-bold ${p.yoyTrend >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${p.yoyTrend >= 0 ? '+' : ''}${p.yoyTrend.toFixed(2)}</span>`;
         const classBadge = isRowBoard
           ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[9px] font-extrabold mr-1">2027</span>`
           : `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[9px] font-extrabold mr-1">${p.season || 'Hist'}</span>`;
-        const estPick = (autoPicks && isRowBoard && p.rank) ? `~${Math.min(36, Math.round(4 + p.rank * 1.05))}` : 'Auto';
-        const autoComp = autoComps ? computeStatisticalComp(p) : '';
-        const compPlaceholder = autoComp || 'NFL comp...';
-
-        const capCell = isRowBoard
-          ? `<input type="number" min="1" max="262" value="${p.draftCap || ''}" placeholder="${estPick}" onchange="updateProspectField('${p.id}', 'draftCap', this.value)" class="w-16 bg-white border border-blue-200 rounded-full px-2.5 py-1 text-[11px] text-[#002c5f]" />`
-          : `<span class="font-mono text-[11px] text-slate-400">—</span>`;
-        const boCell = isRowBoard
-          ? `<input type="number" step="0.1" value="${p.breakoutAge || ''}" placeholder="Age" onchange="updateProspectField('${p.id}', 'breakoutAge', this.value)" class="w-16 bg-white border border-blue-200 rounded-full px-2.5 py-1 text-[11px] text-[#002c5f]" />`
-          : `<span class="font-mono text-[11px] text-slate-400">—</span>`;
-        const compCell = isRowBoard
-          ? `<input type="text" value="${(p.comp || '').replace(/"/g, '"')}" placeholder="${compPlaceholder.replace(/"/g, '"')}" onchange="updateProspectField('${p.id}', 'comp', this.value)" class="w-full bg-white border border-blue-200 rounded-full px-2.5 py-1 text-[11px] text-[#002c5f]" />`
-          : `<span class="text-[11px] text-slate-600">${autoComp || p.notes || '—'}</span>`;
+        const pillarCells = pillarKeys.map(k => renderPillarCell(p.pillars?.[k], p.id)).join('');
 
         return `
           <tr class="hover:bg-blue-50/80 transition ${isChecked ? 'bg-blue-100/60' : ''}">
@@ -2422,11 +2435,7 @@
                 <span class="font-extrabold text-[#002c5f] text-xs">${p.modelScore}</span>
               </button>
             </td>
-            <td class="py-2.5 px-3 font-mono text-[11px] text-[#003B71] whitespace-nowrap">${p.pffSummary}</td>
-            <td class="py-2.5 px-3 font-mono whitespace-nowrap">${trendHtml}</td>
-            <td class="py-2.5 px-3">${capCell}</td>
-            <td class="py-2.5 px-3">${boCell}</td>
-            <td class="py-2.5 px-3 min-w-[190px]">${compCell}</td>
+            ${pillarCells}
           </tr>
         `;
       }).join('');
@@ -2657,8 +2666,28 @@
     }
     function exportProspectsCsv() {
       const rows = getEnrichedProspects();
-      const header = 'modelRank,class,myRank,name,pos,school,modelScore,tier,pffSummary,draftCap,breakoutAge,dominator,yprr,comp';
-      const body = rows.map(p => [p.modelRank, p.isHistorical ? (p.season || 'Hist') : '2027', p.rank || '', p.name, p.pos, p.school, p.modelScore, p.modelTier, (p.pffSummary || '').replace(/,/g, ' '), p.draftCap || '', p.breakoutAge || '', p.dominator || '', p.yprr || '', (p.comp || '').replace(/,/g, ' ')].join(',')).join('\n');
+      const header = 'modelRank,class,myRank,name,pos,school,modelScore,tier,cap,eff,age,vol,yoy,pffSummary,draftCap,breakoutAge,dominator,yprr,comp';
+      const body = rows.map(p => [
+        p.modelRank,
+        p.isHistorical ? (p.season || 'Hist') : '2027',
+        p.rank || '',
+        p.name,
+        p.pos,
+        p.school,
+        p.modelScore,
+        p.modelTier,
+        p.pillars?.capital ?? '',
+        p.pillars?.efficiency ?? '',
+        p.pillars?.breakout ?? '',
+        p.pillars?.volume ?? '',
+        p.pillars?.trend ?? '',
+        (p.pffSummary || '').replace(/,/g, ' '),
+        p.draftCap || '',
+        p.breakoutAge || '',
+        p.dominator || '',
+        p.yprr || '',
+        (p.comp || '').replace(/,/g, ' ')
+      ].join(',')).join('\n');
       const blob = new Blob([`${header}\n${body}`], { type: 'text/csv' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a'); a.href = url; a.download = '2027_prospect_model.csv'; a.click();
