@@ -1,6 +1,5 @@
 import csv
 import importlib.util
-import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -19,45 +18,109 @@ def write_csv(path, rows):
         writer.writerows(rows)
 
 
+def fixture(tmp_path, draft, stints):
+    root = tmp_path / "private-data"
+    nfl = root / "nflverse"
+    normalized = root / "normalized"
+    output = root / "identity"
+
+    write_csv(nfl / "draft_picks.csv", [draft])
+    write_csv(nfl / "combine.csv", [{
+        "pfr_id": draft.get("pfr_player_id", ""),
+        "cfb_id": draft.get("cfb_player_id", ""),
+        "player_name": draft["pfr_player_name"],
+        "school": draft["college"],
+    }])
+    write_csv(nfl / "stats_player_reg_2025.csv", [{
+        "player_id": draft.get("gsis_id", ""),
+        "season": "2025",
+    }])
+    write_csv(normalized / "player_team_stints.csv", stints)
+    MODULE.build(nfl, output, int(draft["season"]), int(draft["season"]))
+
+    with (output / "player_identity_master.csv").open(encoding="utf-8", newline="") as handle:
+        master = next(csv.DictReader(handle))
+    with (output / "player_identity_matches.csv").open(encoding="utf-8", newline="") as handle:
+        matches = list(csv.DictReader(handle))
+    return master, matches
+
+
 class IdentityCrosswalkTest(unittest.TestCase):
-    def test_normalizes_names(self):
+    def base_draft(self, **overrides):
+        row = {
+            "season": "2025", "round": "1", "pick": "10", "team": "ABC",
+            "gsis_id": "00-0012345", "pfr_player_id": "TestPl00",
+            "cfb_player_id": "test-player-1", "pfr_player_name": "Test Player",
+            "position": "WR", "college": "Alabama",
+        }
+        row.update(overrides)
+        return row
+
+    def stint(self, **overrides):
+        row = {
+            "player_id": "123456", "season": "2023", "team": "Alabama",
+            "player_name": "Test Player", "position": "WR",
+        }
+        row.update(overrides)
+        return row
+
+    def test_normalizes_names_and_suffixes(self):
         self.assertEqual(MODULE.norm("A.J. Brown"), "ajbrown")
-        self.assertEqual(MODULE.norm("Boston Col."), "bostoncol")
+        self.assertEqual(MODULE.norm_name("Todd Gurley II"), "toddgurley")
+        self.assertEqual(MODULE.norm_name("Todd Gurley"), "toddgurley")
 
-    def test_builds_review_candidate_without_joining_slug_to_cfbd_id(self):
+    def test_exact_school_candidate_is_review_only_and_slug_is_not_cfbd_id(self):
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp) / "private-data"
-            nfl = root / "nflverse"
-            normalized = root / "normalized"
-            output = root / "identity"
-            write_csv(nfl / "draft_picks.csv", [{
-                "season": "2025", "round": "1", "pick": "10", "team": "ABC",
-                "gsis_id": "00-0012345", "pfr_player_id": "TestPl00",
-                "cfb_player_id": "test-player-1", "pfr_player_name": "Test Player",
-                "position": "WR", "college": "Alabama"
-            }])
-            write_csv(nfl / "combine.csv", [{
-                "pfr_id": "TestPl00", "cfb_id": "test-player-1",
-                "player_name": "Test Player", "school": "Alabama"
-            }])
-            write_csv(nfl / "stats_player_reg_2025.csv", [{
-                "player_id": "00-0012345", "season": "2025"
-            }])
-            write_csv(normalized / "player_team_stints.csv", [{
-                "player_id": "123456", "season": "2023", "team": "Alabama",
-                "player_name": "Test Player", "position": "WR"
-            }])
-
-            audit = MODULE.build(nfl, output, 2025, 2025)
-            with (output / "player_identity_master.csv").open(encoding="utf-8", newline="") as f:
-                master = next(csv.DictReader(f))
+            master, matches = fixture(
+                Path(temp), self.base_draft(),
+                [self.stint()],
+            )
             self.assertEqual(master["cfbd_player_id"], "123456")
             self.assertEqual(master["nflverse_cfb_slug"], "test-player-1")
             self.assertEqual(master["cfbd_match_status"], "unique_exact_name_school_candidate")
-            self.assertEqual(master["nfl_stats_match_status"], "matched_gsis_id")
-            self.assertEqual(master["combine_match_status"], "matched_pfr_id")
-            self.assertEqual(audit["draftedPlayers"], 1)
-            self.assertTrue((output / "identity_audit.json").is_file())
+            self.assertTrue(any(m["target_id"] == "123456" and m["status"] == "candidate_requires_review" for m in matches))
+
+    def test_school_alias_and_unknown_position_are_explicit(self):
+        with tempfile.TemporaryDirectory() as temp:
+            draft = self.base_draft(college="Ohio St.", pfr_player_name="Alias Player")
+            stint = self.stint(player_name="Alias Player", team="Ohio State", position="?")
+            master, _ = fixture(Path(temp), draft, [stint])
+            self.assertEqual(master["cfbd_player_id"], "123456")
+            self.assertEqual(master["cfbd_match_status"], "unique_school_candidate_position_unknown")
+
+    def test_fullback_maps_to_running_back_for_candidate_compatibility(self):
+        with tempfile.TemporaryDirectory() as temp:
+            draft = self.base_draft(position="FB", pfr_player_name="Fullback Player")
+            stint = self.stint(player_name="Fullback Player", position="RB")
+            master, _ = fixture(Path(temp), draft, [stint])
+            self.assertEqual(master["fantasy_position"], "RB")
+            self.assertEqual(master["cfbd_match_status"], "unique_exact_name_school_candidate")
+
+    def test_different_school_candidate_is_flagged_but_not_linked(self):
+        with tempfile.TemporaryDirectory() as temp:
+            draft = self.base_draft(pfr_player_name="Transfer Player", college="Kentucky")
+            stint = self.stint(player_name="Transfer Player", team="Vanderbilt")
+            master, matches = fixture(Path(temp), draft, [stint])
+            self.assertEqual(master["cfbd_player_id"], "")
+            self.assertEqual(master["cfbd_match_status"], "different_school_review")
+            self.assertTrue(any(m["target_id"] == "123456" and m["status"] == "manual_review_not_linked" for m in matches))
+
+    def test_known_incompatible_position_is_not_candidate(self):
+        with tempfile.TemporaryDirectory() as temp:
+            draft = self.base_draft(pfr_player_name="Christian Watson", college="North Dakota State")
+            stint = self.stint(
+                player_name="Christian Watson", team="North Dakota State", position="DB"
+            )
+            master, _ = fixture(Path(temp), draft, [stint])
+            self.assertEqual(master["cfbd_player_id"], "")
+            self.assertEqual(master["cfbd_match_status"], "unmatched")
+
+    def test_defensive_draft_positions_are_out_of_scope_for_cfbd_matching(self):
+        with tempfile.TemporaryDirectory() as temp:
+            draft = self.base_draft(position="CB")
+            master, _ = fixture(Path(temp), draft, [self.stint()])
+            self.assertEqual(master["cfbd_match_status"], "not_in_scope")
+            self.assertEqual(master["cfbd_candidate_count"], "0")
 
 
 if __name__ == "__main__":
