@@ -1,0 +1,19 @@
+{
+  "updated_from": [
+    "draft_picks.csv",
+    "nfl_draft_picks_2025_2026.csv",
+    "draft_and_outcomes.csv"
+  ],
+  "output": "draft_picks_unified.csv",
+  "total_rows": 166,
+  "seasons": [
+    2025,
+    2026
+  ],
+  "positions": [
+    "QB",
+    "RB",
+    "TE",
+    "WR"
+  ]
+}
