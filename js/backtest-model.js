@@ -14,6 +14,29 @@
     return Number.isFinite(grade) ? grade : null;
   }
 
+  function meetsMinSample(record, pos) {
+    const m = record?.metrics || {};
+    const routes = Number(m.routes ?? 0);
+    const targets = Number(m.targets ?? 0);
+    const attempts = Number(m.attempts ?? 0);
+
+    // Only enforce if the sample column is actually present on the record
+    if (pos === 'WR' || pos === 'TE') {
+      if (m.routes !== undefined && m.routes !== '') return routes >= 50 || targets >= 15;
+      if (m.targets !== undefined && m.targets !== '') return targets >= 15;
+      return true;
+    }
+    if (pos === 'RB') {
+      if (m.attempts !== undefined && m.attempts !== '') return attempts >= 25;
+      return true;
+    }
+    if (pos === 'QB') {
+      if (m.attempts !== undefined && m.attempts !== '') return attempts >= 75;
+      return true;
+    }
+    return true;
+  }
+
   function fitLogPickModel(rows) {
     const n = rows.length;
     const xs = rows.map(r => r.grade);
@@ -34,9 +57,10 @@
 
     const slope = denX ? num / denX : 0;
     const intercept = meanY - slope * meanX;
-    const pearsonR = denX && denY ? num / Math.sqrt(denX * denY) : 0;
+    // Negative raw r means higher grade -> earlier (lower) pick number
+    const rawPearsonR = denX && denY ? num / Math.sqrt(denX * denY) : 0;
 
-    return { n, slope, intercept, pearsonR };
+    return { n, slope, intercept, pearsonR: rawPearsonR };
   }
 
   function clampPick(val) {
@@ -58,6 +82,8 @@
     for (const r of records) {
       const pos = String(r.position || '').toUpperCase().replace(/^HB$/, 'RB');
       if (!['QB', 'RB', 'WR', 'TE'].includes(pos)) continue;
+
+      if (!meetsMinSample(r, pos)) continue;
 
       const rawKey = `${String(r.player || '').toLowerCase().replace(/[^a-z0-9]/g, '')}::${pos}`;
       const norm = `${normKey(r.player)}::${pos}`;
@@ -138,15 +164,17 @@
     const bt = window.__FF_BACKTEST__ || runDraftBacktest();
     if (!el || !bt) return;
 
+    const fmtR = (val) => (val <= 0 ? `+${Math.abs(val).toFixed(2)}` : `-${val.toFixed(2)}`);
+
     const posBadges = ['QB', 'RB', 'WR', 'TE']
       .filter(p => bt.byPosModels?.[p])
-      .map(p => `${p}: r=${bt.byPosModels[p].pearsonR.toFixed(2)}`)
+      .map(p => `${p}: r=${fmtR(bt.byPosModels[p].pearsonR)}`)
       .join(' · ');
 
     el.innerHTML = `
       <div class="text-xs text-slate-300 bg-slate-900/70 border border-slate-700 rounded px-3 py-2 flex flex-wrap items-center gap-3">
         <span><strong>Backtest N:</strong> ${bt.n}</span>
-        <span><strong>Correlation (r):</strong> ${bt.pearsonR}</span>
+        <span><strong>Signal (r):</strong> ${fmtR(bt.pearsonR)} <span class="text-slate-400">(higher grade → earlier pick)</span></span>
         <span><strong>MAE:</strong> ${bt.maePicks} picks</span>
         ${posBadges ? `<span class="text-slate-400">${posBadges}</span>` : ''}
       </div>
