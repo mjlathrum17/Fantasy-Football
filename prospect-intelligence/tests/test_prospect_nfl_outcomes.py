@@ -9,7 +9,10 @@ SPEC.loader.exec_module(MODULE)
 
 def write_csv(path, rows):
     path.parent.mkdir(parents=True, exist_ok=True)
-    fields = list(rows[0]) if rows else ["draft_key"]
+    fields = list(rows[0]) if rows else [
+        "player_id", "season", "season_type", "games",
+        "fantasy_points", "fantasy_points_ppr"
+    ]
     with path.open("w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=fields)
         writer.writeheader()
