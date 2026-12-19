@@ -1,0 +1,38 @@
+name: Prospect Intelligence tests
+
+on:
+  pull_request:
+    paths:
+      - "prospect-intelligence/**"
+      - ".github/workflows/prospect-intelligence-tests.yml"
+  push:
+    branches:
+      - main
+      - "feature/prospect-*"
+    paths:
+      - "prospect-intelligence/**"
+      - ".github/workflows/prospect-intelligence-tests.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Run Python ingestion adapter tests
+        run: python -m unittest discover -s prospect-intelligence/tests -p 'test_*.py'
+      - name: Run Node prospect tests
+        run: node --test prospect-intelligence/tests/*.test.cjs
+      - name: Validate JSON contracts
+        run: |
+          python -m json.tool prospect-intelligence/model/historical-prospect.schema.json > /dev/null
+          python -m json.tool prospect-intelligence/data/source-registry.json > /dev/null
+          python -m json.tool prospect-intelligence/data/nflverse-intake.example.json > /dev/null

@@ -1,0 +1,151 @@
+{
+  "version": 1,
+  "reviewedOn": "2026-12-19",
+  "sources": [
+    {
+      "id": "cfbd_api",
+      "name": "CollegeFootballData API",
+      "role": "Primary college football source",
+      "baseUrl": "https://api.collegefootballdata.com",
+      "documentationUrl": "https://api.collegefootballdata.com/getting-started",
+      "termsUrl": "https://collegefootballdata.com/terms",
+      "licenseStatus": "commercial-use-permitted-under-current-api-terms",
+      "termsEffectiveDate": "2026-08-12",
+      "coverage": {
+        "playerSeasonStats": "2004-present",
+        "playerUsage": "2013-present",
+        "rosters": "2004-present",
+        "recruiting": "2000-current-recruiting-cycle",
+        "nflDraftPicks": "1967-latest-draft (CFBD draft endpoint; not used as primary NFL outcomes source)"
+      },
+      "intendedFields": [
+        "college_season_stats",
+        "college_usage",
+        "player_bio",
+        "recruiting_context",
+        "college_team_context"
+      ],
+      "restrictions": [
+        "API key must remain server-side and must never be committed or included in browser code.",
+        "Do not redistribute raw API responses as a standalone dataset, bulk download, raw feed, database mirror, or substitute API.",
+        "Commercial applications, private caching, historical analysis, feature engineering, model training, and commercialization of independently created derived outputs are permitted by the current terms, subject to their conditions.",
+        "Do not imply the data is official NCAA, conference, school, or league data.",
+        "Review current terms and endpoint coverage again before launch; API data is provided as-is and fields may change."
+      ],
+      "attribution": "Attribution is appreciated but not required; recommended wording: Data provided by CollegeFootballData.com.",
+      "integrationStatus": "approved-for-prototype-subject-to-current-terms",
+      "notes": "Coverage ranges verified against CFBD Data Availability page last modified 2026-12-11. CFBD's own NFL draft-pick endpoint has no records for 1988 or 1996; nflverse draft picks are separately sourced. Ranges do not guarantee every player or field is complete. Empty responses must not be treated as zero."
+    },
+    {
+      "id": "nflverse_draft_picks",
+      "name": "nflverse draft picks",
+      "role": "NFL draft capital and historical draft outcomes",
+      "documentationUrl": "https://nflreadr.nflverse.com/reference/load_draft_picks.html",
+      "repositoryUrl": "https://github.com/nflverse/nflverse-data",
+      "licenseUrl": "https://github.com/nflverse/nflverse",
+      "licenseStatus": "CC-BY-4.0-per-nflverse-data-license-overview; confirm release notes and upstream provider before use",
+      "coverage": {
+        "draftPicks": "1980-present"
+      },
+      "intendedFields": [
+        "draft_year",
+        "draft_round",
+        "overall_pick",
+        "draft_team",
+        "draft_position",
+        "college",
+        "player_ids"
+      ],
+      "restrictions": [
+        "The majority of nflverse datasets are CC BY 4.0, but the license must be checked for each selected release and dataset.",
+        "Do not assume all nflverse data is CC BY 4.0; FTN charting data has different share-alike terms.",
+        "Provide attribution required by the applicable dataset license.",
+        "Player identity, trademarks, logos, and likeness rights are not automatically granted by a dataset license."
+      ],
+      "attribution": "Attribute nflverse and any upstream provider identified for the specific dataset.",
+      "integrationStatus": "pinned-for-local-prototype",
+      "notes": "Pinned CSV asset: https://github.com/nflverse/nflverse-data/releases/download/draft_picks/draft_picks.csv. Release description says draft picks dating back to 1980, courtesy of Pro Football Reference. Attribute nflverse and PFR.",
+      "releaseUrl": "https://github.com/nflverse/nflverse-data/releases/tag/draft_picks",
+      "releaseUpdatedAt": "2026-12-16"
+    },
+    {
+      "id": "nflverse_combine",
+      "name": "nflverse combine measurements",
+      "role": "NFL combine / athletic testing",
+      "documentationUrl": "https://nflreadr.nflverse.com/reference/load_combine.html",
+      "repositoryUrl": "https://github.com/nflverse/nflverse-data",
+      "licenseUrl": "https://github.com/nflverse/nflverse",
+      "licenseStatus": "CC-BY-4.0-per-nflverse-data-license-overview; confirm release notes and upstream provider before use",
+      "coverage": {
+        "combine": "2000-present"
+      },
+      "intendedFields": [
+        "height",
+        "weight",
+        "forty_yard_dash",
+        "bench_press",
+        "vertical_jump",
+        "broad_jump",
+        "three_cone",
+        "shuttle"
+      ],
+      "restrictions": [
+        "Check the selected release's license and upstream attribution before ingestion.",
+        "Combine participation and individual test availability are incomplete; missing tests are not zero.",
+        "Do not infer an unreported result or mix pro-day results with combine results without a separate event/source field."
+      ],
+      "attribution": "Attribute nflverse and any upstream provider identified for the specific dataset.",
+      "integrationStatus": "pinned-for-local-prototype",
+      "notes": "Pinned CSV asset: https://github.com/nflverse/nflverse-data/releases/download/combine/combine.csv. Release description says combine data courtesy of Pro Football Reference. Attribute nflverse and PFR; test results are incomplete and participation is selective.",
+      "releaseUrl": "https://github.com/nflverse/nflverse-data/releases/tag/combine",
+      "releaseUpdatedAt": "2026-12-16"
+    },
+    {
+      "id": "nflverse_player_stats",
+      "name": "nflverse player regular-season stats",
+      "role": "NFL career and season outcomes",
+      "documentationUrl": "https://github.com/nflverse/nflverse-data/releases/tag/stats_player",
+      "repositoryUrl": "https://github.com/nflverse/nflverse-data",
+      "licenseUrl": "https://github.com/nflverse/nflverse",
+      "licenseStatus": "CC-BY-4.0-per-nflverse-data-license-overview; verify exact release asset and upstream notes",
+      "coverage": {
+        "playerStats": "1999-present release family; project pins regular-season CSVs for 2015-2025"
+      },
+      "intendedFields": [
+        "games",
+        "passing_production",
+        "rushing_production",
+        "receiving_production",
+        "fantasy_points_derived_by_our_model"
+      ],
+      "restrictions": [
+        "Check the selected release's license; avoid FTN charting data unless its share-alike implications are intentionally accepted.",
+        "Do not confuse weekly rows with season totals; aggregate using documented season and season_type fields.",
+        "Do not treat missing player-season rows as zero games until roster/stat coverage has been checked."
+      ],
+      "attribution": "Attribute nflverse and any upstream provider identified for the specific dataset.",
+      "integrationStatus": "pinned-for-local-prototype",
+      "notes": "Use stats_player_reg_<season>.csv for regular-season aggregate stats. The legacy player_stats release is deprecated as of 2025-08-01; use stats_player instead. The project pins 2015-2025 regular-season assets and excludes incomplete 2026 season outcomes.",
+      "releaseUrl": "https://github.com/nflverse/nflverse-data/releases/tag/stats_player",
+      "releaseUpdatedAt": "2026-12-19"
+    },
+    {
+      "id": "putting_up_numbers",
+      "name": "Putting Up Numbers college football data",
+      "role": "Potential supplemental college data source",
+      "documentationUrl": "https://puttingupnumbers.com/cfb/data/",
+      "licenseStatus": "not-yet-verified-for-this-project",
+      "integrationStatus": "research-only",
+      "notes": "Do not ingest until the specific dataset, provenance, update cadence, and applicable license are verified."
+    },
+    {
+      "id": "sportsdataio",
+      "name": "SportsDataIO NCAA Football API",
+      "role": "Potential commercial fallback for coverage gaps",
+      "documentationUrl": "https://sportsdata.io/developers/api-documentation/ncaa-football",
+      "licenseStatus": "commercial-contract-required",
+      "integrationStatus": "research-only",
+      "notes": "Evaluate only if CFBD coverage or support proves insufficient. Review pricing, permitted storage, display, redistribution, and derivative-model rights in the actual contract."
+    }
+  ]
+}
