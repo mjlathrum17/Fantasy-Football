@@ -108,6 +108,23 @@ class ProspectNflOutcomeTests(unittest.TestCase):
         self.assertEqual(rows["NoStats"]["nfl_outcome_status"], "no_regular_season_stats_in_observation_window")
         self.assertEqual(rows["NoStats"]["nfl_career_fantasy_points_ppr"], "")
 
+    def test_resolved_no_stats_is_fixed_window_miss_but_no_gsis_is_unresolved(self):
+        no_stats = self.prospect(draft_key="2020:12:NoStats", player_name="NoStats",
+                                 nfl_gsis_id="00-0000002")
+        no_id = self.prospect(draft_key="2020:13:NoID", player_name="NoID",
+                              nfl_gsis_id="")
+        self.build([no_stats, no_id], [])
+        rows = {r["player_name"]: r for r in read_csv(self.output / "prospect_nfl_career_outcomes.csv")}
+
+        self.assertEqual(rows["NoStats"]["nfl_first_3_seasons_complete"], "1")
+        self.assertEqual(rows["NoStats"]["nfl_first_3_seasons_evaluable"], "1")
+        self.assertEqual(rows["NoStats"]["nfl_first_3_seasons_ppr_points"], "0")
+        self.assertEqual(rows["NoStats"]["nfl_first_3_seasons_position_hit"], "0")
+        self.assertEqual(rows["NoID"]["nfl_first_3_seasons_complete"], "1")
+        self.assertEqual(rows["NoID"]["nfl_first_3_seasons_evaluable"], "0")
+        self.assertEqual(rows["NoID"]["nfl_first_3_seasons_ppr_points"], "")
+        self.assertEqual(rows["NoID"]["nfl_first_3_seasons_position_hit"], "")
+
     def test_quarterback_productive_threshold(self):
         qb = self.prospect(draft_key="2020:1:QB", player_name="QB",
                            fantasy_position="QB", nfl_gsis_id="00-0000002")
