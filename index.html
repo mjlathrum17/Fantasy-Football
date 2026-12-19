@@ -359,9 +359,9 @@
         <div>
           <h2 class="text-xl font-extrabold text-[#002c5f] flex items-center gap-2">
             2027 Dynasty Prospect Model & Historical Database
-            <span class="text-[11px] font-bold px-3 py-0.5 rounded-full bg-blue-100 text-[#0057B8] border border-blue-200">PFF-Linked • Editable Weights</span>
+            <span class="text-[11px] font-bold px-3 py-0.5 rounded-full bg-blue-100 text-[#0057B8] border border-blue-200">PFF + NFL Draft Pedigree</span>
           </h2>
-          <p class="text-xs text-slate-600 mt-1">Auto-pulls 2020–2026 PFF stats into position-specific 0–100 models. Main board displays pillar scores (Cap, Eff, Age, Vol, YoY) — click any score for full math.</p>
+          <p class="text-xs text-slate-600 mt-1">Auto-pulls 2020–2026 PFF stats & unified NFL draft picks into position-specific 0–100 models. Main board displays pillar scores (Cap, Eff, Age, Vol, YoY) — click any score for full math.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <div class="flex items-center gap-1 bg-blue-100/90 p-1 rounded-full border border-blue-200">
@@ -579,7 +579,7 @@
                 <th class="py-3.5 px-3 sortable-th" onclick="sortProspects('modelRank')">Mdl # ↕</th>
                 <th class="py-3.5 px-3 sortable-th" onclick="sortProspects('rank')">Class / # ↕</th>
                 <th class="py-3.5 px-3 sortable-th" onclick="sortProspects('modelTier')">Tier ↕</th>
-                <th class="py-3.5 px-3 sortable-th" onclick="sortProspects('name')">Prospect / School ↕</th>
+                <th class="py-3.5 px-3 sortable-th" onclick="sortProspects('name')">Prospect / School / NFL ↕</th>
                 <th class="py-3.5 px-3 sortable-th" onclick="sortProspects('pos')">Pos ↕</th>
                 <th class="py-3.5 px-3 sortable-th" onclick="sortProspects('modelScore')">Model Score ↕</th>
                 <th class="py-3.5 px-3 sortable-th text-center" onclick="sortProspects('pillar_capital')" title="Draft Capital score (0–100)">Cap ↕</th>
@@ -721,6 +721,10 @@
     </section>
 
   </main>
+
+  <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pb-6 text-center text-[11px] text-blue-100/80">
+    Draft pick pedigree includes data from Pro-Football-Reference.com (Sports Reference) • <span id="draft-pedigree-status">Pedigree: loading…</span>
+  </footer>
 
   <!-- Score Breakdown Modal -->
   <div id="breakdown-modal" class="hidden fixed inset-0 z-50 bg-[#001c3d]/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeBreakdownModal()">
@@ -977,7 +981,7 @@
       capital: {
         summary: 'Draft slot / pick-capital anchor normalized to 0–100.',
         formula: 'clamp(100 - log2(pick + 1) * 12.2, 18, 99)',
-        notes: 'Uses your manual projected pick, 2027 mock capital CSV, or historical NFL draft pick CSV; historical rows without real draft capital omit this pillar.'
+        notes: 'Uses your manual projected pick, 2027 mock capital CSV, unified NFL draft pedigree (draft_picks_unified.csv), or historical NFL draft pick CSV.'
       },
       efficiency: {
         summary: 'SOS- & sample-adjusted PFF efficiency (YPRR, YCO/Att, or Pass Grade).',
@@ -1002,23 +1006,9 @@
     };
 
     const SOS_MULTIPLIERS = {
-      sec: 1.05,
-      bigten: 1.05,
-      'big ten': 1.05,
-      acc: 1.00,
-      big12: 1.00,
-      'big 12': 1.00,
-      notredame: 1.00,
-      'notre dame': 1.00,
-      aac: 0.90,
-      american: 0.90,
-      mwc: 0.90,
-      mountainwest: 0.90,
-      sunbelt: 0.90,
-      'sun belt': 0.90,
-      cusa: 0.84,
-      mac: 0.83,
-      fcs: 0.82
+      sec: 1.05, bigten: 1.05, 'big ten': 1.05, acc: 1.00, big12: 1.00, 'big 12': 1.00,
+      notredame: 1.00, 'notre dame': 1.00, aac: 0.90, american: 0.90, mwc: 0.90,
+      mountainwest: 0.90, sunbelt: 0.90, 'sun belt': 0.90, cusa: 0.84, mac: 0.83, fcs: 0.82
     };
 
     let modelWeights = loadJSON(STORAGE_KEYS.modelWeights, JSON.parse(JSON.stringify(DEFAULT_MODEL_WEIGHTS)));
@@ -1032,6 +1022,13 @@
         .trim();
     }
     function clamp(v, lo = 0, hi = 100) { return Math.max(lo, Math.min(hi, v)); }
+
+    function getDraftPedigreeRecord(p) {
+      const map = window.__FF_DRAFT_PEDIGREE__;
+      if (!map || typeof map.getDraftPick !== 'function') return null;
+      return map.getDraftPick(p.name, p.season || null);
+    }
+
     function getSosMultiplier(entry) {
       const season = entry?.season || entry?.pff?.latestSeason || '';
       const sosEntry = window.PffLoader?.getSosEntry?.(entry?.school || entry?.pff?.team_name || '', season);
@@ -1089,7 +1086,8 @@
       const capKey = `${normName(p.name)}::${String(p.pos || '').toUpperCase().trim()}`;
       const histDraftRow = capMaps?.nflDraft?.get(capKey);
       const mock2027Row = capMaps?.mock2027?.get(capKey);
-      const effectiveDraftCap = p.draftCap || mock2027Row?.proj_pick || histDraftRow?.nfl_draft_pick || '';
+      const pedigree = getDraftPedigreeRecord(p);
+      const effectiveDraftCap = p.draftCap || mock2027Row?.proj_pick || pedigree?.pick || histDraftRow?.nfl_draft_pick || '';
       const capNum = parseFloat(effectiveDraftCap);
       if (!isNaN(capNum) && capNum > 0) {
         capitalScore = clamp(Math.round(100 - Math.log2(capNum + 1) * 12.2), 18, 99);
@@ -1194,11 +1192,22 @@
         pillars: rawPillars,
         weights: effectiveWeights,
         sosMult,
+        draftPedigree: pedigree,
         nflOutcome: histDraftRow || null,
         mock2027: mock2027Row || null,
         yoyTrend: pf.yoyDelta ?? null,
         pffSummary: pf.summary || 'No PFF match yet'
       };
+    }
+
+    function formatPedigreeBadge(pedigree) {
+      if (!pedigree || (!pedigree.round && !pedigree.pick && !pedigree.team)) return '';
+      const rd = pedigree.round ? `Rd ${pedigree.round}` : '';
+      const pk = pedigree.pick ? `#${pedigree.pick}` : '';
+      const yr = pedigree.season ? `${pedigree.season} ` : '';
+      const tm = pedigree.team ? ` • ${pedigree.team}` : '';
+      const age = pedigree.draftAge ? ` (age ${pedigree.draftAge})` : '';
+      return `<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-blue-100 text-[#003B71] text-[9px] font-bold ml-1.5">${yr}${[rd, pk].filter(Boolean).join(' ')}${tm}${age}</span>`;
     }
 
     function openPillarDoc(key) {
@@ -1321,9 +1330,11 @@
 
       const impliedPick = window.FFBacktest?.runDraftBacktest?.()?.predictPick?.(m.pillars?.efficiency, p.pos);
       const impliedLine = impliedPick ? `<p>Implied Pick: <strong>#${impliedPick}</strong></p>` : '';
+      const ped = m.draftPedigree;
+      const pedLine = ped ? `<p>NFL Draft: <strong>${ped.season || ''} Rd ${ped.round || '—'} #${ped.pick || '—'} (${ped.team || '—'})</strong></p>` : '';
 
       document.getElementById('bd-body').innerHTML = `
-        <div class="p-3.5 rounded-2xl bg-blue-50/90 border border-blue-200 flex items-center justify-between">
+        <div class="p-3.5 rounded-2xl bg-blue-50/90 border border-blue-200 flex items-center justify-between gap-3">
           <div>
             <p class="text-[11px] font-bold text-slate-500 uppercase">Composite Formula (Active Pillars Only)</p>
             <p class="text-2xl font-black text-[#002c5f]">${m.modelScore} <span class="text-xs font-bold text-[#0057B8]">Tier ${m.modelTier}</span></p>
@@ -1331,6 +1342,7 @@
           <div class="text-right text-[11px] text-slate-600">
             <p>Rank: <strong>#${m.modelRank || p.rank || '—'}</strong></p>
             <p>SOS Mult: <strong>${Number(m.sosMult || 1).toFixed(2)}x</strong></p>
+            ${pedLine}
             ${impliedLine}
             <p>YoY Trend: <strong>${m.yoyTrend !== null ? (m.yoyTrend >= 0 ? `+${m.yoyTrend.toFixed(2)}` : m.yoyTrend.toFixed(2)) : '—'}</strong></p>
           </div>
@@ -2094,7 +2106,7 @@
       return getEnrichedProspects().filter(p => {
         if (prospectPosFilter !== 'ALL' && p.pos !== prospectPosFilter) return false;
         if (tierFilter !== 'ALL' && p.modelTier !== tierFilter) return false;
-        if (q && !`${p.name} ${p.school} ${p.comp || ''} ${p.notes || ''} ${p.pffSummary || ''}`.toLowerCase().includes(q)) return false;
+        if (q && !`${p.name} ${p.school} ${p.comp || ''} ${p.notes || ''} ${p.pffSummary || ''} ${p.draftPedigree?.team || ''}`.toLowerCase().includes(q)) return false;
         return true;
       });
     }
@@ -2164,30 +2176,6 @@
         });
       });
       return byYear;
-    }
-
-    function computeStatisticalComp(prospect) {
-      const series = getPlayerSeasonSeries(prospect.name, prospect.pos);
-      const years = Object.keys(series).sort();
-      if (!years.length) return '';
-      const latest = series[years[years.length - 1]];
-      const targetVal = prospect.pos === 'QB' ? latest.passGrade : prospect.pos === 'RB' ? latest.yco : latest.yprr;
-      if (targetVal == null) return '';
-
-      const facet = prospect.pos === 'QB' ? 'passing' : prospect.pos === 'RB' ? 'rushing' : 'receiving';
-      const candidates = new Map();
-      (pffStore[facet] || []).forEach(r => {
-        if (normName(r.player) === normName(prospect.name)) return;
-        const rPos = r.position === 'HB' ? 'RB' : r.position;
-        if (rPos && rPos !== prospect.pos) return;
-        const val = facet === 'receiving' ? parseFloat(r.yprr) : facet === 'rushing' ? parseFloat(r.yco_attempt) : parseFloat(r.grades_pass);
-        if (isNaN(val)) return;
-        const diff = Math.abs(val - targetVal);
-        const prev = candidates.get(r.player);
-        if (!prev || diff < prev.diff) candidates.set(r.player, { name: r.player, yr: r.season, diff });
-      });
-      const best = [...candidates.values()].sort((a, b) => a.diff - b.diff)[0];
-      return best ? `~${best.name} (${best.yr})` : '';
     }
 
     function resetSeasonModes() {
@@ -2292,15 +2280,6 @@
       const cur = dbSeasonModes[yr] || 'ignore';
       dbSeasonModes[yr] = cur === 'ignore' ? 'include' : cur === 'include' ? 'exclude' : 'ignore';
       renderHistoricalDatabase();
-    }
-
-    function updateProspectField(id, field, val) {
-      const p = prospectDb.find(x => x.id === id);
-      if (!p) return;
-      p[field] = val;
-      saveProspectDb();
-      renderProspectCurrentView();
-      if (compareIds.has(id) && !document.getElementById('compare-panel').classList.contains('hidden')) renderCompareGrid();
     }
 
     function setProspectPosFilter(pos) {
@@ -2419,6 +2398,7 @@
         const classBadge = isRowBoard
           ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[9px] font-extrabold mr-1">2027</span>`
           : `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[9px] font-extrabold mr-1">${p.season || 'Hist'}</span>`;
+        const pedigreeBadge = formatPedigreeBadge(p.draftPedigree);
         const pillarCells = pillarKeys.map(k => renderPillarCell(p.pillars?.[k], p.id)).join('');
 
         return `
@@ -2427,7 +2407,10 @@
             <td class="py-2.5 px-3 font-mono font-extrabold text-[#0057B8]">#${p.modelRank}</td>
             <td class="py-2.5 px-3 font-mono font-semibold text-slate-500 whitespace-nowrap">${classBadge}${isRowBoard && p.rank ? `#${p.rank}` : ''}</td>
             <td class="py-2.5 px-3"><span class="rounded-full px-2.5 py-0.5 text-[11px] font-extrabold border ${TIER_STYLES[p.modelTier]}">${p.modelTier}</span></td>
-            <td class="py-2.5 px-3"><p class="font-extrabold text-[#002c5f] whitespace-nowrap">${p.name}</p><p class="text-[10px] text-slate-500">${p.school}</p></td>
+            <td class="py-2.5 px-3">
+              <p class="font-extrabold text-[#002c5f] whitespace-nowrap flex items-center flex-wrap">${p.name}${pedigreeBadge}</p>
+              <p class="text-[10px] text-slate-500">${p.school}</p>
+            </td>
             <td class="py-2.5 px-3"><span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${POS_STYLES[p.pos] || 'bg-slate-600 text-white'}">${p.pos}</span></td>
             <td class="py-2.5 px-3">
               <button onclick="openBreakdownModal('${p.id}')" class="flex items-center gap-2 hover:underline" title="Click to view exact score math">
@@ -2666,7 +2649,7 @@
     }
     function exportProspectsCsv() {
       const rows = getEnrichedProspects();
-      const header = 'modelRank,class,myRank,name,pos,school,modelScore,tier,cap,eff,age,vol,yoy,pffSummary,draftCap,breakoutAge,dominator,yprr,comp';
+      const header = 'modelRank,class,myRank,name,pos,school,modelScore,tier,cap,eff,age,vol,yoy,nflSeason,nflRound,nflPick,nflTeam,pffSummary,draftCap,breakoutAge,dominator,yprr,comp';
       const body = rows.map(p => [
         p.modelRank,
         p.isHistorical ? (p.season || 'Hist') : '2027',
@@ -2681,6 +2664,10 @@
         p.pillars?.breakout ?? '',
         p.pillars?.volume ?? '',
         p.pillars?.trend ?? '',
+        p.draftPedigree?.season || '',
+        p.draftPedigree?.round || '',
+        p.draftPedigree?.pick || '',
+        p.draftPedigree?.team || '',
         (p.pffSummary || '').replace(/,/g, ' '),
         p.draftCap || '',
         p.breakoutAge || '',
@@ -3294,6 +3281,29 @@
       }
       syncLiveLeagueFromSleeper(false);
     });
+  </script>
+
+  <script type="module">
+    import { loadDraftPedigreeMap } from './js/draftPedigree.js';
+
+    const statusEl = document.getElementById('draft-pedigree-status');
+    try {
+      const pedigreeMap = await loadDraftPedigreeMap('./data/nfl/draft_picks_unified.csv');
+      window.__FF_DRAFT_PEDIGREE__ = pedigreeMap;
+      if (statusEl) {
+        statusEl.textContent = `Pedigree: ${pedigreeMap.size} NFL players loaded`;
+      }
+      if (typeof renderProspectCurrentView === 'function') {
+        renderProspectCurrentView();
+      }
+      window.FFBacktest?.runDraftBacktest?.();
+      window.FFBacktest?.renderBacktestSummary?.();
+    } catch (err) {
+      if (statusEl) {
+        statusEl.textContent = 'Pedigree: unavailable';
+      }
+      console.warn('Draft pedigree module fallback:', err);
+    }
   </script>
 </body>
 </html>
