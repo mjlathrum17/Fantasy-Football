@@ -1,0 +1,104 @@
+{
+  "source": "nflverse-data",
+  "license": "CC-BY-4.0",
+  "licenseUrl": "https://github.com/nflverse/nflverse",
+  "releasePages": {
+    "draft_picks": "https://github.com/nflverse/nflverse-data/releases/tag/draft_picks",
+    "combine": "https://github.com/nflverse/nflverse-data/releases/tag/combine",
+    "stats_player": "https://github.com/nflverse/nflverse-data/releases/tag/stats_player"
+  },
+  "licenseReviewedAt": "2026-12-19",
+  "attribution": "nflverse; upstream providers listed per asset",
+  "note": "These are selected CC BY 4.0 release assets. Do not substitute FTN charting assets (CC BY-SA 4.0). 2026 NFL player outcomes are intentionally excluded because the 2026 regular season is not complete.",
+  "assets": [
+    {
+      "dataset": "draft_picks",
+      "releaseTag": "draft_picks",
+      "url": "https://github.com/nflverse/nflverse-data/releases/download/draft_picks/draft_picks.csv",
+      "upstreamProvider": "Pro Football Reference"
+    },
+    {
+      "dataset": "combine",
+      "releaseTag": "combine",
+      "url": "https://github.com/nflverse/nflverse-data/releases/download/combine/combine.csv",
+      "upstreamProvider": "Pro Football Reference"
+    },
+    {
+      "dataset": "stats_player_regular_season",
+      "season": 2015,
+      "releaseTag": "stats_player",
+      "url": "https://github.com/nflverse/nflverse-data/releases/download/stats_player/stats_player_reg_2015.csv",
+      "upstreamProvider": "nflfastR / nflverse"
+    },
+    {
+      "dataset": "stats_player_regular_season",
+      "season": 2016,
+      "releaseTag": "stats_player",
+      "url": "https://github.com/nflverse/nflverse-data/releases/download/stats_player/stats_player_reg_2016.csv",
+      "upstreamProvider": "nflfastR / nflverse"
+    },
+    {
+      "dataset": "stats_player_regular_season",
+      "season": 2017,
+      "releaseTag": "stats_player",
+      "url": "https://github.com/nflverse/nflverse-data/releases/download/stats_player/stats_player_reg_2017.csv",
+      "upstreamProvider": "nflfastR / nflverse"
+    },
+    {
+      "dataset": "stats_player_regular_season",
+      "season": 2018,
+      "releaseTag": "stats_player",
+      "url": "https://github.com/nflverse/nflverse-data/releases/download/stats_player/stats_player_reg_2018.csv",
+      "upstreamProvider": "nflfastR / nflverse"
+    },
+    {
+      "dataset": "stats_player_regular_season",
+      "season": 2019,
+      "releaseTag": "stats_player",
+      "url": "https://github.com/nflverse/nflverse-data/releases/download/stats_player/stats_player_reg_2019.csv",
+      "upstreamProvider": "nflfastR / nflverse"
+    },
+    {
+      "dataset": "stats_player_regular_season",
+      "season": 2020,
+      "releaseTag": "stats_player",
+      "url": "https://github.com/nflverse/nflverse-data/releases/download/stats_player/stats_player_reg_2020.csv",
+      "upstreamProvider": "nflfastR / nflverse"
+    },
+    {
+      "dataset": "stats_player_regular_season",
+      "season": 2021,
+      "releaseTag": "stats_player",
+      "url": "https://github.com/nflverse/nflverse-data/releases/download/stats_player/stats_player_reg_2021.csv",
+      "upstreamProvider": "nflfastR / nflverse"
+    },
+    {
+      "dataset": "stats_player_regular_season",
+      "season": 2022,
+      "releaseTag": "stats_player",
+      "url": "https://github.com/nflverse/nflverse-data/releases/download/stats_player/stats_player_reg_2022.csv",
+      "upstreamProvider": "nflfastR / nflverse"
+    },
+    {
+      "dataset": "stats_player_regular_season",
+      "season": 2023,
+      "releaseTag": "stats_player",
+      "url": "https://github.com/nflverse/nflverse-data/releases/download/stats_player/stats_player_reg_2023.csv",
+      "upstreamProvider": "nflfastR / nflverse"
+    },
+    {
+      "dataset": "stats_player_regular_season",
+      "season": 2024,
+      "releaseTag": "stats_player",
+      "url": "https://github.com/nflverse/nflverse-data/releases/download/stats_player/stats_player_reg_2024.csv",
+      "upstreamProvider": "nflfastR / nflverse"
+    },
+    {
+      "dataset": "stats_player_regular_season",
+      "season": 2025,
+      "releaseTag": "stats_player",
+      "url": "https://github.com/nflverse/nflverse-data/releases/download/stats_player/stats_player_reg_2025.csv",
+      "upstreamProvider": "nflfastR / nflverse"
+    }
+  ]
+}
