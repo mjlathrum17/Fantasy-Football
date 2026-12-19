@@ -65,12 +65,21 @@ calculated in this phase.
 CFBD record belongs to the drafted NFL player. Every resulting college season
 row is explicitly marked as unverified and requires review.
 
-The builder intentionally does **not** join on
-`cfbd_preferred_candidate_id`. Evidence-ranked preferences for ambiguous
-players remain metadata only. Ambiguous, position-conflict, different-school,
-and unmatched prospects remain in the prospect index but do not receive
-college-season rows unless the crosswalk's unique candidate pointer is present.
-Do not treat candidate-linked rows as verified training examples.
+The builder never uses `cfbd_preferred_candidate_id` as an implicit join
+key. A separate, tracked, auditable override manifest at
+`prospect-intelligence/identity/cfbd_identity_overrides.csv` can explicitly
+reconcile multiple CFBD API IDs for one drafted player. Each override records
+the draft key, ordered source IDs, supporting evidence, and a
+`manual_review_required` status. These links remain unverified and must not be
+treated as confirmed training identities.
+
+When multiple IDs are listed, the first is the primary source ID. For each
+prospect-season, the builder selects one source row (preferring available stats,
+then usage, then roster data, with manifest order breaking ties) so the same
+season is never counted twice. The season output records both the linked ID set
+and the source ID selected for that season. Prospects without a unique
+name/school candidate or explicit override remain in the index without
+college-season rows.
 
 The crosswalk's NFL fantasy position is retained separately from CFBD's college
 position. The model cohort is limited to QB/RB/WR/TE, with FB mapped to RB for
@@ -96,7 +105,7 @@ and explicit linkage/missingness policies.
 
 ## Current limitations / next phase
 
-1. Review and independently verify CFBD identities before model training.
+1. Independently verify manual CFBD ID reconciliations and other candidate identities before model training.
 2. Add recruiting data only after its source, schema, and licensing are audited.
 3. Build prospect-level career/development aggregates from the season table.
 4. Add NFL outcomes using the GSIS identity mapping and pinned regular-season
