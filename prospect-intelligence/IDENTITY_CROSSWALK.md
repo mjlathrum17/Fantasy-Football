@@ -28,11 +28,11 @@ The crosswalk retains the full draft-pick population for reference, but CFBD pro
 
 Candidate matching:
 - Normalizes punctuation and common name suffixes (Jr., Sr., II, III, IV, V).
-- Uses a conservative school-alias dictionary for well-established abbreviations and naming differences.
+- Uses a conservative school-alias dictionary for well-established abbreviations and naming differences, including accent-insensitive school normalization.
 - Checks the four seasons before the NFL draft.
 - Requires compatible offensive positions when CFBD has a known position. FB and RB are treated as fantasy-equivalent; blank or unknown CFBD positions remain explicitly flagged for review.
 - Does not automatically link same-name players found only at a different school. Those candidates are written to the matches audit with `manual_review_not_linked` and remain unassigned in the master file.
-- Does not accept known incompatible positions (for example, a CFBD DB record as an NFL WR prospect).
+- Does not accept known incompatible positions (for example, a CFBD DB record as an NFL WR prospect). When the school and name align but both records have known offensive positions that differ, the candidate is retained as `position_conflict_review` and is not linked automatically.
 
 Even a unique name-and-school candidate is marked as requiring review, not as a verified identity. Multiple CFBD IDs remain ambiguous. School aliases and position compatibility improve candidate discovery but do not establish identity by themselves.
 
