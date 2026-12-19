@@ -43,7 +43,7 @@
       "documentationUrl": "https://nflreadr.nflverse.com/reference/load_draft_picks.html",
       "repositoryUrl": "https://github.com/nflverse/nflverse-data",
       "licenseUrl": "https://github.com/nflverse/nflverse",
-      "licenseStatus": "dataset-specific-license-review-required",
+      "licenseStatus": "CC-BY-4.0-per-nflverse-data-license-overview; confirm release notes and upstream provider before use",
       "coverage": {
         "draftPicks": "1980-present",
         "knownMissingDraftYears": [
@@ -67,8 +67,10 @@
         "Player identity, trademarks, logos, and likeness rights are not automatically granted by a dataset license."
       ],
       "attribution": "Attribute nflverse and any upstream provider identified for the specific dataset.",
-      "integrationStatus": "conditionally-approved-after-release-license-check",
-      "notes": "Prefer stable IDs such as GSIS/PFR/CFB IDs where present. Do not use name-only fuzzy joins as authoritative identity matches."
+      "integrationStatus": "pinned-for-local-prototype",
+      "notes": "Pinned CSV asset: https://github.com/nflverse/nflverse-data/releases/download/draft_picks/draft_picks.csv. Release description says draft picks dating back to 1980, courtesy of Pro Football Reference. Attribute nflverse and PFR.",
+      "releaseUrl": "https://github.com/nflverse/nflverse-data/releases/tag/draft_picks",
+      "releaseUpdatedAt": "2026-12-16"
     },
     {
       "id": "nflverse_combine",
@@ -77,7 +79,7 @@
       "documentationUrl": "https://nflreadr.nflverse.com/reference/load_combine.html",
       "repositoryUrl": "https://github.com/nflverse/nflverse-data",
       "licenseUrl": "https://github.com/nflverse/nflverse",
-      "licenseStatus": "dataset-specific-license-review-required",
+      "licenseStatus": "CC-BY-4.0-per-nflverse-data-license-overview; confirm release notes and upstream provider before use",
       "coverage": {
         "combine": "2000-present"
       },
@@ -97,19 +99,21 @@
         "Do not infer an unreported result or mix pro-day results with combine results without a separate event/source field."
       ],
       "attribution": "Attribute nflverse and any upstream provider identified for the specific dataset.",
-      "integrationStatus": "conditionally-approved-after-release-license-check",
-      "notes": "The documented source is Pro Football Reference via nflverse. The combine dataset includes CFB IDs on some records, but identifier coverage is not complete."
+      "integrationStatus": "pinned-for-local-prototype",
+      "notes": "Pinned CSV asset: https://github.com/nflverse/nflverse-data/releases/download/combine/combine.csv. Release description says combine data courtesy of Pro Football Reference. Attribute nflverse and PFR; test results are incomplete and participation is selective.",
+      "releaseUrl": "https://github.com/nflverse/nflverse-data/releases/tag/combine",
+      "releaseUpdatedAt": "2026-12-16"
     },
     {
       "id": "nflverse_player_stats",
-      "name": "nflverse NFL player statistics",
+      "name": "nflverse player regular-season stats",
       "role": "NFL career and season outcomes",
-      "documentationUrl": "https://nflreadr.nflverse.com/reference/load_player_stats",
+      "documentationUrl": "https://github.com/nflverse/nflverse-data/releases/tag/stats_player",
       "repositoryUrl": "https://github.com/nflverse/nflverse-data",
       "licenseUrl": "https://github.com/nflverse/nflverse",
-      "licenseStatus": "dataset-specific-license-review-required",
+      "licenseStatus": "CC-BY-4.0-per-nflverse-data-license-overview; verify exact release asset and upstream notes",
       "coverage": {
-        "playerStats": "documented historical seasons; confirm exact range for selected release"
+        "playerStats": "1999-present release family; project pins regular-season CSVs for 2015-2025"
       },
       "intendedFields": [
         "games",
@@ -124,8 +128,10 @@
         "Do not treat missing player-season rows as zero games until roster/stat coverage has been checked."
       ],
       "attribution": "Attribute nflverse and any upstream provider identified for the specific dataset.",
-      "integrationStatus": "conditionally-approved-after-release-license-check",
-      "notes": "Use official player IDs / nflverse player crosswalks where possible. Derive fantasy scoring transparently from raw stats and explicitly version scoring settings."
+      "integrationStatus": "pinned-for-local-prototype",
+      "notes": "Use stats_player_reg_<season>.csv for regular-season aggregate stats. The legacy player_stats release is deprecated as of 2025-08-01; use stats_player instead. The project pins 2015-2025 regular-season assets and excludes incomplete 2026 season outcomes.",
+      "releaseUrl": "https://github.com/nflverse/nflverse-data/releases/tag/stats_player",
+      "releaseUpdatedAt": "2026-12-19"
     },
     {
       "id": "putting_up_numbers",
