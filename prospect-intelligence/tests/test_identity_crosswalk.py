@@ -125,6 +125,67 @@ class IdentityCrosswalkTest(unittest.TestCase):
                 for m in matches
             ))
 
+    def test_ambiguous_candidates_get_unique_evidence_preference_without_verification(self):
+        with tempfile.TemporaryDirectory() as temp:
+            draft = self.base_draft(
+                pfr_player_name="Evidence Player", college="Utah", position="RB"
+            )
+            sparse = self.stint(
+                player_id="111", player_name="Evidence Player", team="Utah",
+                position="RB", season="2022", has_roster_record="True",
+                has_stats_record="False", has_usage_record="False",
+            )
+            strong_2022 = self.stint(
+                player_id="222", player_name="Evidence Player", team="Utah",
+                position="RB", season="2022", has_roster_record="True",
+                has_stats_record="True", has_usage_record="True",
+            )
+            strong_2023 = self.stint(
+                player_id="222", player_name="Evidence Player", team="Utah",
+                position="RB", season="2023", has_roster_record="True",
+                has_stats_record="True", has_usage_record="True",
+            )
+            master, matches = fixture(
+                Path(temp), draft, [sparse, strong_2022, strong_2023]
+            )
+            self.assertEqual(master["cfbd_match_status"], "ambiguous_multiple_cfbd_ids")
+            self.assertEqual(master["cfbd_player_id"], "")
+            self.assertEqual(master["cfbd_preferred_candidate_id"], "222")
+            self.assertEqual(master["cfbd_preferred_candidate_status"], "preferred_by_evidence")
+            self.assertEqual(master["cfbd_verified_player_id"], "")
+            preferred = [
+                m for m in matches
+                if m.get("target_system") == "cfbd_api"
+                and m.get("is_preferred_candidate") == "True"
+            ]
+            self.assertEqual([m["target_id"] for m in preferred], ["222"])
+            self.assertEqual(preferred[0]["stats_seasons"], "2")
+            self.assertEqual(preferred[0]["usage_seasons"], "2")
+
+    def test_ambiguous_candidates_with_tied_evidence_remain_without_preference(self):
+        with tempfile.TemporaryDirectory() as temp:
+            draft = self.base_draft(
+                pfr_player_name="Tie Player", college="Utah", position="RB"
+            )
+            stints = [
+                self.stint(
+                    player_id=player_id, player_name="Tie Player", team="Utah",
+                    position="RB", season=season, has_roster_record="True",
+                    has_stats_record="False", has_usage_record="False",
+                )
+                for player_id in ("111", "222")
+                for season in ("2022", "2023")
+            ]
+            master, matches = fixture(Path(temp), draft, stints)
+            self.assertEqual(master["cfbd_match_status"], "ambiguous_multiple_cfbd_ids")
+            self.assertEqual(master["cfbd_preferred_candidate_id"], "")
+            self.assertEqual(master["cfbd_preferred_candidate_status"], "no_unique_preference")
+            self.assertFalse(any(
+                m.get("target_system") == "cfbd_api"
+                and m.get("is_preferred_candidate") == "True"
+                for m in matches
+            ))
+
     def test_known_incompatible_position_is_not_candidate(self):
         with tempfile.TemporaryDirectory() as temp:
             draft = self.base_draft(pfr_player_name="Christian Watson", college="North Dakota State")
