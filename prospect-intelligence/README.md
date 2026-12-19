@@ -50,32 +50,20 @@ Raw responses and the retrieval manifest are saved under `prospect-intelligence/
 
 ### 2. nflverse datasets
 
-Use the exact dataset release page and its own license details before downloading or ingesting any nflverse file. The majority of nflverse datasets are CC BY 4.0; FTN charting data is CC BY-SA 4.0 and is excluded by default because it would introduce share-alike obligations. Some datasets may carry specific upstream conditions.
+I pinned the currently documented release assets in `data/nflverse-approved-assets.json`:
+- Draft picks (1980 onward), courtesy of Pro Football Reference.
+- Combine measurements (2000 onward), courtesy of Pro Football Reference.
+- Regular-season NFL player statistics for 2015–2025 from the current `stats_player` release. The old `player_stats` release is deprecated and should not be used for new ingestion.
 
-After you download an approved CSV locally, record its exact release URL, license URL, license label, and attribution in a metadata JSON file based on `data/nflverse-intake.example.json`. Then inspect its columns:
+The current nflverse organization license overview says most released datasets are CC BY 4.0, excluding FTN charting data, which is CC BY-SA 4.0. The pinned manifest records the exact release pages and attribution notes. Review those pages and the license again before production use; upstream rights and player likeness/trademark rights are separate considerations.
 
-```sh
-python prospect-intelligence/scripts/audit_nflverse_inputs.py \
-  --metadata path/to/your-release-metadata.json \
-  --output prospect-intelligence/private-data/nflverse-audit.json \
-  path/to/draft_picks.csv path/to/combine.csv path/to/player_stats.csv
-```
-
-Do not include FTN charting data or any file whose license has not been checked. The audit utility inspects file headers and a small sample only; it does not prove completeness or legal rights.
-
-## Data design principles
-
-1. Store source facts separately from model outputs.
-2. Attach source/date metadata to every metric.
-3. Keep missing values missing; do not silently impute.
-4. Use stable source IDs and explicit crosswalks; names are candidate matches, not authoritative joins.
-5. Build position-specific models only after input coverage and definitions are documented.
-6. Validate against historical outcomes using time-aware splits before presenting scores as predictive.
-7. Keep restricted third-party data out of this repository and public builds.
-
-## Local validation
+Download the pinned assets locally:
 
 ```sh
-python -m unittest discover -s prospect-intelligence/tests -p 'test_*.py'
-node --test prospect-intelligence/tests/historical-coverage.test.cjs
+python prospect-intelligence/scripts/download_nflverse_assets.py
 ```
+
+The CSVs and checksum receipt are written to the git-ignored `prospect-intelligence/private-data/nflverse/` directory. The downloader only accepts HTTPS assets from the pinned nflverse release host and a CC BY 4.0 manifest. It intentionally excludes FTN/share-alike assets. For any newly selected asset, verify its exact release and license before adding it to the manifest.
+
+To inspect the downloaded CSV columns and sample rows, use `scripts/audit_nflverse_inputs.py` with the matching release metadata. The audit utility inspects file headers and a small sample only; it does not prove completeness or legal rights.
+
