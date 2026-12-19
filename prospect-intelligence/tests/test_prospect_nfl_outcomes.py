@@ -158,6 +158,41 @@ class ProspectNflOutcomeTests(unittest.TestCase):
         self.assertEqual(career["nfl_first_5_seasons_complete"], "1")
         self.assertEqual(audit["prospectsWithMatchedRegularSeasonStats"], 1)
 
+    def test_position_specific_tier_labels_and_best_rank_beyond_legacy_hit(self):
+        rb = self.prospect(draft_key="2020:10:RB", player_name="RB",
+                           fantasy_position="RB", position="RB", nfl_gsis_id="00-0000010")
+        stats = []
+        for i in range(29):
+            stats.append(self.stat(
+                player_id=f"00-00001{i:02d}", season="2020", position="RB",
+                games="16", fantasy_points_ppr=str(300 - i)
+            ))
+        stats.append(self.stat(
+            player_id="00-0000010", season="2020", position="RB",
+            games="16", fantasy_points_ppr="100"
+        ))
+        self.build([rb], stats)
+        career = read_csv(self.output / "prospect_nfl_career_outcomes.csv")[0]
+
+        self.assertEqual(career["nfl_first_3_seasons_best_ppr_position_rank"], "30")
+        self.assertEqual(career["nfl_first_3_seasons_position_hit"], "0")
+        self.assertEqual(career["nfl_first_3_seasons_top_12_hit"], "0")
+        self.assertEqual(career["nfl_first_3_seasons_top_24_hit"], "0")
+        self.assertEqual(career["nfl_first_3_seasons_top_36_hit"], "1")
+        self.assertEqual(career["nfl_first_3_seasons_top_48_hit"], "1")
+        self.assertEqual(career["nfl_first_3_seasons_top_36_hit_seasons"], "1")
+        self.assertEqual(career["nfl_first_3_seasons_top_12_hit_seasons"], "0")
+
+    def test_non_applicable_position_tier_columns_are_blank(self):
+        qb = self.prospect(draft_key="2020:1:QB", player_name="QB",
+                           fantasy_position="QB", nfl_gsis_id="00-0000002")
+        self.build([qb], [self.stat(player_id="00-0000002", position="QB")])
+        career = read_csv(self.output / "prospect_nfl_career_outcomes.csv")[0]
+        self.assertEqual(career["nfl_first_3_seasons_top_12_hit"], "1")
+        self.assertEqual(career["nfl_first_3_seasons_top_24_hit"], "1")
+        self.assertEqual(career["nfl_first_3_seasons_top_36_hit"], "")
+        self.assertEqual(career["nfl_first_3_seasons_top_48_hit"], "")
+
     def test_incomplete_fixed_window_is_blank(self):
         prospect = self.prospect(draft_year="2024")
         stat = self.stat(season="2025", position="WR", fantasy_points_ppr="100")
