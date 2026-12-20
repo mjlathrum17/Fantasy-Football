@@ -1,0 +1,309 @@
+{
+  "contractVersion": "1.0.0",
+  "model": {
+    "id": "qb_prospect_success",
+    "position": "QB",
+    "purpose": "Estimate the probability that a drafted QB records at least one top-24 PPR positional finish during his first three NFL regular seasons.",
+    "status": "candidate_feature_contract",
+    "unitOfObservation": "one drafted QB prospect",
+    "sourceFiles": {
+      "features": "private-data/features/prospect_career_features.csv",
+      "outcomes": "private-data/features/prospect_nfl_career_outcomes.csv"
+    }
+  },
+  "cohort": {
+    "positionField": "fantasy_position",
+    "positionValue": "QB",
+    "temporalSplits": {
+      "training": { "draftYearMin": 2015, "draftYearMax": 2019 },
+      "validation": { "draftYearMin": 2020, "draftYearMax": 2021 },
+      "holdout": { "draftYearMin": 2022, "draftYearMax": 2023 }
+    },
+    "holdoutPolicy": "Use only after feature and model decisions are frozen. Do not tune against holdout results.",
+    "expectedHistoricalCounts": {
+      "training": { "evaluableProspects": 56, "top24Hits": 16 },
+      "validation": { "evaluableProspects": 22 },
+      "holdout": { "evaluableProspects": 23 }
+    },
+    "eligibility": {
+      "outcomeCompleteField": "nfl_first_3_seasons_complete",
+      "outcomeEvaluableField": "nfl_first_3_seasons_evaluable",
+      "requiredValue": "true",
+      "note": "Only complete, evaluable three-season outcome windows are eligible for supervised evaluation. Do not convert incomplete or unresolved labels to misses."
+    }
+  },
+  "targets": {
+    "primary": {
+      "field": "nfl_first_3_seasons_top_24_hit",
+      "meaning": "At least one top-24 PPR QB finish in the first three NFL regular seasons.",
+      "positiveValue": "1",
+      "negativeValue": "0"
+    },
+    "secondary": {
+      "field": "nfl_first_3_seasons_top_12_hit",
+      "meaning": "At least one top-12 PPR QB finish in the first three NFL regular seasons.",
+      "positiveValue": "1",
+      "negativeValue": "0",
+      "policy": "Evaluate separately; do not combine with the primary target."
+    },
+    "labelSource": "prospect_nfl_career_outcomes.csv",
+    "labelFieldsMustNeverBePredictors": true
+  },
+  "featureGroups": {
+    "draftCapital": {
+      "role": "baseline",
+      "candidateFields": [
+        { "field": "overall_pick", "type": "numeric", "direction": "lower_is_better" },
+        { "field": "draft_round", "type": "numeric_or_ordinal", "direction": "lower_is_better", "alternativeTo": "overall_pick" }
+      ],
+      "selectionNote": "Use overall_pick as the default draft-capital baseline. Test draft_round as an alternative; do not include both automatically."
+    },
+    "passingProduction": {
+      "role": "candidate",
+      "candidateFields": [
+        "career_passing_attempts",
+        "career_passing_yards",
+        "career_passing_touchdowns",
+        "career_passing_interceptions",
+        "peak_passing_yards",
+        "peak_passing_touchdowns",
+        "final_passing_yards",
+        "final_passing_touchdowns"
+      ]
+    },
+    "passingEfficiency": {
+      "role": "candidate",
+      "candidateFields": [
+        "career_passing_completion_pct",
+        "career_passing_yards_per_attempt",
+        "career_passing_td_rate",
+        "career_passing_interception_rate"
+      ],
+      "selectionNote": "Efficiency fields share underlying denominators and may be correlated. Evaluate parsimonious subsets."
+    },
+    "rushingProduction": {
+      "role": "candidate_priority",
+      "candidateFields": [
+        "career_rushing_attempts",
+        "career_rushing_yards",
+        "career_rushing_touchdowns",
+        "peak_rushing_attempts",
+        "peak_rushing_yards",
+        "peak_rushing_touchdowns"
+      ],
+      "selectionNote": "Retain rushing as a major QB prospect signal. Compare career volume, per-season volume, and peak-season measures rather than assuming all add independent value."
+    },
+    "rushingPerStatisticalSeason": {
+      "role": "candidate_priority_derived",
+      "derivedFields": [
+        {
+          "name": "rushing_attempts_per_statistical_season",
+          "numerator": "career_rushing_attempts",
+          "denominator": "college_stats_season_count"
+        },
+        {
+          "name": "rushing_yards_per_statistical_season",
+          "numerator": "career_rushing_yards",
+          "denominator": "college_stats_season_count"
+        },
+        {
+          "name": "rushing_touchdowns_per_statistical_season",
+          "numerator": "career_rushing_touchdowns",
+          "denominator": "college_stats_season_count"
+        }
+      ],
+      "validity": "Calculate only when the numerator is present and college_stats_season_count is greater than zero. Preserve missing values; never replace missing numerator or denominator with zero.",
+      "selectionNote": "These are derived in preprocessing because the current career CSV does not contain these columns."
+    },
+    "development": {
+      "role": "candidate",
+      "candidateFields": [
+        "latest_vs_previous_passing_yards_pct_change",
+        "latest_vs_previous_passing_touchdowns_pct_change",
+        "latest_vs_previous_passing_attempts_pct_change",
+        "latest_vs_previous_passing_yards_season_gap"
+      ],
+      "selectionNote": "Only use comparisons based on pre-draft college seasons. Percentage change is missing when the prior value is zero or fewer than two observations exist."
+    },
+    "athletic": {
+      "role": "separate_candidate_model",
+      "candidateFields": [
+        "combine_height_inches",
+        "combine_weight_lbs",
+        "combine_forty",
+        "combine_vertical",
+        "combine_broad_jump",
+        "combine_cone",
+        "combine_shuttle"
+      ],
+      "selectionNote": "Evaluate athletic inputs separately before adding them to a combined model. Missing combine measurements are not zero and must not disqualify a prospect."
+    }
+  },
+  "excludedFields": {
+    "identityAndMetadata": [
+      "draft_key",
+      "player_name",
+      "position",
+      "fantasy_position",
+      "draft_year",
+      "draft_team",
+      "college",
+      "nfl_gsis_id",
+      "nfl_pfr_id",
+      "nflverse_cfb_slug",
+      "cfbd_player_id",
+      "cfbd_linked_player_ids",
+      "cfbd_identity_override_status",
+      "cfbd_match_status",
+      "cfbd_match_method",
+      "cfbd_candidate_count",
+      "cfbd_preferred_candidate_id",
+      "cfbd_preferred_candidate_status",
+      "cfbd_preferred_candidate_reason",
+      "cfbd_verified_player_id",
+      "cfbd_feature_link_status",
+      "cfbd_linkage_disclaimer",
+      "combine_feature_status"
+    ],
+    "knownProblematicOrRedundant": [
+      {
+        "field": "career_rushing_yards_per_attempt",
+        "reason": "College QB rushing yardage may include sack yardage losses; do not use this rate in the initial candidate set."
+      },
+      {
+        "field": "career_position_total_yards",
+        "reason": "QB aggregate may combine passing and rushing yardage with sack-loss effects."
+      },
+      {
+        "field": "career_position_total_touchdowns",
+        "reason": "Redundant combination of passing and rushing touchdown totals; assess components instead."
+      },
+      {
+        "field": "position_core_metric_count",
+        "reason": "Schema bookkeeping, not a football performance feature."
+      },
+      {
+        "field": "position_core_metrics_available",
+        "reason": "Schema bookkeeping; do not use as a performance feature."
+      }
+    ],
+    "outcomeLeakage": [
+      "nfl_outcome_status",
+      "nfl_observation_through_season",
+      "nfl_seasons_with_stats",
+      "nfl_first_season",
+      "nfl_latest_season",
+      "nfl_career_span_years",
+      "nfl_years_from_draft_to_first_season",
+      "nfl_games_played",
+      "nfl_career_fantasy_points_standard",
+      "nfl_career_fantasy_points_ppr",
+      "nfl_peak_fantasy_points_standard",
+      "nfl_peak_fantasy_points_standard_season",
+      "nfl_peak_fantasy_points_ppr",
+      "nfl_peak_fantasy_points_ppr_season",
+      "nfl_productive_season_ppr_threshold",
+      "nfl_productive_seasons_count",
+      "nfl_first_productive_season",
+      "nfl_years_to_first_productive_season",
+      "nfl_position_finish_threshold",
+      "nfl_best_position_ppr_rank",
+      "nfl_positional_fantasy_hit",
+      "nfl_positional_fantasy_hit_seasons",
+      "nfl_first_positional_fantasy_hit_season",
+      "nfl_years_to_first_positional_fantasy_hit",
+      "nfl_first_3_seasons_complete",
+      "nfl_first_3_seasons_evaluable",
+      "nfl_first_3_seasons_ppr_points",
+      "nfl_first_3_seasons_standard_points",
+      "nfl_first_3_seasons_games",
+      "nfl_first_3_seasons_seasons_with_stats",
+      "nfl_first_3_seasons_best_ppr_position_rank",
+      "nfl_first_3_seasons_position_hit",
+      "nfl_first_3_seasons_position_hit_seasons",
+      "nfl_first_3_seasons_top_12_hit",
+      "nfl_first_3_seasons_top_12_hit_seasons",
+      "nfl_first_3_seasons_top_24_hit",
+      "nfl_first_3_seasons_top_24_hit_seasons",
+      "nfl_first_3_seasons_top_36_hit",
+      "nfl_first_3_seasons_top_36_hit_seasons",
+      "nfl_first_3_seasons_top_48_hit",
+      "nfl_first_3_seasons_top_48_hit_seasons",
+      "nfl_first_5_seasons_complete",
+      "nfl_first_5_seasons_evaluable",
+      "nfl_first_5_seasons_ppr_points",
+      "nfl_first_5_seasons_standard_points",
+      "nfl_first_5_seasons_games",
+      "nfl_first_5_seasons_seasons_with_stats",
+      "nfl_first_5_seasons_best_ppr_position_rank",
+      "nfl_first_5_seasons_position_hit",
+      "nfl_first_5_seasons_position_hit_seasons",
+      "nfl_first_5_seasons_top_12_hit",
+      "nfl_first_5_seasons_top_12_hit_seasons",
+      "nfl_first_5_seasons_top_24_hit",
+      "nfl_first_5_seasons_top_24_hit_seasons",
+      "nfl_first_5_seasons_top_36_hit",
+      "nfl_first_5_seasons_top_36_hit_seasons",
+      "nfl_first_5_seasons_top_48_hit",
+      "nfl_first_5_seasons_top_48_hit_seasons",
+      "nfl_career_games",
+      "nfl_career_completions",
+      "nfl_career_attempts",
+      "nfl_career_passing_yards",
+      "nfl_career_passing_tds",
+      "nfl_career_passing_interceptions",
+      "nfl_career_sacks_suffered",
+      "nfl_career_sack_yards_lost",
+      "nfl_career_carries",
+      "nfl_career_rushing_yards",
+      "nfl_career_rushing_tds",
+      "nfl_career_receptions",
+      "nfl_career_targets",
+      "nfl_career_receiving_yards",
+      "nfl_career_receiving_tds",
+      "nfl_career_special_teams_tds",
+      "nfl_career_fumbles_total",
+      "nfl_career_fumbles_lost_total"
+    ]
+  },
+  "preprocessing": {
+    "missingValues": {
+      "policy": "Missing is distinct from zero. Do not globally fill missing source values with zero.",
+      "numericImputation": "If required by the selected estimator, fit imputation values on the training cohort only and apply unchanged to validation and holdout.",
+      "missingnessIndicators": "Consider indicators for combine and other meaningfully unavailable measurements; do not let missingness indicators encode outcome or post-draft information."
+    },
+    "scaling": "Fit numeric scaling parameters on training data only; apply unchanged to validation and holdout.",
+    "derivedFeatureTiming": "All derived features must be computed from pre-draft inputs before model fitting. No NFL outcome field may enter feature engineering.",
+    "correlation": "Do not include highly redundant versions of the same production statistic automatically. Compare candidate subsets using training and validation only."
+  },
+  "evaluation": {
+    "baseline": "Draft-capital-only model using overall_pick.",
+    "candidateComparisons": [
+      "draft_capital_only",
+      "college_passing_production_and_efficiency",
+      "college_rushing_production",
+      "college_production_combined",
+      "athletic_only",
+      "draft_capital_plus_college_production",
+      "draft_capital_plus_college_production_plus_athletic"
+    ],
+    "primaryMetrics": [
+      "brier_score",
+      "log_loss",
+      "roc_auc",
+      "precision",
+      "recall",
+      "calibration",
+      "lift_over_draft_capital_baseline"
+    ],
+    "modelFamilyInitial": "regularized_logistic_regression",
+    "complexityPolicy": "Prefer the simplest model that improves validation performance over the draft-capital baseline. Given the small cohort, avoid high-dimensional or highly flexible models.",
+    "holdoutPolicy": "Evaluate the frozen final model once on the 2022-2023 holdout cohort; do not use holdout performance to select features, tune hyperparameters, or revise thresholds."
+  },
+  "notes": [
+    "This file records candidate features, not a final selected feature list or trained model.",
+    "The current career feature CSV contains 197 columns. The contract deliberately selects a limited set of football-relevant candidates and excludes identifiers, bookkeeping, and NFL outcomes.",
+    "Rushing yards per statistical season and rushing attempts/touchdowns per statistical season are derived from career totals divided by college_stats_season_count; these fields are not currently emitted by the builder.",
+    "The expected cohort counts are reference checks from the current analysis and should be revalidated against the local files before training."
+  ]
+}
